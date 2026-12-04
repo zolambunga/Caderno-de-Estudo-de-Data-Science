@@ -1,0 +1,8 @@
+{
+  "functions": { "api/[action].js": { "maxDuration": 60 } },
+  "crons": [{ "path": "/api/cron", "schedule": "0 7 * * *" }],
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }
+  ]
+}

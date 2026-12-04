@@ -1,0 +1,9 @@
+{
+  "name": "caderno-ds",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Caderno gamificado de Data Science e IA com lembretes push, verificação GitHub e validação por IA (tudo grátis)",
+  "scripts": { "test": "node test/smoke.js", "keys": "node generate-keys.js" },
+  "dependencies": { "web-push": "^3.6.7" },
+  "engines": { "node": ">=18" }
+}
