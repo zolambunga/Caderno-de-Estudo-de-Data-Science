@@ -5,7 +5,9 @@
 <title>Caderno de Dados &amp; IA · 26 semanas</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6fe4">
-<meta name="description" content="O teu caderno de estudo gamificado: Data Science e IA Engineering em 26 semanas.">
+<meta name="description" content="Caderno pessoal e privado.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -343,6 +345,126 @@ code.k{font-family:var(--mono);font-size:.8em;background:var(--hl);padding:1px 7
 .cursos>summary::-webkit-details-marker{display:none}
 .cursos .res{padding:0 12px 12px}
 .sw-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+
+/* ================= v4 ================= */
+.tab:nth-child(6){background:#1f9aa8}
+.tab:nth-child(5){background:#8b5cd9}.tab:nth-child(6){background:#5d6788}
+.tab.bk{background:#1f9aa8!important}
+@media (max-width:1260px){.tab.bk{background:transparent!important}}
+
+/* login */
+.gate{min-height:70vh;display:grid;place-items:center;padding:20px 0}
+.gate .card{max-width:440px;width:100%}
+.gate h1{font-size:46px;margin-bottom:4px}
+.gate form{display:grid;gap:12px;margin-top:14px}
+.gate input{width:100%;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--paper2);font-size:20px}
+.gate .err{color:var(--bad);min-height:24px;font-size:17px}
+.lockicon{font-size:64px;display:block;text-align:center;animation:spinpop .8s cubic-bezier(.2,1.4,.4,1) both}
+.boot{display:grid;place-items:center;min-height:60vh;text-align:center;gap:12px}
+
+/* bloqueio */
+.locked-day .blocks,.locked-day .notes,.locked-day .proof,.locked-day .cta,.locked-day .mentor{opacity:.45;pointer-events:none;filter:grayscale(.5)}
+.drow.lockd{opacity:.55}.drow.lockd .dn{background:repeating-linear-gradient(45deg,var(--paper2) 0 4px,var(--line) 4px 8px)}
+.dot.lockd{opacity:.45;border-style:dotted}
+.req{list-style:none;display:grid;gap:8px;margin-top:10px}
+.req li{display:flex;gap:10px;align-items:flex-start;font-size:18px;line-height:1.25}
+.req .b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;background:var(--bad);border:2px solid var(--ink)}
+.req .b.ok{background:var(--good)}
+
+/* mentor */
+.mentor{margin-bottom:22px}
+.mentor .q{font-size:21px;line-height:1.3;margin:10px 0;padding:10px 14px;border-left:5px solid var(--acc);background:var(--acc-soft);border-radius:0 12px 12px 0}
+.mentor textarea{width:100%;min-height:110px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper2);font-size:18px;resize:vertical}
+.vocab{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vocab span{font-family:var(--mono);font-size:13px;padding:2px 8px;border-radius:99px;border:2px solid var(--ink);background:var(--hl);color:#2a2410}
+
+/* casos A/B */
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:12px}
+.case{border:2px solid var(--ink);border-radius:14px;padding:12px 14px;background:var(--card);font-size:16px;line-height:1.3}
+.case h5{font-family:var(--hand);font-size:24px;line-height:1.05;margin:4px 0 6px}
+.case .k{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px;color:#fff;background:var(--good)}
+.case.sim .k{background:var(--warn)}
+.case p{margin-top:6px}
+.case ul{margin:6px 0 0 18px}
+.case .src{font-size:13px;color:var(--ink2);margin-top:8px;word-break:break-word}
+.case .src a{color:var(--acc)}
+.case .warnline{font-size:13px;font-weight:700;color:var(--warn);margin-top:4px}
+
+/* resumo IA */
+.sumbox h3{margin:14px 0 6px}
+.sumbox p,.sumbox li{font-size:17px;line-height:1.35}
+.sumbox ul{margin-left:18px}
+.sumbox .g{padding:8px 12px;border:2px dashed var(--line);border-radius:12px;margin-top:8px}
+.sumbox .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.sumbox .metrics div{border:2px solid var(--ink);border-radius:12px;padding:6px 10px;background:var(--card);text-align:center}
+.sumbox .metrics b{display:block;font-family:var(--hand);font-size:28px;line-height:1}
+.sumbox .metrics small{font-size:13px;color:var(--ink2)}
+.modal .card.wide{max-width:760px}
+
+/* ball knowledge */
+.news{display:grid;gap:16px}
+.nitem{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;background:var(--card);box-shadow:4px 5px 0 rgba(0,0,0,.12)}
+.nitem h3{font-size:26px}
+.nitem h3 a{color:inherit;text-decoration:none}
+.nitem h3 a:hover{text-decoration:underline}
+.nitem .meta{font-size:14px;color:var(--ink2);margin:4px 0 8px;font-family:var(--mono)}
+.nitem .why{margin-top:8px;padding:6px 10px;background:var(--acc-soft);border-radius:10px;font-size:16px}
+.nitem .orig{font-size:13px;color:var(--ink2);margin-top:6px}
+.curio{margin-bottom:22px}
+
+/* conquistas v4 */
+.tiers{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tiers .chip.on{background:var(--ink);color:var(--paper)}
+.badge{--tc:#9aa3bd}
+.badge.got{border-color:var(--tc);box-shadow:4px 5px 0 rgba(0,0,0,.14),0 0 0 3px color-mix(in srgb,var(--tc) 35%,transparent)}
+.badge .tier{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.5px;padding:1px 7px;border-radius:99px;background:var(--tc);color:#fff;margin-top:6px;text-transform:uppercase}
+.t-micro{--tc:#7c8bb0}.t-bronze{--tc:#b0703a}.t-prata{--tc:#8d99a8}.t-ouro{--tc:#d4a017}.t-epica{--tc:#8b5cd9}.t-lendaria{--tc:#e0ae12}
+.badge.got.t-epica{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(120deg,#8b5cd9,#df4a8a,#2f6fe4,#8b5cd9) border-box;border:3px solid transparent;background-size:100% 100%,300% 300%;animation:epicbg 4s linear infinite}
+.badge.got.t-lendaria{background:radial-gradient(120% 90% at 50% 0%,#fff3a6 0%,var(--card) 55%) padding-box,linear-gradient(120deg,#e0ae12,#fff3a6,#ec8a1f,#e0ae12) border-box;border:3px solid transparent;background-size:100% 100%,300% 300%;animation:epicbg 3s linear infinite}
+[data-theme=night] .badge.got.t-lendaria{background:radial-gradient(120% 90% at 50% 0%,#5a4a10 0%,var(--card) 55%) padding-box,linear-gradient(120deg,#e0ae12,#fff3a6,#ec8a1f,#e0ae12) border-box}
+@keyframes epicbg{to{background-position:0 0,300% 0}}
+.badge.got .ico{display:inline-block}
+.badge.got:hover .ico,.badge.got:focus-within .ico,.ach-anim{animation-duration:1s;animation-iteration-count:1}
+.badge.got.t-epica .ico,.badge.got.t-lendaria .ico{animation-iteration-count:infinite;animation-duration:3s}
+.a-pop{animation-name:a-pop}.a-wiggle{animation-name:a-wiggle}.a-shake{animation-name:a-shake}.a-bounce{animation-name:a-bounce}.a-flip{animation-name:a-flip}
+.a-pulse{animation-name:a-pulse}.a-swing{animation-name:a-swing}.a-spin{animation-name:a-spin}.a-rise{animation-name:a-rise}.a-flicker{animation-name:flick}
+.a-zoom{animation-name:a-zoom}.a-dash{animation-name:a-dash}.a-zap{animation-name:a-zap}.a-quake{animation-name:a-quake}.a-shine{animation-name:a-shine}
+.a-orbit{animation-name:a-orbit}.a-tick{animation-name:a-tick}.a-epic{animation-name:a-epic}.a-legend{animation-name:a-legend}
+.badge.got:hover .ico[class*=" a-"],.badge.got .ico.play{animation-duration:1s}
+@keyframes a-pop{0%{transform:scale(.2)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes a-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+@keyframes a-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes a-bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-22px)}55%{transform:translateY(0)}70%{transform:translateY(-8px)}}
+@keyframes a-flip{0%{transform:perspective(300px) rotateY(0)}100%{transform:perspective(300px) rotateY(360deg)}}
+@keyframes a-pulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 var(--tc))}50%{transform:scale(1.18);filter:drop-shadow(0 0 12px var(--tc))}}
+@keyframes a-swing{0%,100%{transform:rotate(0)}25%{transform:rotate(18deg)}75%{transform:rotate(-18deg)}}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+@keyframes a-rise{0%{transform:translateY(30px);opacity:0}70%{transform:translateY(-6px);opacity:1}100%{transform:translateY(0)}}
+@keyframes a-zoom{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes a-dash{0%{transform:translateX(-60px) skewX(-20deg);opacity:0}70%{transform:translateX(8px) skewX(10deg);opacity:1}100%{transform:none}}
+@keyframes a-zap{0%,100%{filter:none}10%,30%,50%{filter:brightness(2.2) drop-shadow(0 0 10px #ffe66d)}20%,40%{filter:none}}
+@keyframes a-quake{0%,100%{transform:translate(0,0)}10%{transform:translate(-4px,2px) rotate(-3deg)}30%{transform:translate(4px,-2px) rotate(3deg)}50%{transform:translate(-3px,3px)}70%{transform:translate(3px,-3px)}90%{transform:translate(-2px,1px)}}
+@keyframes a-shine{0%{filter:brightness(1)}50%{filter:brightness(1.6) drop-shadow(0 0 14px #ffd84d)}100%{filter:brightness(1)}}
+@keyframes a-orbit{0%{transform:rotate(0) translateX(10px) rotate(0)}100%{transform:rotate(360deg) translateX(10px) rotate(-360deg)}}
+@keyframes a-tick{0%,100%{transform:rotate(0)}12%{transform:rotate(30deg)}25%{transform:rotate(30deg)}37%{transform:rotate(60deg)}50%{transform:rotate(60deg)}62%{transform:rotate(90deg)}75%{transform:rotate(90deg)}}
+@keyframes a-epic{0%{transform:scale(1) rotate(0);filter:hue-rotate(0)}50%{transform:scale(1.15) rotate(-6deg);filter:hue-rotate(90deg) drop-shadow(0 0 14px #8b5cd9)}100%{transform:scale(1) rotate(0);filter:hue-rotate(0)}}
+@keyframes a-legend{0%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 4px #e0ae12)}50%{transform:translateY(-8px) scale(1.12);filter:drop-shadow(0 0 22px #ffd84d)}100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 4px #e0ae12)}}
+.toast.ach.t-epica{background:linear-gradient(120deg,#e6d9ff,#ffd3e6)}.toast.ach.t-lendaria{background:linear-gradient(120deg,#fff3a6,#ffe08a,#ffd3a6)}
+.toast.ach .aico{animation-duration:.9s;animation-fill-mode:both}
+.bigach{font-size:110px;display:block;text-align:center;line-height:1.15}
+
+/* partilha */
+.sharegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:700px){.sharegrid{grid-template-columns:1fr}}
+.sharepv{aspect-ratio:3/4;max-height:60vh;width:100%}
+.sharegrid textarea{width:100%;min-height:120px;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:var(--paper2);font-size:17px}
+.verse{font-size:16px;font-style:italic;padding:8px 12px;border-left:4px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;margin-top:8px}
+
+/* sessões */
+.sess{list-style:none;display:grid;gap:6px;margin:8px 0}
+.sess li{font-size:15px;line-height:1.25;padding:6px 10px;border:2px dashed var(--line);border-radius:10px}
+.sess li.cur{border-color:var(--good)}
+.offline{position:sticky;top:0;z-index:40}
 </style>
 </head>
 <body>
@@ -351,11 +473,11 @@ code.k{font-family:var(--mono);font-size:.8em;background:var(--hl);padding:1px 7
 <div id="modalRoot"></div>
 <div class="book" id="book">
   <div class="spiral" aria-hidden="true"></div>
-  <nav class="tabs" id="tabs" aria-label="Secções"></nav>
-  <header id="ribbon"></header>
-  <main id="view"></main>
+  <nav class="tabs" id="tabs" aria-label="Secções" style="display:none"></nav>
+  <header id="ribbon" style="display:none"></header>
+  <main id="view"><div class="view boot"><div><span class="spin" style="width:34px;height:34px"></span><h2 style="margin-top:12px">A abrir…</h2></div></div></main>
 </div>
-<script>const DATA = {"mods":[{"id":1,"short":"Fundamentos","name":"Fundamentos: Python, Git, Estatística e Matemática","lvl":"Nível 1 · Programador Python","color":"#2f6fe4","cn":"Azul","a":1,"b":5,"stack":"Python, Git, pytest, NumPy, SciPy","projects":"Mini: FinTrack · Projeto: SalaryScope"},{"id":2,"short":"Dados","name":"Dados: Pandas, SQL e Visualização","lvl":"Nível 2 · Analista de Dados","color":"#2e9d62","cn":"Verde","a":6,"b":10,"stack":"pandas, SQL/DuckDB, Plotly, Streamlit","projects":"Mini: Airbnb EDA · Projeto: Retail Insights"},{"id":3,"short":"ML Clássico","name":"Machine Learning Clássico","lvl":"Nível 3 · Engenheiro de ML","color":"#ec8a1f","cn":"Laranja","a":11,"b":15,"stack":"scikit-learn, LightGBM, SHAP, MLflow","projects":"Mini: CreditRisk · Projeto: ChurnGuard"},{"id":4,"short":"Deep Learning","name":"Deep Learning e Visão Computacional","lvl":"Nível 4 · Especialista em Visão","color":"#df4a8a","cn":"Rosa","a":16,"b":18,"stack":"PyTorch, timm, Gradio, Hugging Face","projects":"Mini: EcoSort · Projeto: AgroScan"},{"id":5,"short":"IA Generativa","name":"IA Generativa, MLOps e IA Responsável","lvl":"Nível 5 · Engenheiro de IA","color":"#8b5cd9","cn":"Roxo","a":19,"b":22,"stack":"LLMs, RAG, FastAPI, Docker, GitHub Actions","projects":"Mini: AskYourData · Projeto: SupportCopilot"},{"id":6,"short":"Capstone","name":"Projeto Final e Portfólio","lvl":"Nível Final · Profissional de Dados","color":"#e0ae12","cn":"Amarelo","a":23,"b":26,"stack":"Tudo, mais séries temporais, MLflow Registry e Evidently","projects":"Projeto: DemandIQ"}],"weeks":[{"n":1,"title":"Python: Sintaxe e Fundamentos","win":"Escreves os teus primeiros programas e publicas o 1º repositório no GitHub.","res":"CS50P (Aulas 0-2) + Kaggle Python (lições 1-3).","days":[{"t":"Variáveis, tipos primitivos, input/output","c":"Programa que pede nome e ano de nascimento e imprime idade aproximada e saudação com f-string."},{"t":"Operadores matemáticos, comparação, lógica booleana","c":"Script que recebe 3 números e diz se formam um triângulo válido, usando só operadores e booleanos."},{"t":"Controlo de fluxo (if, elif, else)","c":"Classificador de IMC com faixas e mensagens; testa 10 valores de fronteira."},{"t":"Ciclos (for, while) e range()","c":"Jogo de adivinhar número (1-100) com limite de tentativas e pontuação final."},{"t":"Funções embutidas: type(), len(), print()","c":"Analisa uma frase: nº de caracteres, palavras e vogais, e o tipo de cada variável usada."},{"t":"Mini-projetos: calculadora e conversor de temperatura","c":"Calculadora CLI com menu em ciclo + conversor C/F/K. Cria o teu 1º repositório no GitHub e faz push."}]},{"n":2,"title":"Python: Estruturas de Dados, Funções e Git","win":"Publicas um projeto com testes automáticos e um Pull Request.","res":"CS50P (Aulas 3-6) + Kaggle Python (lições 4-7) + GitHub Skills (Introduction to GitHub).","days":[{"t":"Listas: criação, slicing, métodos (append, pop)","c":"Gestor de tarefas em memória: adicionar, remover e listar."},{"t":"Tuplas, sets e dicionários","c":"Contador de frequência de palavras (dict) e deteção de palavras únicas (set)."},{"t":"Funções personalizadas: def, argumentos, return","c":"Refatora a calculadora em funções com docstrings e type hints."},{"t":"Compreensão de listas e manipulação de strings","c":"Limpa uma lista de e-mails (minúsculas, sem duplicados, válidos) com compreensões."},{"t":"Ficheiros .txt/.csv/.json e exceções (try/except)","c":"Lê um CSV de notas, trata linhas inválidas sem crashar e gera relatório .txt."},{"t":"Git e GitHub: commit, branch, pull request + pytest","c":"Publica o gestor de tarefas com README, .gitignore e 3 testes pytest; usa branch e PR."}]},{"n":3,"title":"Estatística Descritiva","win":"FinTrack publicado: a tua primeira análise de dados, com gráficos.","res":"Khan Academy (Estatística) + Kaggle Pandas lição 1 (apenas read_csv e describe, como pré-visualização).","days":[{"t":"População vs amostra, tipos de variáveis","c":"Carrega um dataset real (Stack Overflow Developer Survey) e classifica cada coluna: nominal, ordinal, discreta, contínua."},{"t":"Média, mediana, moda","c":"Calcula à mão e em Python para salários; explica porque média e mediana divergem."},{"t":"Variância e desvio padrão","c":"Implementa variância sem bibliotecas, valida contra NumPy e interpreta em 3 linhas."},{"t":"Quartis, percentis, amplitude, outliers (IQR)","c":"Deteta outliers de salário por IQR e decide, com justificação, manter ou remover."},{"t":"Histograma e boxplot (matplotlib)","c":"2 gráficos de salário por nível de experiência, com títulos, eixos e legendas legíveis."},{"t":"Mini-projeto 1 publicável: FinTrack CLI","c":"Aquece 30 min a multiplicar matrizes em NumPy. Depois publica o FinTrack (análise de despesas em CSV com estatística descritiva e 3 gráficos), com README e 3 testes."}],"proj":{"name":"FinTrack","sub":"Para onde vai o teu dinheiro","kind":"mini","problem":"Muita gente não sabe onde gasta mais nem que despesas são atípicas. O FinTrack lê um extrato CSV e mostra gasto por categoria, variação mensal e despesas fora do normal (outliers por IQR).","data":"Extrato CSV sintético ou anonimizado. Nunca publiques dados reais com nomes, contas ou cartões.","stack":"Python, pandas (básico), matplotlib, pytest, Git.","deliver":"• CLI que lê o CSV e imprime um resumo • 3 gráficos limpos • 3 testes automáticos"}},{"n":4,"title":"Probabilidade, Inferência e Visualização","win":"Sabes distinguir o que é ruído do que é real: intervalos de confiança e testes de hipótese.","res":"Khan Academy (Probabilidade) + HarvardX Data Science: Probability (teoria) + documentação SciPy, matplotlib, seaborn.","days":[{"t":"Probabilidade: eventos e espaço amostral","c":"Simula 100 000 lançamentos de dois dados e compara a frequência da soma com a probabilidade teórica."},{"t":"Regra da multiplicação e probabilidade condicional","c":"Calcula P(compra | mobile) em dados simulados de utilizadores e confirma pela fórmula."},{"t":"Teorema de Bayes e independência","c":"Mini filtro de spam: calcula P(spam | palavra) com 20 mensagens inventadas."},{"t":"Distribuições, Teorema do Limite Central, intervalos de confiança","c":"Demonstra o TLC por simulação e calcula um IC de 95% para uma média (SciPy)."},{"t":"Seaborn e testes de hipótese (t-test, p-value)","c":"Testa se o salário médio difere entre dois grupos e escreve a conclusão em linguagem de negócio."},{"t":"Mini-projeto: análise estatística + gráficos","c":"Relatório curto (notebook) com 3 achados, 3 gráficos e 1 limitação. É o arranque do projeto do módulo."}]},{"n":5,"title":"Projeto de Consolidação do Módulo 1: SalaryScope","win":"SalaryScope v0.1 no teu perfil: o teu primeiro projeto de nível profissional.","res":"Esta semana não há aulas novas: é construção. Usa os recursos anteriores só para consulta.","days":[{"t":"Pergunta de negócio, dataset e repositório","c":"Define 3 perguntas, cria o repo (src/, tests/, notebooks/), ambiente com uv ou venv e .gitignore."},{"t":"Módulo de carregamento e limpeza","c":"Funções com type hints e tratamento de erros + 3 testes pytest."},{"t":"Estatística descritiva por grupos e outliers","c":"Função reutilizável que devolve tabela por grupo (média, mediana, desvio, IQR)."},{"t":"Inferência: IC e teste de hipótese","c":"Compara 2 grupos, reporta IC e p-value e traduz para decisão de negócio."},{"t":"Visualizações finais e CLI","c":"3-4 gráficos limpos e comando 'python -m salaryscope report' que gera um relatório .md."},{"t":"Documentação e publicação","c":"README completo, release v0.1 e fixa o repositório no teu perfil do GitHub."}],"proj":{"name":"SalaryScope","sub":"Radiografia estatística de salários em Tech","kind":"proj","problem":"Candidatos e equipas de RH não sabem se as diferenças salariais entre cargos, países e níveis de experiência são reais ou ruído estatístico. O projeto produz benchmarks com intervalos de confiança e testes de hipótese.","data":"Stack Overflow Developer Survey (dados abertos) ou um dataset de salários de Data/Tech do Kaggle.","stack":"Python 3.12+, uv/venv, NumPy, SciPy, pandas (básico), matplotlib/seaborn, pytest, Ruff, Git/GitHub.","deliver":"• CLI que gera relatório estatístico por grupo • Notebook narrativo com 3 achados acionáveis • Testes automáticos das funções de limpeza e estatística"}},{"n":6,"title":"Manipulação de Dados com Pandas","win":"Pegas num dataset sujo e transformas-o numa análise limpa e publicada.","res":"Kaggle Pandas + Data Cleaning; freeCodeCamp Data Analysis with Python (módulos 1-3).","days":[{"t":"Instalação, leitura de CSV, DataFrame vs Series","c":"Carrega 3 CSVs com separadores/encodings diferentes e mostra shape, dtypes e memória."},{"t":"Indexação e seleção (loc, iloc)","c":"Resolve 10 consultas de enunciado (ex.: top 5 por coluna X na região Y) só com loc/iloc."},{"t":"Filtros, máscaras, tipos de dados e conversões","c":"Converte datas/categorias/números e reduz a memória do DataFrame em pelo menos 30%."},{"t":"Estatísticas básicas com pandas","c":"describe, value_counts e corr num dataset novo; escreve 5 achados em markdown."},{"t":"Limpeza: nulos, duplicados, inconsistências","c":"Função única de limpeza com log do nº de linhas afetadas por regra."},{"t":"Análise exploratória simples (EDA)","c":"EDA completa de um dataset do Kaggle num notebook guiado por perguntas; publica no GitHub."}]},{"n":7,"title":"Operações e Agrupamentos","win":"Análise exploratória dos preços do Airbnb publicada, com 5 insights.","res":"documentação pandas (groupby, merge, window) + freeCodeCamp (módulos 4-5).","days":[{"t":"groupby e agregações (named aggregation)","c":"Tabela de KPIs por categoria e mês: receita, ticket médio e nº de pedidos."},{"t":"merge, join e concatenação (validate=)","c":"Junta 4 tabelas do Olist e prova com asserts que não duplicaste linhas."},{"t":"apply, map e operações vetorizadas","c":"Cria 3 colunas derivadas e compara o tempo de apply vs vetorizado."},{"t":"Ordenação, ranking e janelas (rolling, rank)","c":"Ranking de vendedores com média móvel de 7 dias."},{"t":"Datas e séries temporais (to_datetime, resample)","c":"Vendas semanais com variação % face à semana anterior e deteção de sazonalidade."},{"t":"Mini-projeto 2 publicável: análise exploratória de dados reais","c":"Publica um notebook narrativo (pergunta, limpeza, 5 insights, conclusão no topo), com funções de limpeza num ficheiro .py e README."}],"proj":{"name":"Airbnb EDA","sub":"Preços de alojamento - EDA narrativa","kind":"mini","problem":"","data":"Inside Airbnb (dados abertos) de uma cidade à escolha, ou dataset equivalente do Kaggle.","stack":"pandas, seaborn ou Plotly, Jupyter, nbconvert.","deliver":"• Notebook narrativo limpo • Funções de limpeza em .py • Versão HTML exportada"}},{"n":8,"title":"SQL para Análise de Dados","win":"Falas SQL: a competência pedida na maioria das vagas de dados.","res":"Kaggle Intro to SQL + Advanced SQL; CS50 SQL (aulas 0-3); prática em DuckDB ou SQLite.","days":[{"t":"SELECT, WHERE, ORDER BY, LIMIT","c":"10 consultas básicas sobre o Olist em DuckDB."},{"t":"GROUP BY, HAVING e agregações","c":"Reproduz em SQL três tabelas de KPI da semana 7."},{"t":"JOINs (INNER, LEFT)","c":"Receita por categoria e estado juntando 4 tabelas; compara com o resultado do pandas."},{"t":"CTEs e subconsultas","c":"Reescreve uma consulta aninhada com CTEs legíveis e comentadas."},{"t":"Window functions (RANK, LAG, SUM OVER)","c":"Crescimento mês a mês e top 3 produtos por categoria."},{"t":"SQL + Python e boas práticas","c":"Módulo Python que executa ficheiros .sql versionados e devolve DataFrames, com um teste."}]},{"n":9,"title":"Visualização Avançada e Dashboards","win":"O teu primeiro dashboard interativo está a correr.","res":"Kaggle Data Visualization + documentação seaborn, Plotly e Streamlit.","days":[{"t":"Matplotlib: linhas, barras, pizza (e quando não usar)","c":"Refaz um gráfico mau (pizza com 12 fatias) numa versão legível."},{"t":"Seaborn: histogramas, scatterplots, pairplots","c":"Painel 2x2 que compara distribuições por segmento."},{"t":"Personalização e storytelling com dados","c":"Gráfico anotado que conta uma conclusão numa frase."},{"t":"Correlação e heatmaps","c":"Matriz de correlação com interpretação e aviso sobre correlação vs causalidade."},{"t":"Plotly interativo e Streamlit básico","c":"App Streamlit com 1 filtro e 2 gráficos Plotly a correr localmente."},{"t":"Projeto de visualização completo","c":"Versão 1 do dashboard com 4 KPIs e 3 gráficos (base do projeto do módulo)."}]},{"n":10,"title":"Projeto de Consolidação do Módulo 2: Retail Insights","win":"Retail Insights online: um dashboard que qualquer pessoa abre com um link.","res":"Semana de construção. Reutiliza o repositório e os padrões do SalaryScope (testes, README, estrutura).","days":[{"t":"Pergunta de negócio e modelo de dados","c":"Diagrama ER das tabelas, repositório novo e base DuckDB criada por script."},{"t":"Camada SQL e qualidade de dados","c":"Consultas .sql versionadas + testes de qualidade (linhas, nulos, chaves únicas)."},{"t":"Análise em pandas e teste de hipótese","c":"Atraso de entrega vs nota de avaliação: teste, IC e interpretação (reutiliza o Módulo 1)."},{"t":"Dashboard Streamlit","c":"Filtros, 4+ KPIs e 4+ gráficos Plotly com layout limpo."},{"t":"Deploy online","c":"Publica no Streamlit Community Cloud e documenta variáveis e dependências."},{"t":"Documentação e release","c":"README com GIF, 5 insights em linguagem de negócio e release v1.0."}],"proj":{"name":"Retail Insights","sub":"Dashboard de inteligência para e-commerce","kind":"proj","problem":"Uma loja online perde clientes por atrasos de entrega e não sabe que categorias e regiões geram mais valor. O dashboard liga logística, receita e satisfação para apoiar decisões.","data":"Brazilian E-Commerce Public Dataset by Olist (Kaggle), multi-tabelas.","stack":"DuckDB/SQLite + SQL, pandas, SciPy, Plotly, Streamlit (Community Cloud), pytest, Ruff, GitHub Actions (lint opcional).","deliver":"• Base de dados reproduzível por script • Dashboard online com filtros • Testes de qualidade de dados • Relatório com 5 insights acionáveis"}},{"n":11,"title":"Fundamentos de ML e Regressão","win":"Treinas o teu primeiro modelo e aprendes a apanhar data leakage.","res":"ML Specialization (Curso 1, semanas 1-2) + Kaggle Intro to Machine Learning.","days":[{"t":"O que é ML; supervisionado vs não supervisionado; fluxo end-to-end","c":"Desenha em 10 linhas o fluxo ML de um problema real: entrada, alvo, métrica e risco."},{"t":"Regressão linear com scikit-learn e gradiente descendente","c":"Implementa regressão linear com gradiente descendente em NumPy e compara com o scikit-learn."},{"t":"Métricas: MAE, MSE, RMSE, R²","c":"Avalia 3 modelos num dataset de preços e justifica a métrica escolhida."},{"t":"Validação: train_test_split, baseline, data leakage","c":"Cria um caso deliberado de leakage, mede a inflação da métrica e corrige."},{"t":"Underfitting vs overfitting; regularização (Ridge, Lasso)","c":"Curva de validação variando alpha ou grau polinomial e escolhe o ponto ótimo."},{"t":"Exercício prático de regressão (House Prices)","c":"Submissão ao Kaggle com pipeline e baseline documentado."}]},{"n":12,"title":"Classificação","win":"CreditRisk publicado: classificas com métricas que refletem custos reais.","res":"ML Specialization (Curso 1, semana 3 e Curso 2) + Kaggle Intermediate ML.","days":[{"t":"Regressão logística","c":"Classificador binário com limiar ajustável; mostra o trade-off entre erros."},{"t":"KNN, SVM e Árvores de Decisão","c":"Compara os três com a mesma divisão e métrica; explica quando cada um falha."},{"t":"Matriz de confusão, precisão, recall, F1","c":"Dataset desbalanceado: mostra porque a accuracy engana e escolhe a métrica pelo custo de negócio."},{"t":"Curvas ROC, AUC e Precision-Recall","c":"Gera ROC e PR para 3 modelos e escolhe o limiar de decisão."},{"t":"Validação cruzada (stratified k-fold)","c":"Compara modelos com CV de 5 folds e reporta média e desvio."},{"t":"Mini-projeto 3 publicável: CreditRisk Classifier","c":"Publica o pipeline de classificação com baseline, validação cruzada e relatório de 1 página sobre o custo dos erros."}],"proj":{"name":"CreditRisk","sub":"Sinalização de pedidos de crédito de risco","kind":"mini","problem":"","data":"German Credit (UCI) ou Give Me Some Credit (Kaggle).","stack":"scikit-learn (Pipeline, validação cruzada, métricas), matplotlib, pytest.","deliver":"• Pipeline reprodutível • Comparação com baseline • Relatório de 1 página sobre o custo dos erros"}},{"n":13,"title":"Ensembles, Boosting e Explicabilidade","win":"Usas modelos de topo (boosting), explicas as previsões e registas tudo no MLflow.","res":"ML Specialization (Curso 2, árvores e ensembles) + Kaggle Feature Engineering e ML Explainability.","days":[{"t":"Random Forest e bagging","c":"Compara árvore única vs Random Forest e analisa a importância das variáveis."},{"t":"Gradient boosting: XGBoost e LightGBM","c":"Treina LightGBM com early stopping e compara com RF em tempo e métrica."},{"t":"Feature engineering","c":"Cria 5 features justificadas e mede o ganho com validação cruzada."},{"t":"Tuning com Optuna e anti-overfitting","c":"50 trials e gráfico de importância dos hiperparâmetros."},{"t":"Explicabilidade: permutation importance e SHAP","c":"Explica 3 previsões individuais a um gestor não técnico."},{"t":"Acompanhamento de experiências com MLflow","c":"Regista 10 execuções com parâmetros, métricas e artefactos e compara na UI."}]},{"n":14,"title":"Clustering, PCA e Pipelines","win":"Segmentas clientes e montas pipelines que não deixam escapar leakage.","res":"ML Specialization (Curso 3, clustering) + documentação scikit-learn (Pipeline, ColumnTransformer).","days":[{"t":"K-means (elbow, silhouette)","c":"Segmenta clientes e dá nome e perfil a cada segmento."},{"t":"DBSCAN e clustering hierárquico","c":"Compara K-means e DBSCAN em dados com ruído e discute as diferenças."},{"t":"PCA e redução de dimensionalidade","c":"Reduz para 2D, visualiza e reporta a variância explicada."},{"t":"StandardScaler, OneHotEncoder, ColumnTransformer","c":"Pré-processa um dataset misto dentro de um Pipeline, sem leakage."},{"t":"Pipelines, GridSearchCV e joblib","c":"Guarda o pipeline completo, recarrega e testa com um registo novo."},{"t":"Mini-projeto de clustering","c":"Segmentação RFM documentada com recomendações de marketing."}]},{"n":15,"title":"Projeto de Consolidação do Módulo 3: ChurnGuard","win":"ChurnGuard v1.0: ML de ponta a ponta, com ROI estimado.","res":"Semana de construção. Usa SQL e EDA do Módulo 2 e testes/estrutura do Módulo 1.","days":[{"t":"Enquadramento de negócio e divisão de dados","c":"Custo do churn, métrica-alvo, divisão estratificada ou temporal e repositório."},{"t":"EDA, SQL de preparação e baseline","c":"Reaproveita o padrão do Retail Insights; baseline com regressão logística."},{"t":"Modelos em Pipeline com CV","c":"Logística, Random Forest e LightGBM com validação cruzada e registo no MLflow."},{"t":"Limiar por custo/ROI e explicabilidade","c":"Escolhe o limiar que maximiza o ganho da campanha e explica com SHAP."},{"t":"Segmentação e plano de ação","c":"K-means + PCA e uma ação de retenção por segmento."},{"t":"Relatório, model card e release","c":"README, model card e release v1.0."}],"proj":{"name":"ChurnGuard","sub":"Previsão de cancelamento e segmentação de clientes","kind":"proj","problem":"Uma operadora perde receita quando clientes cancelam. Prever quem vai sair e escolher quem contactar (dentro de um orçamento) reduz o churn com o menor custo.","data":"Telco Customer Churn (IBM, via Kaggle).","stack":"scikit-learn Pipelines, LightGBM/XGBoost, Optuna, SHAP, MLflow, pandas + SQL (DuckDB), pytest, Ruff.","deliver":"• Pipeline reprodutível treino-avaliação • Comparação de modelos com baseline e CV • Análise de custo vs limiar de decisão • Segmentos de clientes com plano de ação"}},{"n":16,"title":"Fundamentos de Redes Neurais com PyTorch","win":"Construíste redes neurais de dentro para fora e passaste dos 97% no MNIST.","res":"Deep Learning Specialization (Curso 1) + Kaggle Intro to Deep Learning + tutoriais PyTorch.","days":[{"t":"O que é Deep Learning; neurónio artificial","c":"Implementa um neurónio/perceptrão em NumPy que aprende as portas AND e OR."},{"t":"Camadas, funções de ativação, arquitetura","c":"Rede de 2 camadas em NumPy que resolve XOR; compara ReLU, tanh e sigmoid."},{"t":"Propagação direta e retropropagação","c":"Codifica o backprop de uma rede pequena e valida com gradiente numérico."},{"t":"PyTorch: tensores, autograd, nn.Module, DataLoader","c":"Reescreve o XOR em PyTorch com loop de treino próprio."},{"t":"Treino e ajuste: otimizadores, learning rate, dropout, early stopping","c":"Faz 6 experiências com curvas de treino e validação e conclusão escrita."},{"t":"Exercício MNIST (dígitos)","c":"Atinge pelo menos 97% no teste; guarda curvas e matriz de confusão."}]},{"n":17,"title":"CNNs, Visão Computacional e Transfer Learning","win":"EcoSort publicado: o teu primeiro classificador de imagens, com Grad-CAM.","res":"Deep Learning Specialization (Curso 4) + Kaggle Computer Vision + fast.ai (lições 1-3).","days":[{"t":"Redes convolucionais (CNN): convolução e pooling","c":"Visualiza filtros e feature maps da primeira camada."},{"t":"CNN para classificação de imagens (CIFAR-10)","c":"CNN do zero com acurácia documentada e baseline MLP."},{"t":"Data augmentation","c":"Experiência com e sem augmentation e medição do ganho de generalização."},{"t":"Transfer learning (ResNet, EfficientNet)","c":"Fine-tuning num dataset pequeno e comparação com a CNN do zero."},{"t":"Guardar e carregar modelos; inferência","c":"Script que carrega o modelo e classifica uma imagem pela linha de comandos."},{"t":"Mini-projeto 4 publicável: EcoSort + Grad-CAM","c":"Publica o classificador de resíduos com transfer learning, matriz de confusão, Grad-CAM e demo local em Gradio."}],"proj":{"name":"EcoSort","sub":"Triagem de resíduos por imagem","kind":"mini","problem":"","data":"TrashNet (dataset público de resíduos) ou equivalente do Kaggle.","stack":"PyTorch, torchvision, Grad-CAM, Gradio (local), Ruff.","deliver":"• Fine-tuning comparado com um baseline • Matriz de confusão e Grad-CAM • Demo local"}},{"n":18,"title":"Projeto de Consolidação do Módulo 4: AgroScan","win":"AgroScan online: uma app pública no Hugging Face Spaces.","res":"Semana de construção. Aplica a disciplina do Módulo 3 (baseline, CV, tracking) a imagens.","days":[{"t":"Problema, dataset e métricas","c":"EDA do dataset (desbalanceamento, qualidade das imagens) e métricas por classe."},{"t":"Baseline sem leakage","c":"Divisão que evita fotos quase iguais em treino e teste; baseline simples documentado."},{"t":"Transfer learning, augmentation e tracking","c":"Fine-tuning com experiências registadas no MLflow ou W&B."},{"t":"Avaliação e análise de erros","c":"Recall por classe, matriz de confusão, Grad-CAM e catálogo de erros."},{"t":"App e deploy","c":"App Gradio publicada no Hugging Face Spaces e modelo no Hugging Face Hub."},{"t":"Model card, README e release","c":"Model card com limitações e release v1.0."}],"proj":{"name":"AgroScan","sub":"Triagem visual de doenças em folhas de plantas","kind":"proj","problem":"Pequenos agricultores perdem colheitas porque as doenças são detetadas tarde. Um classificador de imagens dá uma triagem rápida e indica quando procurar um agrónomo.","data":"PlantVillage (Kaggle / TensorFlow Datasets). Tem fundo uniforme de laboratório: discute esse limite.","stack":"PyTorch, torchvision/timm, MLflow ou Weights & Biases, Gradio, Hugging Face Hub e Spaces, pytest, Ruff.","deliver":"• Modelo com fine-tuning e baseline comparado • App pública com upload de imagem • Análise de erros com Grad-CAM • Model card"}},{"n":19,"title":"IA Generativa e LLMs","win":"Usas LLMs com controlo: saída estruturada, embeddings e custo sob vigilância.","res":"Hugging Face LLM Course (caps. 1-4) + cursos curtos da DeepLearning.AI sobre prompting e saídas estruturadas.","days":[{"t":"Como funcionam os LLMs: tokens, embeddings, atenção","c":"Tokeniza 5 frases em 2 modelos e explica as diferenças."},{"t":"Transformers com Hugging Face: pipelines","c":"Sentimento e resumo com modelos open-source num notebook."},{"t":"Prompt engineering e saídas estruturadas","c":"Extrator de entidades com saída JSON validada por Pydantic e 20 casos de teste."},{"t":"Embeddings e pesquisa semântica","c":"Motor de pesquisa sobre 200 FAQs e medição da accuracy no top 3."},{"t":"Fine-tuning leve (LoRA/PEFT): conceito e demo","c":"Ajusta um modelo pequeno numa tarefa simples e compara com prompting."},{"t":"Uso responsável de APIs de LLM: custo, latência, segredos","c":"Wrapper com cache, retry e limite de custo; chaves em .env, nunca no Git."}]},{"n":20,"title":"RAG, Avaliação e Agentes","win":"AskYourData publicado: um assistente que fala com bases de dados, em segurança.","res":"Hugging Face LLM/Agents Course + LLM Zoomcamp (módulos de RAG e avaliação).","days":[{"t":"Chunking e vector stores (Chroma, FAISS, pgvector)","c":"Indexa uma documentação e compara 3 tamanhos de chunk."},{"t":"Pipeline RAG com citação de fontes","c":"Respostas com referência ao trecho; o sistema recusa quando não há evidência."},{"t":"Avaliação de RAG: retrieval e fidelidade","c":"30 perguntas-ouro e relatório das falhas."},{"t":"Agentes e tool use (function calling)","c":"Agente com 2 ferramentas (SQL e pesquisa) e limites de segurança."},{"t":"Segurança: prompt injection e fuga de dados","c":"5 ataques de teste ao teu RAG e as mitigações aplicadas."},{"t":"Mini-projeto 5 publicável: AskYourData (text-to-SQL)","c":"Publica o assistente com execução só de leitura, 15 perguntas de teste e README com limitações. Usa uma base à tua escolha (pode ser a do Retail Insights)."}],"proj":{"name":"AskYourData","sub":"Perguntas em linguagem natural sobre uma base de dados","kind":"mini","problem":"","data":"Base DuckDB/SQLite pública (Olist do Retail Insights, Chinook ou equivalente).","stack":"Python, LLM por API ou open-source, DuckDB/SQLite em modo leitura, Pydantic, Gradio ou Streamlit, pytest.","deliver":"• Assistente com validação de SQL só de leitura • 15 perguntas de teste com taxa de acerto • Registo das consultas geradas"}},{"n":21,"title":"MLOps e Deploy","win":"O teu código passa a ter API, Docker e CI verde.","res":"MLOps Zoomcamp + documentação FastAPI, Docker, GitHub Actions e MLflow.","days":[{"t":"Projeto profissional: pyproject, Ruff, pre-commit, Makefile","c":"Converte um repo anterior para este padrão e passa o lint."},{"t":"APIs com FastAPI e Pydantic","c":"Serviço /predict com validação, testes e documentação OpenAPI."},{"t":"Docker e Docker Compose","c":"Imagem com a API a correr e docker compose com base de dados."},{"t":"CI/CD com GitHub Actions","c":"Pipeline que corre lint, testes e build em cada PR, com badge no README."},{"t":"MLflow Model Registry e versionamento","c":"Regista, promove e carrega uma versão de modelo por alias."},{"t":"Monitorização e drift (Evidently)","c":"Relatório de drift entre treino e dados simulados do futuro."}]},{"n":22,"title":"IA Responsável + SupportCopilot","win":"SupportCopilot v1.0: um assistente RAG que cita fontes e recusa quando não sabe.","res":"AI For Everyone (semanas de ética e sociedade) + Kaggle Intro to AI Ethics. Dias 1-2 de ética, dias 3-6 de projeto.","days":[{"t":"Ética, viés algorítmico e privacidade","c":"Auditoria simples de viés (métricas por grupo) no ChurnGuard ou no AgroScan."},{"t":"Model cards e documentação de risco","c":"Escreve o model card completo de um projeto anterior."},{"t":"Projeto: corpus, chunking, indexação e baseline","c":"Baseline sem LLM (BM25 ou embeddings) para ter termo de comparação."},{"t":"RAG com citações e avaliação","c":"Respostas com fontes e avaliação em 30 perguntas-ouro."},{"t":"API, Docker, CI e interface","c":"FastAPI + Docker + GitHub Actions + UI em Gradio ou Streamlit."},{"t":"Segurança, README, vídeo e release","c":"Teste de prompt injection, README, vídeo de 2 min e release v1.0."}],"proj":{"name":"SupportCopilot","sub":"Assistente RAG para apoio ao cliente","kind":"proj","problem":"","data":"Documentação pública de um produto open-source (ou documentos teus, sem dados pessoais). Define o corpus no README.","stack":"Python, embeddings (sentence-transformers), Chroma/FAISS/pgvector, LLM por API ou open-source, FastAPI, Docker, GitHub Actions, Pydantic, pytest, Gradio/Streamlit.","deliver":"• Pipeline RAG com citação de fontes e recusa quando falta evidência • Conjunto de avaliação com 30 perguntas-ouro e métricas • API containerizada com CI verde • Análise de segurança e model card"}},{"n":23,"title":"Descoberta e baseline","win":"Baselines honestos e backtesting temporal prontos, com a primeira release (v0.1).","res":"","days":[{"t":"Dias 1-2","c":"Kaggle Time Series (tendência, sazonalidade, lags); define o problema, a métrica de negócio e o âmbito (o que NÃO vais fazer)."},{"t":"Dias 1-2","c":"Kaggle Time Series (tendência, sazonalidade, lags); define o problema, a métrica de negócio e o âmbito (o que NÃO vais fazer)."},{"t":"Dias 3-4","c":"Dados em DuckDB, EDA temporal, validação dos dados; repo com estrutura profissional e CI desde o início."},{"t":"Dias 3-4","c":"Dados em DuckDB, EDA temporal, validação dos dados; repo com estrutura profissional e CI desde o início."},{"t":"Dias 5-6","c":"Baselines (sazonal ingénuo e média móvel) com backtesting temporal; primeiro release v0.1 e ADR (registo de decisões) inicial."},{"t":"Dias 5-6","c":"Baselines (sazonal ingénuo e média móvel) com backtesting temporal; primeiro release v0.1 e ADR (registo de decisões) inicial."}],"proj":{"name":"DemandIQ","sub":"Sistema end-to-end de previsão de procura e apoio à reposição de stock","kind":"cap","problem":"Uma cadeia de retalho perde dinheiro com rutura de stock (vendas perdidas) e com excesso de stock (capital parado e desperdício). O sistema prevê a procura por loja e família de produtos nos próximos 15 dias, compara com baselines, estima o custo de decisão e entrega a previsão por API e dashboard, com monitorização.","data":"Store Sales - Time Series Forecasting (Corporación Favorita, Kaggle). Aceita as regras da competição. Alternativas equivalentes: M5 Forecasting, ou outro problema real teu (risco de crédito, triagem clínica) com a mesma arquitetura.","stack":"• Dados: DuckDB + SQL, pandas (ou Polars) • Modelos: baseline sazonal ingénuo, LightGBM com features de calendário/lags, statsforecast (ETS/ARIMA) e, opcional, uma rede em PyTorch • Avaliação: backtesting temporal (janelas rolantes), métricas WAPE/RMSLE e custo de stockout vs excesso • Explicabilidade: SHAP • Experiências e modelos: MLflow (tracking e registry) • Serviço: FastAPI + Pydantic, Docker Compose • Interface: Streamlit com previsão, erro e cenários • Qualidade: pytest, Ruff, pre-commit, GitHub Actions (CI/CD) • Monitorização: Evidently (drift de dados e de erro) • Camada GenAI opcional: assistente text-to-SQL/RAG que explica a previsão, com avaliação","deliver":"• make setup, make train e make serve (ou equivalentes) reproduzem tudo a partir de um repositório limpo • O modelo escolhido bate todos os baselines no backtesting temporal, com a diferença quantificada • CI verde, testes automáticos e imagem Docker a correr • Dashboard e vídeo publicados; README responde em 2 minutos ao que um recrutador técnico quer saber"}},{"n":24,"title":"Modelação e avaliação","win":"Modelo escolhido, registado e justificado, incluindo o que não funcionou.","res":"","days":[{"t":"Dias 1-3","c":"Feature engineering temporal (lags, janelas, feriados, promoções), LightGBM e statsforecast; tudo registado no MLflow."},{"t":"Dias 1-3","c":"Feature engineering temporal (lags, janelas, feriados, promoções), LightGBM e statsforecast; tudo registado no MLflow."},{"t":"Dias 1-3","c":"Feature engineering temporal (lags, janelas, feriados, promoções), LightGBM e statsforecast; tudo registado no MLflow."},{"t":"Dias 4-5","c":"Comparação contra baselines por loja/família, análise de erros, explicabilidade (SHAP) e custo de decisão (stockout vs excesso)."},{"t":"Dias 4-5","c":"Comparação contra baselines por loja/família, análise de erros, explicabilidade (SHAP) e custo de decisão (stockout vs excesso)."},{"t":"Dia 6","c":"Escolhe o modelo, regista no Model Registry e documenta o porquê (inclui o que não funcionou)."}]},{"n":25,"title":"Engenharia e produto","win":"API, Docker Compose, CI e dashboard a funcionar em conjunto.","res":"","days":[{"t":"Dias 1-2","c":"API FastAPI /forecast com validação e testes; carregamento do modelo pelo registry."},{"t":"Dias 1-2","c":"API FastAPI /forecast com validação e testes; carregamento do modelo pelo registry."},{"t":"Dias 3-4","c":"Docker Compose (API + dashboard + MLflow), pipeline de CI/CD com lint, testes e build; cobertura de testes acima de 60%."},{"t":"Dias 3-4","c":"Docker Compose (API + dashboard + MLflow), pipeline de CI/CD com lint, testes e build; cobertura de testes acima de 60%."},{"t":"Dias 5-6","c":"Dashboard Streamlit (previsão, intervalo, erro recente, cenários) e relatório de drift com Evidently."},{"t":"Dias 5-6","c":"Dashboard Streamlit (previsão, intervalo, erro recente, cenários) e relatório de drift com Evidently."}]},{"n":26,"title":"Documentação, portfólio e candidaturas","win":"Portfólio completo no ar e as primeiras candidaturas enviadas.","res":"","days":[{"t":"Dias 1-2","c":"README final, diagrama de arquitetura, model card, runbook (como operar e o que fazer se o drift disparar)."},{"t":"Dias 1-2","c":"README final, diagrama de arquitetura, model card, runbook (como operar e o que fazer se o drift disparar)."},{"t":"Dia 3","c":"Vídeo demo de 3 min (problema, solução, resultados, limites) e deploy público do dashboard."},{"t":"Dias 4-5","c":"Perfil GitHub (README de perfil, 6 repositórios fixados), LinkedIn e CV com os 3 melhores projetos."},{"t":"Dias 4-5","c":"Perfil GitHub (README de perfil, 6 repositórios fixados), LinkedIn e CV com os 3 melhores projetos."},{"t":"Dia 6","c":"Revisão geral e plano de candidaturas (estágios, júnior, freelance) e de entrevistas."}]}],"res":{"1":[{"n":"CS50's Introduction to Programming with Python (CS50P)","i":"Harvard / CS50","a":"Grátis + cert.","u":"cs50.harvard.edu/python"},{"n":"Kaggle Learn - Python","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/python"},{"n":"Statistics and Probability","i":"Khan Academy","a":"Grátis","u":"khanacademy.org/math/statistics-probability"},{"n":"Data Science: Probability","i":"HarvardX (edX)","a":"Audit grátis","u":"harvardonline.harvard.edu/course/datascience-probability"},{"n":"18.05 Introduction to Probability and Statistics (opcional)","i":"MIT OpenCourseWare","a":"Grátis","u":"ocw.mit.edu"},{"n":"Essence of Linear Algebra","i":"3Blue1Brown","a":"Grátis","u":"3blue1brown.com/topics/linear-algebra"},{"n":"The Missing Semester of Your CS Education","i":"MIT","a":"Grátis","u":"missing.csail.mit.edu"},{"n":"GitHub Skills","i":"GitHub","a":"Grátis","u":"skills.github.com"}],"2":[{"n":"Kaggle Learn - Pandas","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/pandas"},{"n":"Kaggle Learn - Data Cleaning","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/data-cleaning"},{"n":"Kaggle Learn - Data Visualization","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/data-visualization"},{"n":"Kaggle Learn - Intro to SQL e Advanced SQL","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/intro-to-sql"},{"n":"CS50's Introduction to Databases with SQL","i":"Harvard / CS50","a":"Grátis + cert.","u":"cs50.harvard.edu/sql"},{"n":"Data Analysis with Python (certificação)","i":"freeCodeCamp","a":"Grátis + cert.","u":"freecodecamp.org/learn/data-analysis-with-python"},{"n":"Documentação DuckDB","i":"DuckDB","a":"Grátis","u":"duckdb.org/docs"},{"n":"Documentação Streamlit","i":"Streamlit","a":"Grátis","u":"docs.streamlit.io"}],"3":[{"n":"Machine Learning Specialization (Andrew Ng)","i":"Stanford Online + DeepLearning.AI","a":"Audit grátis","u":"coursera.org/specializations/machine-learning-introduction"},{"n":"Kaggle Learn - Intro to Machine Learning","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/intro-to-machine-learning"},{"n":"Kaggle Learn - Intermediate Machine Learning","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/intermediate-machine-learning"},{"n":"Kaggle Learn - Feature Engineering","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/feature-engineering"},{"n":"Kaggle Learn - Machine Learning Explainability","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/machine-learning-explainability"},{"n":"scikit-learn MOOC","i":"Inria (Probabl)","a":"Grátis","u":"inria.github.io/scikit-learn-mooc"},{"n":"Machine Learning with Python (opcional)","i":"freeCodeCamp","a":"Grátis + cert.","u":"freecodecamp.org/learn/machine-learning-with-python"}],"4":[{"n":"Deep Learning Specialization (Andrew Ng)","i":"DeepLearning.AI","a":"Audit grátis","u":"coursera.org/specializations/deep-learning"},{"n":"Kaggle Learn - Intro to Deep Learning","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/intro-to-deep-learning"},{"n":"Kaggle Learn - Computer Vision","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/computer-vision"},{"n":"Practical Deep Learning for Coders","i":"fast.ai","a":"Grátis","u":"course.fast.ai"},{"n":"PyTorch Tutorials","i":"PyTorch Foundation","a":"Grátis","u":"pytorch.org/tutorials"},{"n":"CS50's Introduction to AI with Python (opcional)","i":"Harvard / CS50","a":"Grátis + cert.","u":"cs50.harvard.edu/ai"},{"n":"CS231n: Deep Learning for Computer Vision (opcional)","i":"Stanford","a":"Grátis","u":"cs231n.stanford.edu"}],"5":[{"n":"Hugging Face LLM Course","i":"Hugging Face","a":"Grátis","u":"huggingface.co/learn/llm-course"},{"n":"Hugging Face Agents Course","i":"Hugging Face","a":"Grátis + cert.","u":"huggingface.co/learn/agents-course"},{"n":"Cursos curtos (RAG, agentes, avaliação)","i":"DeepLearning.AI","a":"Grátis","u":"deeplearning.ai/short-courses"},{"n":"AI For Everyone (Andrew Ng)","i":"DeepLearning.AI","a":"Audit grátis","u":"coursera.org/learn/ai-for-everyone"},{"n":"Kaggle Learn - Intro to AI Ethics","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/intro-to-ai-ethics"},{"n":"LLM Zoomcamp","i":"DataTalks.Club","a":"Grátis","u":"github.com/DataTalksClub/llm-zoomcamp"},{"n":"MLOps Zoomcamp","i":"DataTalks.Club","a":"Grátis","u":"github.com/DataTalksClub/mlops-zoomcamp"},{"n":"Azure AI Fundamentals (AI-900, opcional)","i":"Microsoft Learn","a":"Exame pago","u":"learn.microsoft.com"},{"n":"AWS Skill Builder (opcional)","i":"AWS","a":"Cursos grátis","u":"skillbuilder.aws"},{"n":"Documentação FastAPI","i":"FastAPI","a":"Grátis","u":"fastapi.tiangolo.com"},{"n":"Documentação Docker","i":"Docker","a":"Grátis","u":"docs.docker.com"}],"6":[{"n":"Kaggle Learn - Time Series","i":"Kaggle","a":"Grátis + cert.","u":"kaggle.com/learn/time-series"},{"n":"Store Sales - Time Series Forecasting (competição)","i":"Kaggle","a":"Grátis","u":"kaggle.com/competitions/store-sales-time-series-forecasting"}]}};</script>
+<noscript><p style="padding:20px">Este caderno precisa de JavaScript.</p></noscript>
 <script>
 (function(){
 'use strict';
@@ -368,137 +490,311 @@ const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
 const diffD=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const today=()=>iso(new Date());
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
 const fmtDate=s=>pd(s).toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short'});
+const fmtTs=t=>new Date(t).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
 const rnd=(a,b)=>a+Math.random()*(b-a);
+const clip=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s};
 
-/* ====================== data ====================== */
-const MODS=DATA.mods, WEEKS=DATA.weeks, RES=DATA.res;
-const ALL=[];WEEKS.forEach(w=>w.days.forEach((_,i)=>ALL.push({n:w.n,d:i+1,key:w.n+'-'+(i+1),idx:ALL.length})));
-const modOf=n=>MODS.find(m=>n>=m.a&&n<=m.b);
+/* ====================== armazenamento local ====================== */
+// Nada pessoal é mostrado sem sessão válida. Sem sessão (ou expirada) a cache local é apagada.
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const K_SESS='cds4-session',K_CACHE='cds4-cache',K_CONTENT='cds4-content',K_DEV='cds4-device',K_LOCAL='cds4-local',K_TIMER='cds4-timer',K_LEGACY='caderno-ds-v2';
+let SESSION=null;try{SESSION=JSON.parse(LS.get(K_SESS)||'null')}catch(e){}
+const sessionValid=()=>!!(SESSION&&SESSION.token&&SESSION.exp>Date.now());
+const DEV=LS.get(K_DEV)||(()=>{const id='d'+Math.random().toString(36).slice(2,10);LS.set(K_DEV,id);return id})();
+let LOCAL={push:false};try{Object.assign(LOCAL,JSON.parse(LS.get(K_LOCAL)||'{}'))}catch(e){}
+const saveLocal=()=>LS.set(K_LOCAL,JSON.stringify(LOCAL));
+function wipeLocal(){LS.del(K_SESS);LS.del(K_CACHE);LS.del(K_CONTENT);LS.del(K_TIMER);SESSION=null}
+
+/* ====================== servidor ====================== */
+let API={ok:false,st:null,err:'',offline:false};
+let phase='boot';
+async function api(action,body,opt){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),(opt&&opt.timeout)||45000);
+  let r;
+  try{r=await fetch('/api/'+action,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SESSION?{'x-session':SESSION.token}:{}),body:JSON.stringify(body||{}),signal:ctl.signal})}
+  catch(e){throw Object.assign(new Error('Sem ligação ao servidor.'),{net:true})}
+  finally{clearTimeout(t)}
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&j.auth&&action!=='login'){sessionLost();throw Object.assign(new Error(j.error||'Sessão expirada.'),{status:401,auth:true})}
+  if(!r.ok)throw Object.assign(new Error(j.error||('Erro '+r.status)),{status:r.status,data:j});
+  return j;
+}
+function sessionLost(msg){wipeLocal();S=null;stopTele();closeModal();phase='login';renderGate(msg||'A tua sessão terminou. Entra de novo para veres o caderno.')}
+
+/* ====================== conteúdo (só depois de autenticar) ====================== */
+let MODS=[],WEEKS=[],RES={},CASES={},VERSES=[],ALL=[],KEYIDX={};
+function setContent(c){MODS=c.plan.mods;WEEKS=c.plan.weeks;RES=c.plan.res||{};CASES=c.cases||{};VERSES=c.verses||[];ALL=[];KEYIDX={};
+  WEEKS.forEach(w=>w.days.forEach((_,i)=>{const x={n:w.n,d:i+1,key:w.n+'-'+(i+1),idx:ALL.length};ALL.push(x);KEYIDX[x.key]=x.idx}))}
+const modOf=n=>MODS.find(m=>n>=m.a&&n<=m.b)||MODS[0];
 const weekOf=n=>WEEKS[n-1];
 const topicOf=(n,d)=>{const w=weekOf(n),x=w.days[d-1];return /^Dias?\s/.test(x.t)?w.title+' · '+x.t:x.t};
 const chalOf=(n,d)=>weekOf(n).days[d-1].c;
 
-/* ====================== storage ====================== */
-const KEY='caderno-ds-v2';
-let mem=null;
-const lsGet=()=>{try{return localStorage.getItem(KEY)}catch(e){return mem}};
-const lsSet=v=>{try{localStorage.setItem(KEY,v)}catch(e){mem=v}};
-const defaults=()=>({v:2,name:'',start:today(),why:'',time:'19:00',check:'21:30',last:'22:45',trust:'',bigReward:'',signed:false,theme:'paper',
-  tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Luanda'),key:'',gh:{user:'',repo:'daily-challenges'},push:false,days:{},activity:{},badges:{},ms:{}});
-let S;try{const raw=lsGet();S=raw?Object.assign(defaults(),JSON.parse(raw)):defaults()}catch(e){S=defaults()}
-S.gh=Object.assign({user:'',repo:'daily-challenges'},S.gh||{});
-let saveTm;const save=()=>lsSet(JSON.stringify(S));
-const saveSoon=()=>{clearTimeout(saveTm);saveTm=setTimeout(save,300)};
-const blank=()=>({b:[0,0,0],man:0,energy:0,learned:'',stuck:'',done:0,doneOn:'',grade:'',small:0,smallOn:'',ev:null,rv:null});
+/* ====================== estado (JSON de telemetria) ====================== */
+const SET_FIELDS=['name','why','start','time','check','last','trust','bigReward','signed','theme','tz','gh'];
+const blank=()=>({b:[0,0,0],man:0,energy:0,learned:'',stuck:'',done:0,doneOn:'',doneAt:0,grade:'',small:0,smallOn:'',ev:null,rv:null,rh:[],mt:[],fa:0,aiDown:0,u:0});
+const defaults=()=>({v:4,name:'',start:today(),why:'',time:'19:00',check:'21:30',last:'22:45',trust:'',bigReward:'',signed:false,theme:'paper',
+  tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Luanda'),gh:{user:'',repo:'daily-challenges'},su:0,days:{},activity:{},badges:{},ms:{},tele:{},meta:{created:Date.now()}});
+function normalize(o){const s=Object.assign(defaults(),o||{});s.gh=Object.assign({user:'',repo:'daily-challenges'},s.gh||{});
+  for(const k in s.days)s.days[k]=Object.assign(blank(),s.days[k]);s.tele=s.tele||{};s.meta=s.meta||{};s.ms=s.ms||{};s.badges=s.badges||{};
+  delete s.key;delete s.push;s.v=4;return s}
+let S=null;
 const DS=k=>S.days[k]||(S.days[k]=blank());
 const peek=k=>S.days[k]||null;
 const isDone=k=>!!(S.days[k]&&S.days[k].done);
-const strict=()=>!!S.key; // com chave do servidor: só conta o que foi verificado
 
-/* ====================== derived ====================== */
-const counts=v=>v==='validated'||v==='verified'||v==='small'||(v==='declared'&&!strict());
+// Cada dia/marco/definição leva um carimbo "u" quando muda: é assim que se fundem dois aparelhos sem perder nada.
+let SIG={days:{},ms:{},set:''};
+const objSig=d=>{const o=Object.assign({},d);delete o.u;return JSON.stringify(o)};
+const setSig=()=>JSON.stringify(SET_FIELDS.map(f=>S[f]));
+function resetSigs(){SIG={days:{},ms:{},set:setSig()};for(const k in S.days)SIG.days[k]=objSig(S.days[k]);for(const k in S.ms)SIG.ms[k]=objSig(S.ms[k])}
+function stamp(){const now=Date.now();let ch=false;
+  for(const k in S.days){const g=objSig(S.days[k]);if(SIG.days[k]!==g){S.days[k].u=now;SIG.days[k]=g;ch=true}}
+  for(const k in S.ms){const g=objSig(S.ms[k]);if(SIG.ms[k]!==g){S.ms[k].u=now;SIG.ms[k]=g;ch=true}}
+  const ss=setSig();if(ss!==SIG.set){S.su=now;SIG.set=ss;ch=true}
+  if(ch)rebuildActivity(S);
+  return ch}
+function rebuildActivity(s){const rank={validated:3,verified:2,declared:1,small:0},act={};
+  for(const k in s.days){const d=s.days[k];
+    if(d.done&&d.doneOn){const g=d.grade||'declared';if(act[d.doneOn]===undefined||rank[g]>rank[act[d.doneOn]])act[d.doneOn]=g}
+    if(d.small&&d.smallOn&&act[d.smallOn]===undefined)act[d.smallOn]='small'}
+  s.activity=act}
+function merge(L,R){
+  if(!R)return L;if(!L)return normalize(R);
+  const base=(R.su||0)>(L.su||0)?R:L;
+  const out=normalize(JSON.parse(JSON.stringify(base)));
+  const pickU=(a,b)=>!a?b:!b?a:((b.u||0)>(a.u||0)?b:a);
+  out.days={};new Set([...Object.keys(L.days||{}),...Object.keys(R.days||{})]).forEach(k=>{out.days[k]=Object.assign(blank(),JSON.parse(JSON.stringify(pickU((L.days||{})[k],(R.days||{})[k]))))});
+  out.ms={};new Set([...Object.keys(L.ms||{}),...Object.keys(R.ms||{})]).forEach(k=>{out.ms[k]=JSON.parse(JSON.stringify(pickU((L.ms||{})[k],(R.ms||{})[k])))});
+  out.badges=Object.assign({},R.badges||{});for(const[k,v]of Object.entries(L.badges||{}))if(!out.badges[k]||v<out.badges[k])out.badges[k]=v;
+  out.tele=Object.assign({},R.tele||{});for(const[k,v]of Object.entries(L.tele||{}))if(k===DEV||!out.tele[k]||(v.u||0)>(out.tele[k].u||0))out.tele[k]=v;
+  out.meta=Object.assign({},R.meta||{},L.meta||{});
+  rebuildActivity(out);return out}
+
+/* ====================== sincronização multi-aparelho ====================== */
+let REV=0,dirty=false,syncing=false,pushT=null,pushDue=0,syncState='ok',syncMsg='';
+const persistCache=()=>{if(S&&sessionValid())LS.set(K_CACHE,JSON.stringify({rev:REV,state:S,dirty}))};
+const cronSettings=()=>({start:S.start,tz:S.tz,time:S.time,check:S.check,last:S.last,gh:S.gh,name:S.name});
+const cronProgress=()=>{const nu=nextUp();return{next:nu?{n:nu.n,d:nu.d,topic:topicOf(nu.n,nu.d)}:null,activity:S.activity,done:ALL.filter(x=>isDone(x.key)).length,updated:Date.now()}};
+function save(kind){if(!S)return;if(stamp())dirty=true;if(kind==='tele')dirty=true;persistCache();schedulePush(kind==='tele'?300000:1500)}
+let saveTm;const saveSoon=()=>{clearTimeout(saveTm);saveTm=setTimeout(()=>save(),400)};
+function schedulePush(ms){const due=Date.now()+ms;if(pushT&&pushDue&&pushDue<=due)return;clearTimeout(pushT);pushDue=due;pushT=setTimeout(pushNow,ms)}
+function setSync(s,m){const ch=s!==syncState;syncState=s;syncMsg=m||'';if(ch&&phase==='app')renderRibbon()}
+async function pushNow(tries){pushT=null;pushDue=0;tries=tries||0;
+  if(!S||!dirty||syncing||!sessionValid())return;
+  syncing=true;setSync('sync');const snap=JSON.stringify(S);
+  try{const r=await api('save',{base:REV,data:JSON.parse(snap),settings:cronSettings(),progress:cronProgress()});
+    REV=r.rev;if(JSON.stringify(S)===snap)dirty=false;persistCache();setSync('ok');API.offline=false;
+    if(!LS.get(K_LEGACY+'-migrated')&&LS.get(K_LEGACY)){LS.del(K_LEGACY);LS.del(K_LEGACY+'-timer');LS.set(K_LEGACY+'-migrated','1')}}
+  catch(e){
+    if(e.status===409&&e.data&&tries<3){REV=e.data.rev;S=merge(S,e.data.data);resetSigs();dirty=true;persistCache();syncing=false;if(!typing())render();return pushNow(tries+1)}
+    setSync(e.net?'offline':'err',e.message)}
+  syncing=false;if(dirty&&S)schedulePush(8000)}
+const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')};
+async function pull(){
+  if(!S||syncing||!sessionValid())return;
+  try{const r=await api('state',{},{timeout:15000});API.offline=false;
+    if(r.rev!==REV&&r.data){S=dirty?merge(S,r.data):normalize(r.data);rebuildActivity(S);REV=r.rev;resetSigs();persistCache();if(!typing()&&!modalOpen)render();if(dirty)schedulePush(1500)}
+    setSync(dirty?'sync':'ok')}
+  catch(e){if(e.net)setSync('offline',e.message)}}
+
+/* ====================== telemetria comportamental ====================== */
+let lastAct=Date.now(),idleFrom=0,sess=null,teleTimer=null;
+function TL(){return S.tele[DEV]||(S.tele[DEV]={u:0,ua:navigator.userAgent.slice(0,90),sessions:[],hr:Array(24).fill(0),wd:Array(7).fill(0),dt:{},clicks:{},ev:[],news:{},shares:0,kb:0})}
+function startTele(){stopTele();const t=TL();sess={s:Date.now(),e:Date.now(),a:0};t.sessions.push(sess);if(t.sessions.length>300)t.sessions.splice(0,t.sessions.length-300);teleTimer=setInterval(teleTick,15000)}
+function stopTele(){clearInterval(teleTimer);teleTimer=null}
+function teleTick(){
+  if(!S||phase!=='app'||document.hidden)return;
+  const now=Date.now(),t=TL();
+  let cur=t.sessions.find(x=>x.s===sess.s);if(!cur){t.sessions.push(sess);cur=sess}
+  if(now-lastAct<120000){
+    cur.a+=15;cur.e=now;const d=new Date();t.hr[d.getHours()]+=15;t.wd[d.getDay()]+=15;
+    if(tab==='hoje'&&cursor&&!isLocked(cursor.n+'-'+cursor.d)){const k=cursor.n+'-'+cursor.d;t.dt[k]=(t.dt[k]||0)+15}
+    t.u=now;save('tele');
+  } else if(tab==='hoje'&&!idleFrom&&now-lastAct>600000)idleFrom=lastAct;     // >10 min parado em frente a um dia = possível bloqueio
+}
+['pointerdown','keydown','scroll','touchstart'].forEach(n=>addEventListener(n,()=>{const now=Date.now();
+  if(idleFrom&&S&&phase==='app'){logEv('idle',Math.round((now-idleFrom)/60000));idleFrom=0}
+  lastAct=now;if(n==='keydown'&&S&&phase==='app')TL().kb++},{passive:true,capture:true}));
+function logEv(e,v,k){if(!S)return;const t=TL();t.ev.push({t:Date.now(),k:k||(cursor?cursor.n+'-'+cursor.d:''),e,v:v==null?undefined:v});if(t.ev.length>300)t.ev.splice(0,t.ev.length-300);t.u=Date.now()}
+
+/* ====================== derivados ====================== */
+const counts=(v,date)=>v==='validated'||v==='verified'||v==='small'||(v==='declared'&&!!S.meta.legacyCut&&date<=S.meta.legacyCut);
 const weekDone=n=>weekOf(n).days.every((_,i)=>isDone(n+'-'+(i+1)));
 const modDone=m=>{for(let n=m.a;n<=m.b;n++)if(!weekDone(n))return false;return true};
 const nextUp=()=>ALL.find(x=>!isDone(x.key))||null;
+const isLocked=key=>{const nu=nextUp();return !!nu&&!isDone(key)&&KEYIDX[key]>nu.idx};
 const isRest=date=>{const k=diffD(S.start,date);return k>=0&&k%7===6};
+const plannedDate=(n,d)=>addD(S.start,(n-1)*7+(d-1));
 function streakInfo(){
   const act=S.activity,t=today();let cur=t,count=0,miss=0;
-  if(!counts(act[cur]))cur=addD(cur,-1);
+  if(!counts(act[cur],cur))cur=addD(cur,-1);
   const floor=addD(S.start,-1);
   while(cur>=floor&&count<1000){
-    if(counts(act[cur])){count++;miss=0;cur=addD(cur,-1)}
-    else{if(miss>=1)break;miss++;cur=addD(cur,-1);if(!counts(act[cur]))break}
+    if(counts(act[cur],cur)){count++;miss=0;cur=addD(cur,-1)}
+    else{if(miss>=1)break;miss++;cur=addD(cur,-1);if(!counts(act[cur],cur))break}
   }
   const y=addD(t,-1);
-  const status=counts(act[t])?'safe':(diffD(S.start,t)>0&&!isRest(y)&&!counts(act[y])?'risk':'ok');
-  return{count,status};
+  const status=counts(act[t],t)?'safe':(diffD(S.start,t)>0&&!isRest(y)&&!counts(act[y],y)?'risk':'ok');
+  let best=0,run=0,m2=0;for(let d=S.start;d<=t&&best<2000;d=addD(d,1)){if(counts(act[d],d)){run++;m2=0;best=Math.max(best,run)}else if(!isRest(d)&&d!==t){m2++;if(m2>=2)run=0}}
+  return{count,status,best:Math.max(best,count)};
 }
+function behindInfo(){const t=today(),k=diffD(S.start,t);if(k<0)return{future:-k,behind:0};let exp=0;for(let i=0;i<k;i++)if(!isRest(addD(S.start,i)))exp++;return{behind:exp-ALL.filter(x=>isDone(x.key)).length}}
+const TIER={micro:{n:'Micro',xp:5},bronze:{n:'Bronze',xp:15},prata:{n:'Prata',xp:30},ouro:{n:'Ouro',xp:60},epica:{n:'Épica',xp:120},lendaria:{n:'Lendária',xp:250}};
 function derive(){
   let xp=0,hours=0,done=0,smalls=0,notes=0,val=0,ver=0,dec=0;
+  const F={stuckN:0,stuckPassed:0,perfect:0,hi90:0,firstTry:0,phoenix:0,lowDone:0,early:0,night:0,energyN:0,mentorN:0,mentor70:0,mentor85:0,commits:0,sameDayMax:0,aheadMax:0,fastWeek:0,projects:0,allValidated:false};
+  const perDate={};
   for(const k in S.days){const d=S.days[k];
     const bl=d.b.reduce((a,b)=>a+b,0);
-    xp+=bl*10+(d.ev&&d.ev.commit?20:(d.man?5:0))+(d.rv&&d.rv.pass?50+(d.rv.score>=90?10:0):0)+(d.done?(d.grade==='declared'?5:20):0)+(!d.done&&d.small?30:0);
+    xp+=bl*10+(d.ev&&d.ev.commit?20:0)+(d.rv&&d.rv.pass?50+(d.rv.score>=90?10:0):0)+(d.done?(d.grade==='declared'?5:20):0)+(!d.done&&d.small?30:0);
     hours+=bl+(d.small&&!d.done?.17:0);
-    if(d.done){done++;if(d.grade==='validated')val++;else if(d.grade==='verified')ver++;else dec++}
+    if(d.done){done++;if(d.grade==='validated')val++;else if(d.grade==='verified')ver++;else dec++;
+      if(d.doneOn){perDate[d.doneOn]=(perDate[d.doneOn]||0)+1;const [n,dd]=k.split('-').map(Number);F.aheadMax=Math.max(F.aheadMax,diffD(d.doneOn,plannedDate(n,dd)))}
+      if(d.energy&&d.energy<=2)F.lowDone++;
+      if(d.doneAt){const h=new Date(d.doneAt).getHours();if(h<8&&h>=4)F.early++;if(h>=23||h<4)F.night++}}
     else if(d.small)smalls++;
     if((d.learned||'').trim().length>15)notes++;
+    if((d.stuck||'').trim().length>=10){F.stuckN++;if(d.rv&&d.rv.pass)F.stuckPassed++}
+    if(d.energy)F.energyN++;
+    if(d.ev&&d.ev.commit)F.commits++;
+    if(d.rv&&typeof d.rv.score==='number'){if(d.rv.score===100)F.perfect++;if(d.rv.score>=90)F.hi90++;
+      const h=d.rh||[];if(h.length?h[0].p:(d.rv.pass&&(d.rv.tries||1)===1))F.firstTry++;const f=h.findIndex(x=>!x.p);if(f>-1&&h.slice(f).some(x=>x.p))F.phoenix++}
+    for(const m of d.mt||[])if(typeof m.s==='number'){F.mentorN++;if(m.s>=70)F.mentor70++;if(m.s>=85)F.mentor85++;xp+=m.s>=70?15:5}
   }
+  F.sameDayMax=Math.max(0,...Object.values(perDate));
   let weeks=0,mods=0;
-  WEEKS.forEach(w=>{if(weekDone(w.n)){weeks++;xp+=100}});
+  WEEKS.forEach(w=>{if(weekDone(w.n)){weeks++;xp+=100;if(w.proj)F.projects++;
+    const dates=new Set(w.days.map((_,i)=>S.days[w.n+'-'+(i+1)].doneOn).filter(Boolean));if(dates.size&&dates.size<=2)F.fastWeek++}});
   MODS.forEach(m=>{if(modDone(m)){mods++;xp+=300}});
   for(const k in S.ms){const m=S.ms[k];xp+=(m.repo?15:0)+(m.rel?15:0)+(m.post?15:0)}
+  const T=TL();F.newsDays=Object.keys(Object.assign({},...Object.values(S.tele).map(t=>t.news||{}))).length;
+  F.shares=Object.values(S.tele).reduce((a,t)=>a+(t.shares||0),0);F.sums=Object.keys(S.meta.sums||{}).length;
+  F.allValidated=val===ALL.length;
+  const st=streakInfo(),bi=behindInfo();
+  for(const id in S.badges){const b=BADGE_BY[id];if(b)xp+=TIER[b.tier].xp}
+  xp+=F.newsDays*5+F.sums*10;
   const level=1+Math.floor(Math.sqrt(xp/50));
-  const st=streakInfo();
   const rigor=done?Math.round((val+ver*.6)/done*100):null;
-  return{xp,hours,done,smalls,notes,val,ver,dec,rigor,weeks,mods,level,lo:50*(level-1)**2,hi:50*level**2,streak:st.count,sstatus:st.status,pct:Math.round(done/ALL.length*100)};
+  let comeback=0;for(const d of Object.keys(S.activity).sort()){if(!counts(S.activity[d],d)||d<=S.start)continue;let p=addD(d,-1);if(isRest(p))p=addD(p,-1);if(p>=S.start&&!counts(S.activity[p],p))comeback++}
+  F.comeback=comeback;F.early26=done===ALL.length&&Object.values(S.days).every(d=>!d.done||d.doneOn<=addD(S.start,26*7-1));
+  void T;
+  return{xp,hours,done,smalls,notes,val,ver,dec,rigor,weeks,mods,level,lo:50*(level-1)**2,hi:50*level**2,streak:st.count,best:st.best,sstatus:st.status,pct:Math.round(done/ALL.length*100),ahead:-(bi.behind||0),F};
 }
+
+/* ====================== catálogo de conquistas ====================== */
+// tier: micro → bronze → prata → ouro → épica → lendária. Cada uma tem nome, ícone e animação próprios.
 const BADGES=[
- {id:'first',ico:'🌱',n:'Primeiro dia',d:'Concluíste o 1º dia do plano.',t:s=>s.done>=1},
- {id:'hard',ico:'🛡️',n:'Dia pequeno também conta',d:'10 min + 1 commit num dia difícil.',t:()=>Object.values(S.days).some(d=>d.small)},
- {id:'val1',ico:'🔎',n:'Código aprovado',d:'Primeiro exercício validado por IA.',t:s=>s.val>=1},
- {id:'val10',ico:'🧪',n:'Dez aprovados',d:'10 exercícios validados.',t:s=>s.val>=10},
- {id:'s3',ico:'🔥',n:'Aquecimento',d:'Corrente de 3 dias.',t:s=>s.streak>=3},
- {id:'s7',ico:'⚡',n:'Semana de fogo',d:'Corrente de 7 dias.',t:s=>s.streak>=7},
- {id:'s14',ico:'🚀',n:'Duas semanas',d:'Corrente de 14 dias.',t:s=>s.streak>=14},
- {id:'s30',ico:'🌋',n:'Hábito formado',d:'Corrente de 30 dias.',t:s=>s.streak>=30},
- {id:'w1',ico:'⭐',n:'Semana perfeita',d:'6 dias concluídos numa semana.',t:s=>s.weeks>=1},
- {id:'w13',ico:'🏅',n:'Meio caminho',d:'13 semanas completas.',t:s=>s.weeks>=13},
- {id:'w26',ico:'👑',n:'Jornada completa',d:'As 26 semanas feitas.',t:s=>s.weeks>=26},
- {id:'rig',ico:'🎯',n:'Rigor',d:'20+ dias concluídos com 80% de rigor.',t:s=>s.done>=20&&s.rigor>=80},
- {id:'h100',ico:'⏱️',n:'100 horas',d:'100 h de estudo registadas.',t:s=>s.hours>=100},
- {id:'note',ico:'📓',n:'Caderno cheio',d:'10 dias com “Aprendi” escrito.',t:s=>s.notes>=10}
+ {id:'first',ico:'🌱',n:'Primeira Semente',d:'Concluíste o 1.º dia do plano.',tier:'micro',a:'pop',t:s=>s.done>=1},
+ {id:'note1',ico:'✏️',n:'Primeira Linha',d:'Escreveste o teu primeiro “Aprendi”.',tier:'micro',a:'wiggle',t:s=>s.notes>=1},
+ {id:'stuck1',ico:'🧱',n:'Honestidade Brutal',d:'Registaste a primeira dificuldade em “Travei”.',tier:'micro',a:'shake',t:s=>s.F.stuckN>=1},
+ {id:'commit1',ico:'🔗',n:'Prova de Vida',d:'Primeiro commit verificado no GitHub.',tier:'micro',a:'bounce',t:s=>s.F.commits>=1},
+ {id:'val1',ico:'🔎',n:'Código Aprovado',d:'Primeiro exercício validado pela IA.',tier:'micro',a:'flip',t:s=>s.val>=1},
+ {id:'hard',ico:'🛡️',n:'Escudo de Ferro',d:'Num dia difícil, 10 min + 1 commit em vez de falhar.',tier:'micro',a:'pulse',t:s=>Object.values(S.days).some(d=>d.small)},
+ {id:'mentor1',ico:'🎙️',n:'Primeira Entrevista',d:'Respondeste a uma pergunta do mentor.',tier:'micro',a:'swing',t:s=>s.F.mentorN>=1},
+ {id:'news1',ico:'🧠',n:'Ball Knowledge',d:'Leste o briefing de notícias do dia.',tier:'micro',a:'spin',t:s=>s.F.newsDays>=1},
+ {id:'share1',ico:'📣',n:'Em Público',d:'Partilhaste o teu progresso.',tier:'micro',a:'rise',t:s=>s.F.shares>=1},
+ {id:'energy5',ico:'🔋',n:'Autoconsciência',d:'Registaste a tua energia em 5 dias.',tier:'micro',a:'pulse',t:s=>s.F.energyN>=5},
+ {id:'s3',ico:'🔥',n:'Aquecimento',d:'Corrente de 3 dias.',tier:'bronze',a:'flicker',t:s=>s.best>=3},
+ {id:'val5',ico:'🧪',n:'Cinco Aprovados',d:'5 exercícios validados pela IA.',tier:'bronze',a:'bounce',t:s=>s.val>=5},
+ {id:'hi90',ico:'🎯',n:'Na Mouche',d:'Uma nota de 90 ou mais.',tier:'bronze',a:'zoom',t:s=>s.F.hi90>=1},
+ {id:'double',ico:'⏩',n:'Dois de Uma Vez',d:'2 dias do plano concluídos no mesmo dia.',tier:'bronze',a:'dash',t:s=>s.F.sameDayMax>=2},
+ {id:'early',ico:'🌅',n:'Madrugador',d:'Concluíste um dia antes das 8h.',tier:'bronze',a:'rise',t:s=>s.F.early>=1},
+ {id:'night',ico:'🦉',n:'Coruja',d:'Concluíste um dia depois das 23h.',tier:'bronze',a:'swing',t:s=>s.F.night>=1},
+ {id:'phoenix',ico:'❤️‍🔥',n:'Fénix',d:'Reprovaste um exercício e depois passaste.',tier:'bronze',a:'flicker',t:s=>s.F.phoenix>=1},
+ {id:'comeback',ico:'↩️',n:'Regresso',d:'Voltaste logo a seguir a um dia falhado.',tier:'bronze',a:'bounce',t:s=>s.F.comeback>=1},
+ {id:'lowfuel',ico:'⛽',n:'Depósito na Reserva',d:'Concluíste um dia com energia 1 ou 2.',tier:'bronze',a:'shake',t:s=>s.F.lowDone>=1},
+ {id:'mentor70',ico:'🗣️',n:'Entrevistável',d:'Nota 70+ numa entrevista do mentor.',tier:'bronze',a:'pop',t:s=>s.F.mentor70>=1},
+ {id:'s7',ico:'⚡',n:'Semana de Fogo',d:'Corrente de 7 dias.',tier:'prata',a:'zap',t:s=>s.best>=7},
+ {id:'w1',ico:'⭐',n:'Semana Perfeita',d:'Uma semana completa (6/6).',tier:'prata',a:'spin',t:s=>s.weeks>=1},
+ {id:'val10',ico:'🧬',n:'Dez Aprovados',d:'10 exercícios validados.',tier:'prata',a:'flip',t:s=>s.val>=10},
+ {id:'perfect',ico:'💯',n:'Cem',d:'Nota máxima (100) da IA.',tier:'prata',a:'zoom',t:s=>s.F.perfect>=1},
+ {id:'ahead3',ico:'🚀',n:'Adiantado',d:'3 dias à frente do plano.',tier:'prata',a:'rise',t:s=>s.F.aheadMax>=3},
+ {id:'triple',ico:'🌪️',n:'Maratona',d:'3 dias do plano concluídos no mesmo dia.',tier:'prata',a:'spin',t:s=>s.F.sameDayMax>=3},
+ {id:'climber',ico:'🧗',n:'Escalador',d:'5 dificuldades registadas que acabaram aprovadas.',tier:'prata',a:'rise',t:s=>s.F.stuckPassed>=5},
+ {id:'proj1',ico:'🏗️',n:'Primeiro Projeto',d:'Entregaste a 1.ª semana de projeto.',tier:'prata',a:'bounce',t:s=>s.F.projects>=1},
+ {id:'note20',ico:'📓',n:'Caderno Cheio',d:'20 dias com “Aprendi” escrito.',tier:'prata',a:'wiggle',t:s=>s.notes>=20},
+ {id:'mentor10',ico:'🎤',n:'Dez Entrevistas',d:'10 respostas avaliadas pelo mentor.',tier:'prata',a:'swing',t:s=>s.F.mentorN>=10},
+ {id:'sum1',ico:'🩺',n:'Diagnóstico',d:'Pediste o primeiro resumo semanal.',tier:'prata',a:'pulse',t:s=>s.F.sums>=1},
+ {id:'news7',ico:'📰',n:'Sempre Informado',d:'Briefing lido em 7 dias diferentes.',tier:'prata',a:'spin',t:s=>s.F.newsDays>=7},
+ {id:'s14',ico:'🌠',n:'Duas Semanas Sem Parar',d:'Corrente de 14 dias.',tier:'ouro',a:'shine',t:s=>s.best>=14},
+ {id:'s30',ico:'🌋',n:'Hábito Formado',d:'Corrente de 30 dias.',tier:'ouro',a:'quake',t:s=>s.best>=30},
+ {id:'val30',ico:'🏆',n:'Trinta Aprovados',d:'30 exercícios validados.',tier:'ouro',a:'shine',t:s=>s.val>=30},
+ {id:'hi90x10',ico:'🎖️',n:'Precisão Cirúrgica',d:'10 notas de 90 ou mais.',tier:'ouro',a:'zoom',t:s=>s.F.hi90>=10},
+ {id:'fastweek',ico:'🏎️',n:'Semana Relâmpago',d:'Uma semana inteira concluída em 2 dias ou menos.',tier:'ouro',a:'dash',t:s=>s.F.fastWeek>=1},
+ {id:'ahead7',ico:'🛰️',n:'Uma Semana à Frente',d:'7 dias de avanço sobre o plano.',tier:'ouro',a:'orbit',t:s=>s.F.aheadMax>=7},
+ {id:'mod1',ico:'🏅',n:'Primeiro Nível',d:'Um módulo completo.',tier:'ouro',a:'shine',t:s=>s.mods>=1},
+ {id:'h100',ico:'⏱️',n:'100 Horas',d:'100 horas de blocos de estudo.',tier:'ouro',a:'tick',t:s=>s.hours>=100},
+ {id:'rig',ico:'🧭',n:'Rigor',d:'20+ dias concluídos com 80% de rigor.',tier:'ouro',a:'spin',t:s=>s.done>=20&&s.rigor>=80},
+ {id:'mentor85',ico:'🧑‍🏫',n:'Fala como Especialista',d:'3 entrevistas com nota 85+.',tier:'ouro',a:'pop',t:s=>s.F.mentor85>=3},
+ {id:'w13',ico:'🗻',n:'Meio Caminho',d:'13 semanas completas.',tier:'epica',a:'epic',t:s=>s.weeks>=13},
+ {id:'s60',ico:'🐉',n:'Imparável',d:'Corrente de 60 dias.',tier:'epica',a:'epic',t:s=>s.best>=60},
+ {id:'val75',ico:'🔬',n:'Laboratório',d:'75 exercícios validados.',tier:'epica',a:'epic',t:s=>s.val>=75},
+ {id:'perfect5',ico:'💎',n:'Cinco Perfeitos',d:'5 notas máximas.',tier:'epica',a:'epic',t:s=>s.F.perfect>=5},
+ {id:'mod3',ico:'🏰',n:'Três Níveis',d:'3 módulos completos.',tier:'epica',a:'epic',t:s=>s.mods>=3},
+ {id:'proj6',ico:'🏛️',n:'Portfólio Sólido',d:'6 semanas de projeto entregues.',tier:'epica',a:'epic',t:s=>s.F.projects>=6},
+ {id:'w26',ico:'👑',n:'Jornada Completa',d:'As 26 semanas feitas.',tier:'lendaria',a:'legend',t:s=>s.weeks>=26},
+ {id:'s100',ico:'☄️',n:'Centenário',d:'Corrente de 100 dias.',tier:'lendaria',a:'legend',t:s=>s.best>=100},
+ {id:'early26',ico:'⏳',n:'Antes do Prazo',d:'Terminaste a jornada antes da data prevista.',tier:'lendaria',a:'legend',t:s=>s.F.early26},
+ {id:'allval',ico:'🌌',n:'Tudo Validado',d:'Todos os dias validados pela IA.',tier:'lendaria',a:'legend',t:s=>s.F.allValidated}
 ];
+const BADGE_BY=Object.fromEntries(BADGES.map(b=>[b.id,b]));
 const MS_ITEMS=[['repo','Repositório publicado com README completo'],['rel','Release criada e projeto fixado no perfil'],['post','Post curto no LinkedIn com a imagem do resultado']];
 const GLAB={validated:'Validado',verified:'Verificado',declared:'Declarado'};
 
-/* ====================== mutate + fx ====================== */
+/* ====================== mutate + efeitos ====================== */
 let cursor=null,tab='hoje',lastEv=null,busy=null;
+function checkBadges(after){const newly=[];BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t(after)){S.badges[b.id]=today();newly.push(b)}});return newly}
 function mutate(fn,ev,opts){
   opts=opts||{};
-  const before=derive(),wasDone=cursor?isDone(cursor.n+'-'+cursor.d):false;
+  const before=derive(),ck=cursor?cursor.n+'-'+cursor.d:'',wasDone=ck?isDone(ck):false;
   const wd=WEEKS.map(w=>weekDone(w.n)),md=MODS.map(modDone);
   fn();
-  const after=derive();save();
-  const newly=[];BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t(after)){S.badges[b.id]=today();newly.push(b)}});
-  if(newly.length)save();
+  let after=derive();
+  const newly=checkBadges(after);if(newly.length)after=derive();
+  save();
   if(!opts.noRender)render();
   let x=ev&&ev.clientX!=null?ev.clientX:innerWidth/2,y=ev&&ev.clientY!=null?ev.clientY:innerHeight/3;
   if(ev&&!ev.clientX&&!ev.clientY){x=innerWidth/2;y=innerHeight/3}
   const dxp=after.xp-before.xp;if(dxp>0)floatXP('+'+dxp+' XP',x,y);
-  const nowDone=cursor?isDone(cursor.n+'-'+cursor.d):false;
-  const justDone=nowDone&&!wasDone;
+  const justDone=ck&&isDone(ck)&&!wasDone;
   if(justDone)confetti(110,x,y);
   const q=[];
   WEEKS.forEach((w,i)=>{if(!wd[i]&&weekDone(w.n))q.push({k:'week',w})});
   MODS.forEach((m,i)=>{if(!md[i]&&modDone(m))q.push({k:'mod',m})});
   if(after.level>before.level)q.push({k:'lvl',lv:after.level});
   newly.forEach(b=>q.push({k:'badge',b}));
-  if(justDone){const dd=cursor;toast('<span style="font-size:30px">✅</span><div><b>Dia concluído!</b><br>S'+dd.n+'·D'+dd.d+'</div><button class="btn sm" data-act="share" data-kind="day" data-n="'+dd.n+'" data-d="'+dd.d+'">Partilhar</button>',7000,'ach')}
+  if(justDone){const dd=cursor,nx=ALL[KEYIDX[ck]+1];
+    toast('<span style="font-size:30px">✅</span><div><b>Dia concluído!</b><br>S'+dd.n+'·D'+dd.d+'</div>'+(nx&&!isDone(nx.key)?'<button class="btn sm good" data-act="open" data-n="'+nx.n+'" data-d="'+nx.d+'">Avançar ›</button>':'')+'<button class="btn sm" data-act="share" data-kind="day" data-n="'+dd.n+'" data-d="'+dd.d+'">Partilhar</button>',8000,'ach')}
   if(q.length)setTimeout(()=>runQueue(q),justDone?1200:250);
-  syncSoon();
 }
 function runQueue(q){
   const it=q.shift();if(!it)return;
   const next=()=>setTimeout(()=>runQueue(q),150);
   const shareBtn=(kind,extra)=>({t:'Partilhar',c:'ghost',f:()=>{openShare(kind,extra);return false}});
-  if(it.k==='week'){confetti(220,innerWidth/2,innerHeight/3);openModal(`<span class="trophy">⭐</span><h2 style="text-align:center">Semana ${it.w.n} fechada!</h2><p style="text-align:center;margin-top:8px">${esc(it.w.win)}</p><p class="muted" style="text-align:center;margin-top:10px">+100 XP</p>`,[shareBtn('week',{n:it.w.n}),{t:'Continuar',c:'good',f:next}])}
+  if(it.k==='week'){confetti(220,innerWidth/2,innerHeight/3);openModal(`<span class="trophy">⭐</span><h2 style="text-align:center">Semana ${it.w.n} fechada!</h2><p style="text-align:center;margin-top:8px">${esc(it.w.win)}</p><p class="muted" style="text-align:center;margin-top:10px">+100 XP · o teu mentor pode analisar a semana</p>`,[shareBtn('week',{n:it.w.n}),{t:'🩺 Resumo da semana',c:'ghost',f:()=>{openWeekly(it.w.n);return false}},{t:'Continuar',c:'good',f:next}])}
   else if(it.k==='mod'){confetti(360,innerWidth/2,innerHeight/3);openModal(`<span class="trophy">🏆</span><h2 style="text-align:center">Marco desbloqueado!</h2><p style="text-align:center;font-size:24px;margin-top:6px"><b class="hl">${esc(it.m.lvl)}</b></p><p class="muted" style="text-align:center;margin-top:12px">+300 XP. Fecha o checklist do marco em Troféus e dá-te a recompensa que combinaste.</p>`,[shareBtn('mod',{m:it.m.id}),{t:'Ver o marco',c:'good',f:()=>{goTab('trofeus');next()}}])}
-  else if(it.k==='lvl'){confetti(90,innerWidth/2,120);ach('🎮','Nível '+it.lv+'!','Cada hora e cada commit contam.');next()}
-  else if(it.k==='badge'){ach(it.b.ico,'Conquista: '+it.b.n,it.b.d);next()}
+  else if(it.k==='lvl'){confetti(90,innerWidth/2,120);ach({ico:'🎮',n:'Nível '+it.lv+'!',d:'Cada hora e cada commit contam.',tier:'micro',a:'pop'});next()}
+  else if(it.k==='badge'){const b=it.b;
+    if(b.tier==='epica'||b.tier==='lendaria'){confetti(b.tier==='lendaria'?420:260,innerWidth/2,innerHeight/3);
+      openModal(`<span class="bigach a-${b.a} ach-anim" style="animation-iteration-count:infinite;animation-duration:2.4s">${b.ico}</span><h2 style="text-align:center">${esc(b.n)}</h2><p style="text-align:center"><span class="badge t-${b.tier}" style="display:inline;padding:0;border:0;box-shadow:none;background:none"><span class="tier">${TIER[b.tier].n} · +${TIER[b.tier].xp} XP</span></span></p><p class="muted" style="text-align:center;margin-top:8px">${esc(b.d)}</p>`,[shareBtn('badge',{id:b.id}),{t:'Continuar',c:'good',f:next}])}
+    else{ach(b);next()}}
 }
-const ach=(ico,t,s)=>toast('<span class="aico">'+ico+'</span><div><b>'+esc(t)+'</b><br>'+esc(s)+'</div>',5200,'ach');
+const ach=b=>{toast('<span class="aico a-'+b.a+' ach-anim">'+b.ico+'</span><div><b>'+esc(b.n)+'</b><br>'+esc(b.d)+(TIER[b.tier]&&b.tier!=='micro'?'<br><small>'+TIER[b.tier].n+' · +'+TIER[b.tier].xp+' XP</small>':'')+'</div>',5600,'ach t-'+b.tier)};
 function floatXP(txt,x,y){const e=document.createElement('div');e.className='xpfloat';e.textContent=txt;e.style.left=Math.max(10,Math.min(innerWidth-110,x-30))+'px';e.style.top=(y-30)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}
-function toast(msg,ms,cls){const t=document.createElement('div');t.className='toast'+(cls?' '+cls:'');t.innerHTML=msg;$('#toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},ms||3200)}
+function toast(msg,ms,cls){const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();const t=document.createElement('div');t.className='toast'+(cls?' '+cls:'');t.innerHTML=msg;$('#toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},ms||3200)}
 let modalOpen=false;
-function openModal(html,btns){
+function openModal(html,btns,wide){
   closeModal();
   const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML='<div class="card">'+html+'<div class="acts"></div></div>';
+  m.innerHTML='<div class="card'+(wide?' wide':'')+'">'+html+'<div class="acts"></div></div>';
   const acts=$('.acts',m);
-  (btns||[]).forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.c||'');el.textContent=b.t;el.onclick=()=>{const r=b.f?b.f(m):undefined;if(r!==false)closeModal()};acts.appendChild(el)});
+  (btns||[]).forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.c||'');el.textContent=b.t;el.onclick=async()=>{const r=b.f?await b.f(m):undefined;if(r!==false)closeModal()};acts.appendChild(el)});
   $('#modalRoot').appendChild(m);modalOpen=true;
-  const f=$('.btn',acts);if(f)f.focus();return m;
+  const f=$('input,textarea',m)||$('.btn',acts);if(f)f.focus();return m;
 }
 function closeModal(){$('#modalRoot').innerHTML='';modalOpen=false}
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
@@ -512,9 +808,9 @@ function tick(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p
   raf=parts.length?requestAnimationFrame(tick):0}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.2,.4].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,1175][i];o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.35);o.start(a.currentTime+t);o.stop(a.currentTime+t+.4)})}catch(e){}}
 
-/* ====================== timer ====================== */
-let T=null;try{const t=JSON.parse(localStorage.getItem(KEY+'-timer')||'null');if(t)T=t}catch(e){}
-const saveTimer=()=>{try{T?localStorage.setItem(KEY+'-timer',JSON.stringify(T)):localStorage.removeItem(KEY+'-timer')}catch(e){}};
+/* ====================== temporizador ====================== */
+let T=null;try{const t=JSON.parse(LS.get(K_TIMER)||'null');if(t)T=t}catch(e){}
+const saveTimer=()=>{T?LS.set(K_TIMER,JSON.stringify(T)):LS.del(K_TIMER)};
 const fmtT=s=>pad(Math.floor(s/60))+':'+pad(Math.floor(s%60));
 const tLeft=()=>!T?0:T.run?Math.max(0,Math.round((T.end-Date.now())/1000)):T.left;
 function timerStart(key,blk){
@@ -524,38 +820,22 @@ function timerStart(key,blk){
 }
 function renderTimers(){$$('.timer').forEach(el=>{const mine=T&&T.key===el.dataset.key&&T.blk===+el.dataset.blk;el.textContent=mine?(T.run?'⏸ ':'▶ ')+fmtT(tLeft()):'▶ 60:00';el.classList.toggle('run',!!(mine&&T.run))})}
 setInterval(()=>{
+  if(phase!=='app'||!S)return;
   if(T&&T.run&&tLeft()<=0){const t=T;T=null;saveTimer();beep();toast('⏰ <b>Bloco de 1 hora concluído!</b>',6000);
-    if(!isDone(t.key))mutate(()=>{DS(t.key).b[t.blk]=1},null)}
+    if(!isDone(t.key)&&!isLocked(t.key))mutate(()=>{DS(t.key).b[t.blk]=1},null)}
   renderTimers();
 },1000);
 
-/* ====================== servidor ====================== */
-let API={ok:false,st:null,err:''};
-async function api(action,body){
-  const r=await fetch('/api/'+action,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-app-key':S.key},body:body?JSON.stringify(body):undefined});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Object.assign(new Error(j.error||('Erro '+r.status)),{status:r.status});
-  return j;
-}
+/* ====================== commits, validação, push ====================== */
 async function checkApi(){
-  if(!S.key){API={ok:false,st:null,err:''};return}
-  try{const st=await api('status');API={ok:true,st,err:''};}
-  catch(e){API={ok:false,st:null,err:e.status===401?'Chave inválida.':e.status===503?e.message:'Sem ligação ao servidor (estás a abrir o ficheiro sem a Vercel?).'}}
-  if(API.ok)syncServer();
-  if(tab==='config')render();
+  try{const st=await api('status');API={ok:true,st,err:'',offline:false}}
+  catch(e){if(e.auth)return;API={ok:false,st:API.st,err:e.net?'Sem ligação ao servidor.':e.message,offline:!!e.net}}
+  if(tab==='config'&&phase==='app')render();
 }
-let syncT;function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncServer,1500)}
-async function syncServer(){
-  if(!API.ok)return;
-  const nu=nextUp();
-  try{await api('sync',{settings:{start:S.start,tz:S.tz,time:S.time,check:S.check,last:S.last,gh:S.gh,name:S.name},
-    progress:{next:nu?{n:nu.n,d:nu.d,topic:topicOf(nu.n,nu.d)}:null,activity:S.activity,done:derive().done,updated:Date.now()}})}catch(e){}
-}
-function evBlock(){const k=cursor.n+'-'+cursor.d;return DS(k)}
 async function doVerify(){
-  if(busy)return;busy='verify';render();
+  if(busy)return;const {n,d}=cursor;busy='verify';render();
   try{const r=await api('verify',{date:today(),tz:S.tz,user:S.gh.user,repo:S.gh.repo});
-    mutate(()=>{evBlock().ev={commit:r.count>0,count:r.count,repo:r.repo,date:r.date,at:Date.now(),list:r.commits}},null,{noRender:true});
+    mutate(()=>{const x=DS(n+'-'+d);x.ev={commit:r.count>0,count:r.count,repo:r.repo,date:r.date,at:Date.now()};if(!r.count)logEv('verify_none')},null,{noRender:true});
     if(!r.count)toast('Ainda não há commits hoje em '+esc(r.repo)+'.',4500);
   }catch(e){toast('⚠️ '+esc(e.message),5500)}
   busy=null;render();
@@ -563,114 +843,178 @@ async function doVerify(){
 async function doReview(){
   if(busy)return;const {n,d}=cursor;busy='review';render();
   try{const r=await api('review',{date:today(),tz:S.tz,user:S.gh.user,repo:S.gh.repo,topic:topicOf(n,d),challenge:chalOf(n,d),week:'S'+n+' '+weekOf(n).title});
-    mutate(()=>{const x=DS(n+'-'+d);x.ev={commit:r.count>0,count:r.count,repo:r.repo,date:r.date,at:Date.now(),list:r.commits};
-      const prev=x.rv?x.rv.tries:0;x.rv={pass:!!r.pass,score:r.score,verdict:r.verdict,met:r.met,missing:r.missing,tips:r.tips,at:Date.now(),tries:prev+1}},null,{noRender:true});
+    mutate(()=>{const x=DS(n+'-'+d);x.ev={commit:r.count>0,count:r.count,repo:r.repo,date:r.date,at:Date.now()};
+      const prev=x.rv?x.rv.tries||0:0;x.rv={pass:!!r.pass,score:r.score,verdict:r.verdict,met:r.met||[],missing:r.missing||[],tips:r.tips||[],at:Date.now(),tries:prev+1};
+      if(r.count){x.rh=(x.rh||[]).concat({s:r.score,p:!!r.pass,at:Date.now()}).slice(-10);x.aiDown=0;logEv(r.pass?'review_pass':'review_fail',r.score)}},null,{noRender:true});
     if(r.pass)confetti(70,innerWidth/2,innerHeight/2);
-  }catch(e){toast('⚠️ '+esc(e.message),6000)}
+  }catch(e){
+    if(e.data&&e.data.aiDown){mutate(()=>{DS(n+'-'+d).aiDown=Date.now();logEv('ai_down')},null,{noRender:true});toast('⚠️ '+esc(e.message)+'<br><small>Com o commit verificado, já podes concluir o dia como “verificado”.</small>',8000)}
+    else toast('⚠️ '+esc(e.message),6000)}
   busy=null;render();
 }
-/* push */
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 async function togglePush(){
-  if(!API.ok)return toast('Liga primeiro o servidor (chave de acesso).');
+  if(!API.ok||!API.st)return toast('Sem ligação ao servidor.');
   if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast('Este navegador não suporta push. No iPhone, instala o site no ecrã principal.',6000);
   try{
     const reg=await navigator.serviceWorker.ready;
     const cur=await reg.pushManager.getSubscription();
-    if(S.push&&cur){await api('subscribe',{remove:cur.endpoint});await cur.unsubscribe();S.push=false;save();return render()}
+    if(LOCAL.push&&cur){await api('subscribe',{remove:cur.endpoint});await cur.unsubscribe();LOCAL.push=false;saveLocal();return render()}
     if(!API.st.vapid||!API.st.vapidPublic)return toast('Servidor sem chaves VAPID: vê o SETUP.md.',6000);
     const p=await Notification.requestPermission();if(p!=='granted')return toast('Permissão recusada: ativa as notificações nas definições do navegador.',6000);
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(API.st.vapidPublic)});
-    await api('subscribe',{subscription:sub.toJSON()});S.push=true;save();await checkApi();render();toast('Telemóvel subscrito. Envia um teste.',4000);
+    await api('subscribe',{subscription:sub.toJSON()});LOCAL.push=true;saveLocal();await checkApi();render();toast('Aparelho subscrito. Envia um teste.',4000);
   }catch(e){toast('⚠️ '+esc(e.message),6000)}
 }
 
-/* ====================== views ====================== */
-const TABS=[['hoje','Hoje','📖'],['roteiro','Roteiro','🗺️'],['mapa','Mapa','🔵'],['trofeus','Troféus','🏆'],['config','Definições','⚙️']];
-const renderTabs=()=>{$('#tabs').innerHTML=TABS.map(t=>`<button class="tab" data-act="tab" data-v="${t[0]}" ${tab===t[0]?'aria-current="page"':''}><span class="ic">${t[2]}</span>${t[1]}</button>`).join('')};
-function goTab(t){tab=t;render();window.scrollTo({top:0,behavior:'smooth'})}
-function setAccent(n){const m=modOf(n)||MODS[0];document.documentElement.style.setProperty('--acc',m.color);document.documentElement.style.setProperty('--acc-soft',m.color+'26');const tc=$('meta[name=theme-color]');if(tc)tc.content=m.color}
+/* ====================== ecrãs de acesso ====================== */
+function shell(on){$('#tabs').style.display=on?'':'none';$('#ribbon').style.display=on?'':'none'}
+function renderGate(msg){
+  shell(false);document.documentElement.dataset.theme=LS.get('cds4-theme')||'paper';
+  $('#view').innerHTML=`<div class="view gate"><div class="card"><span class="tape"></span><span class="lockicon">🔐</span>
+    <h1 style="text-align:center">Caderno de Dados &amp; IA</h1><p class="muted" style="text-align:center">Caderno pessoal e privado. Entra com a tua palavra-passe.</p>
+    <form id="loginForm" autocomplete="on"><input type="text" name="username" value="caderno" autocomplete="username" hidden>
+      <label class="sr" for="pw">Palavra-passe</label><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Palavra-passe" required>
+      <div class="err" id="loginErr">${esc(msg||'')}</div>
+      <button class="btn good" type="submit" id="loginBtn">Entrar</button></form>
+    <p class="hint" style="margin-top:12px">Num aparelho novo ou com a sessão expirada pedimos sempre a palavra-passe. Esqueceste-a? Vê o SETUP.md (secção “Recuperar o acesso”).</p></div></div>`;
+  const f=$('#loginForm');f.onsubmit=async e=>{e.preventDefault();const pw=$('#pw').value;if(!pw)return;
+    $('#loginBtn').disabled=true;$('#loginBtn').innerHTML='<span class="spin"></span> A entrar';$('#loginErr').textContent='';
+    try{const r=await api('login',{password:pw});SESSION={token:r.token,exp:r.exp};LS.set(K_SESS,JSON.stringify(SESSION));boot()}
+    catch(er){$('#loginErr').textContent=er.message;$('#loginBtn').disabled=false;$('#loginBtn').textContent='Entrar';$('#pw').select()}};
+  setTimeout(()=>{const p=$('#pw');if(p)p.focus()},50);
+}
+function renderBoot(msg,retry){shell(false);$('#view').innerHTML=`<div class="view boot"><div>${retry?'':'<span class="spin" style="width:34px;height:34px"></span>'}<h2 style="margin-top:12px">${esc(msg||'A abrir o teu caderno…')}</h2>${retry?'<button class="btn" data-act="retryboot" style="margin-top:14px">Tentar de novo</button> <button class="btn ghost" data-act="logout" style="margin-top:14px">Sair</button>':''}</div></div>`}
+
+/* ====================== vistas ====================== */
+const TABS=[['hoje','Hoje','📖'],['roteiro','Roteiro','🗺️'],['mapa','Mapa','🔵'],['bk','Ball Knowledge','🧠'],['trofeus','Troféus','🏆'],['config','Definições','⚙️']];
+const renderTabs=()=>{$('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t[0]==='bk'?'bk':''}" data-act="tab" data-v="${t[0]}" ${tab===t[0]?'aria-current="page"':''}><span class="ic">${t[2]}</span>${t[0]==='bk'?'Ball K.':t[1]}</button>`).join('')};
+function goTab(t){tab=t;render();window.scrollTo({top:0,behavior:'smooth'});if(t==='bk')loadNews()}
+function setAccent(n){const m=modOf(n);document.documentElement.style.setProperty('--acc',m.color);document.documentElement.style.setProperty('--acc-soft',m.color+'26');const tc=$('meta[name=theme-color]');if(tc)tc.content=m.color}
 function renderRibbon(){
+  if(phase!=='app')return;
   const s=derive(),sub=s.sstatus==='safe'?'hoje contou':s.sstatus==='risk'?'hoje é obrigatório':'corrente';
+  const sy={ok:['☁️','Sincronizado'],sync:['⏳','A sincronizar'],offline:['📴','Offline: guardado neste aparelho'],err:['⚠️','Erro a sincronizar: '+syncMsg]}[syncState]||['☁️',''];
   $('#ribbon').innerHTML=`<div class="ribbon">
    <div class="brand"><div class="ring" style="--p:${s.pct}"><svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"/><circle class="fg" cx="30" cy="30" r="25"/></svg><b>${s.pct}%</b></div>
-     <div><b>Caderno de Dados &amp; IA</b><small>${s.done}/${ALL.length} dias</small></div></div>
+     <div><b>Caderno de Dados &amp; IA</b><small>${s.done}/${ALL.length} dias <span title="${esc(sy[1])}">${sy[0]}</span></small></div></div>
    <div class="xpbox"><div class="xpbar"><i style="width:${Math.max(3,Math.round((s.xp-s.lo)/(s.hi-s.lo)*100))}%"></i></div>
      <div class="xplab"><span>Nível <b>${s.level}</b></span><span>${s.xp} / ${s.hi} XP</span></div></div>
    <div class="stat"><span class="flame ${s.streak?'':'cold'}">🔥</span><div>${s.streak}<small>${sub}</small></div></div>
    <button class="btn ghost sm" data-act="theme" aria-label="Alternar tema claro/escuro">${S.theme==='night'?'☀️':'🌙'}</button></div>`;
 }
 function render(){
-  document.documentElement.dataset.theme=S.theme;
+  if(phase!=='app'||!S)return;
+  shell(true);
+  document.documentElement.dataset.theme=S.theme;LS.set('cds4-theme',S.theme);
   const nu=nextUp();
   if(!cursor||!ALL.find(x=>x.n===cursor.n&&x.d===cursor.d))cursor=nu?{n:nu.n,d:nu.d}:{n:26,d:6};
   setAccent(tab==='hoje'?cursor.n:(nu?nu.n:26));
   renderTabs();renderRibbon();
-  $('#view').innerHTML='<div class="view">'+({hoje:viewHoje,roteiro:viewRoteiro,mapa:viewMapa,trofeus:viewTrofeus,config:viewConfig}[tab])()+'</div>';
+  const off=API.offline?'<div class="banner offline"><span class="big">📴</span><div><b>Sem ligação</b><br>Continuas a trabalhar; sincroniza quando a rede voltar.</div></div>':'';
+  $('#view').innerHTML='<div class="view">'+off+({hoje:viewHoje,roteiro:viewRoteiro,mapa:viewMapa,bk:viewBK,trofeus:viewTrofeus,config:viewConfig}[tab])()+'</div>';
   renderTimers();
 }
 const cursorStep=dir=>ALL[ALL.findIndex(x=>x.n===cursor.n&&x.d===cursor.d)+dir]||null;
-function behindInfo(){const t=today(),k=diffD(S.start,t);if(k<0)return{future:-k};let exp=0;for(let i=0;i<k;i++)if(!isRest(addD(S.start,i)))exp++;return{behind:exp-ALL.filter(x=>isDone(x.key)).length}}
 const CHK='<svg viewBox="0 0 30 30"><path d="M5 16 l7 7 L26 7"/></svg>';
 
 /* ---- HOJE ---- */
 function banner(s,nu){
   const t=today(),bi=behindInfo();
   if(!S.signed)return ['','📝','Falta assinar o teu contrato','Leva 1 minuto.','contract','Assinar'];
-  if(!nu)return['good','🎓','Terminaste as 26 semanas!','O portfólio está no ar. Agora é candidatar-te.'];
+  if(!nu)return['good','🎓','Terminaste as 26 semanas!','Abre o balanço executivo final em Troféus.','tab:trofeus','Ver balanço'];
+  if(!S.gh.user)return['info','🔌','Liga o teu GitHub','Sem utilizador e repositório não há prova do trabalho, e o dia não pode ser concluído.','tab:config','Definições'];
   if(bi.future)return['info','📅','O plano começa em '+bi.future+' dia(s)','Podes adiantar o Dia 1 já.'];
   if(s.sstatus==='risk')return['bad','⚠️','Ontem não contou. Hoje é obrigatório.','Regra do contrato: nunca dois dias seguidos. Se não tiveres energia: 10 min + 1 commit.'];
   if(bi.behind>=1)return[bi.behind>=2?'bad':'','🐢',bi.behind+' dia(s) de atraso','Prolonga a semana: não saltes tópicos.'];
-  if(isRest(t)&&!counts(S.activity[t]))return['info','🛋️','Hoje é o teu 7º dia: livre ou de revisão.','Revê o que travou na semana.'];
-  if(!S.key)return['info','🔌','Modo manual: nada é verificado','Liga o servidor em Definições para teres lembretes no telemóvel e prova real do trabalho.','tab:config','Ligar'];
+  if(isRest(t)&&!counts(S.activity[t],t))return['info','🛋️','Hoje é o teu 7º dia: livre ou de revisão.','Revê o que travou na semana e pede o resumo ao mentor.'];
   return null;
+}
+function requirements(key){
+  const d=peek(key)||blank(),st=API.st,aiOk=!!(st&&st.ai&&st.ai.ok),down=d.aiDown&&iso(new Date(d.aiDown))===today();
+  return[
+    {ok:d.b.every(Boolean),t:'Os 3 blocos marcados: Aprende, Pratica e Constrói'},
+    {ok:(d.learned||'').trim().length>=40,t:'“Aprendi” escrito com as tuas palavras (40+ caracteres)'},
+    {ok:!!(d.ev&&d.ev.commit),t:'Commit de hoje verificado no GitHub'},
+    {ok:!!(d.rv&&d.rv.pass)||!aiOk||!!down,t:(!aiOk||down)?'Validação por IA indisponível hoje: o dia fica “verificado”':'Exercício aprovado pela IA (nota ≥ 70)'}
+  ];
+}
+function casesHtml(n){const c=CASES[n];if(!c)return'';const a=c.a,b=c.b,L=(u,t)=>`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  return `<div class="cases"><div class="case"><span class="k">CASO A · EVENTO REAL · ${esc(a.ano)}</span><h5>${esc(a.titulo)}</h5>
+    <p><b>Problema:</b> ${esc(a.problema)}</p><p><b>Quem resolveu primeiro:</b> ${esc(a.pioneiro)}</p><p><b>Organização:</b> ${esc(a.organizacao)}</p>
+    <p><b>Como foi resolvido:</b> ${esc(a.solucao)}</p><p><b>Vantagem competitiva:</b> ${esc(a.vantagem)}</p>
+    <div class="src">Fontes: ${a.fontes.map(f=>L(f.u,f.n)).join(' · ')}</div></div>
+   <div class="case sim"><span class="k">CASO B · SIMULAÇÃO</span><h5>${esc(b.empresa)}</h5><div class="warnline">${esc(b.aviso)}</div>
+    <p><b>Cenário:</b> ${esc(b.cenario)}</p><p><b>Mercado e projeções (dados reais):</b></p><ul>${b.mercado.map(m=>`<li>${esc(m.facto)} <span class="src">(${L(m.u,m.n)})</span></li>`).join('')}</ul>
+    <p><b>Empresas que enfrentam o cenário:</b> ${esc(b.empresas)}</p><p><b>Alternativas usadas no mercado:</b> ${esc(b.alternativas.join(' · '))}</p>
+    <p><b>Valor imediato da tua solução:</b> ${esc(b.valor)}</p><p><b>Desafios extra de mercado:</b></p><ul>${b.tarefas.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`}
+let MENTOR=null;   // pergunta em curso {key,q,type,crit}
+function mentorHtml(key,st){
+  const [n,d]=key.split('-').map(Number),cur=MENTOR&&MENTOR.key===key?MENTOR:null,last=(st.mt||[]).slice(-1)[0];
+  const ab=busy==='mask',gb=busy==='mgrade';
+  let body='';
+  if(cur){body=`<div class="q">${esc(cur.q)}</div>${cur.crit&&cur.crit.length?`<p class="hint">O que vou avaliar: ${esc(cur.crit.join(' · '))}</p>`:''}
+    <textarea id="mAns" placeholder="Responde como se estivesses numa entrevista: explica o raciocínio, usa os termos certos e defende as tuas escolhas.">${esc(cur.draft||'')}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn sm good" data-act="mgrade" ${busy?'disabled':''}>${gb?'<span class="spin"></span> A avaliar':'Avaliar resposta'}</button><button class="btn sm ghost" data-act="mask" ${busy?'disabled':''}>Outra pergunta</button></div>`}
+  else body=`<p class="muted">Treina a falar como especialista: o mentor faz-te uma pergunta de entrevista sobre o tema de hoje${weekOf(n).proj&&d===6?' e pede-te para defender decisões do projeto':''}.</p>
+    <button class="btn sm" data-act="mask" style="margin-top:10px" ${busy?'disabled':''}>${ab?'<span class="spin"></span> A preparar':'🎙️ Pergunta do mentor'}</button>`;
+  const fb=last&&last.fb?`<hr class="scribble"><div class="rv ${last.s>=70?'pass':''}"><div class="score">${last.s}</div><b style="font-size:19px">${esc(last.fb.verdict||'')}</b>
+    ${last.fb.good&&last.fb.good.length?`<ul class="met">${last.fb.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${last.fb.miss&&last.fb.miss.length?`<ul class="miss">${last.fb.miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+    <details style="margin-top:8px"><summary style="cursor:pointer"><b>Resposta de referência e vocabulário</b></summary><p class="muted" style="margin-top:6px"><i>${esc(last.q)}</i></p><p style="margin-top:6px;font-size:17px">${esc(last.fb.model||'')}</p>
+    ${last.fb.vocab&&last.fb.vocab.length?`<div class="vocab">${last.fb.vocab.map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}${last.fb.posture?`<p class="hint" style="margin-top:6px">🧭 Postura: ${esc(last.fb.posture)}</p>`:''}</details>`:'';
+  return `<div class="card mentor"><h3>🎙️ Mentor de carreira · treino de entrevista</h3>${body}${fb}</div>`;
 }
 function viewHoje(){
   const s=derive(),nu=nextUp(),{n,d}=cursor,key=n+'-'+d,st=peek(key)||blank(),m=modOf(n),w=weekOf(n);
-  const isCur=nu&&nu.n===n&&nu.d===d;
+  const isCur=nu&&nu.n===n&&nu.d===d,locked=isLocked(key);
   const b=banner(s,nu);
   const bn=b?`<div class="banner ${b[0]}"><span class="big">${b[1]}</span><div><b>${b[2]}</b><br>${esc(b[3])}</div>${b[4]?`<button class="btn sm" data-act="${b[4].startsWith('tab:')?'tab':b[4]}" data-v="${b[4].slice(4)}">${b[5]}</button>`:''}</div>`:'';
   const kick=(!s.done&&!s.smalls&&n===1&&d===1)?`<div class="card kick" style="margin-bottom:22px"><span class="tape"></span><h3>Os teus primeiros 20 minutos</h3><ol>
     <li><div><b>Cria o repositório</b> <span class="muted">· 5 min · conta no GitHub e repositório <code class="k">daily-challenges</code></span></div></li>
     <li><div><b>Abre o CS50P</b> <span class="muted">· 10 min · primeiros 10 min da Aula 0 com o editor aberto</span></div></li>
     <li><div><b>Primeiro commit</b> <span class="muted">· 5 min · <code class="k">print('olá, mundo')</code>, guarda e faz commit</span></div></li></ol></div>`:'';
-  const notCur=!isCur&&nu?`<div class="banner info" style="margin-bottom:14px"><span class="big">🔎</span><div>A ver um dia que não é o teu próximo passo.</div><button class="btn sm" data-act="gocur">Ir para S${nu.n}·D${nu.d}</button></div>`:'';
-  const dateTxt=fmtDate(addD(S.start,(n-1)*7+(d-1)));
+  let lockBn='';
+  if(locked)lockBn=`<div class="banner bad" style="margin-bottom:14px"><span class="big">🔒</span><div><b>Dia bloqueado</b><br>Abre quando concluíres por completo S${nu.n}·D${nu.d}. Podes espreitar o tema e o desafio.</div><button class="btn sm" data-act="gocur">Ir para S${nu.n}·D${nu.d}</button></div>`;
+  else if(!isCur&&nu&&isDone(key))lockBn=`<div class="banner info" style="margin-bottom:14px"><span class="big">🔎</span><div>A rever um dia já concluído.</div><button class="btn sm" data-act="gocur">Ir para S${nu.n}·D${nu.d}</button></div>`;
+  const dateTxt=fmtDate(plannedDate(n,d));
+  const aheadChip=s.ahead>0?`<span class="chip" title="Dias concluídos acima do plano">⚡ +${s.ahead} adiantado</span>`:'';
   const blocks=[{t:'Aprende',ic:'🎧',p:w.res||'Semana de construção: sem aulas novas.',c:'#2f6fe4'},{t:'Pratica',ic:'✍️',p:'Aplica de imediato, sem copiar soluções.',c:'#ec8a1f'},{t:'Constrói',ic:'🛠️',p:'Faz o desafio e o commit.',c:'#2e9d62'}];
   const blockHtml=blocks.map((x,i)=>`<div class="block ${st.b[i]?'on':''}" style="--bc:${x.c}"><div class="t"><span>${x.ic}</span>${x.t}<small>1h</small></div><p>${esc(x.p)}</p>
-     <div class="acts"><button class="chk" data-act="blk" data-i="${i}" aria-pressed="${!!st.b[i]}" aria-label="Marcar ${x.t}">${CHK}</button><button class="timer" data-act="timer" data-key="${key}" data-blk="${i}">▶ 60:00</button></div></div>`).join('');
-  const dots=w.days.map((_,i)=>{const k=n+'-'+(i+1),x=peek(k);const cls=(x&&x.done?'done g-'+(x.grade||'declared'):x&&x.small?'small':'')+(i+1===d?' cur':'');return `<button class="dot ${cls}" data-act="open" data-n="${n}" data-d="${i+1}" aria-label="Semana ${n} dia ${i+1}" style="--c:${m.color}">${i+1}</button>`}).join('');
+     <div class="acts"><button class="chk" data-act="blk" data-i="${i}" aria-pressed="${!!st.b[i]}" aria-label="Marcar ${x.t}" ${locked?'disabled':''}>${CHK}</button><button class="timer" data-act="timer" data-key="${key}" data-blk="${i}" ${locked?'disabled':''}>▶ 60:00</button></div></div>`).join('');
+  const dots=w.days.map((_,i)=>{const k=n+'-'+(i+1),x=peek(k);const cls=(x&&x.done?'done g-'+(x.grade||'declared'):x&&x.small?'small':'')+(i+1===d?' cur':'')+(isLocked(k)?' lockd':'');return `<button class="dot ${cls}" data-act="open" data-n="${n}" data-d="${i+1}" aria-label="Semana ${n} dia ${i+1}${isLocked(k)?' (bloqueado)':''}" style="--c:${m.color}">${isLocked(k)?'🔒':i+1}</button>`}).join('');
   const energy=[['😴',1],['😕',2],['🙂',3],['😄',4],['🤩',5]].map(([e,v])=>`<button class="${st.energy===v?'on':''}" data-act="energy" data-v="${v}" aria-label="Energia ${v}">${e}</button>`).join('');
-  return `${bn}${kick}${notCur}
+  const nx=ALL[KEYIDX[key]+1];
+  const caseBox=w.proj&&d===6&&CASES[n]?`<details class="card" style="margin-bottom:22px" open><summary style="cursor:pointer;list-style:none"><h3>🏁 Projeto ${esc(w.proj.name)} · contexto de mercado</h3><span class="hint">Caso A real e Caso B simulado: usa-os para defender o teu projeto numa entrevista.</span></summary>${casesHtml(n)}</details>`:'';
+  return `${bn}${kick}${lockBn}
+  <div class="${locked?'locked-day':''}">
   <div class="mission">
    <div class="card tilt" style="position:relative"><span class="tape"></span>
      ${st.done?`<div class="stamp ${lastEv==='done:'+key?'new':''}">${st.grade==='validated'?'VALIDADO ✓':st.grade==='verified'?'VERIFICADO':'FEITO'}</div>`:(st.small?`<div class="stamp small ${lastEv==='small:'+key?'new':''}">DIA PEQUENO ✔</div>`:'')}
      <div class="dayhead"><button class="nav-arrow" data-act="step" data-s="-1" ${cursorStep(-1)?'':'disabled'} aria-label="Dia anterior">‹</button>
-       <span class="chip solid">Semana ${n} · Dia ${d}</span><span class="chip">${esc(m.short)}</span><span class="chip">${dateTxt}</span>
+       <span class="chip solid">Semana ${n} · Dia ${d}</span><span class="chip">${esc(m.short)}</span><span class="chip">${dateTxt}</span>${aheadChip}
        <button class="nav-arrow" data-act="step" data-s="1" ${cursorStep(1)?'':'disabled'} aria-label="Dia seguinte">›</button></div>
-     <div class="topic">${esc(topicOf(n,d))}</div>
+     <div class="topic">${locked?'🔒 ':''}${esc(topicOf(n,d))}</div>
      <p class="muted"><b>Semana ${n}:</b> ${esc(w.title)}. <span title="Vitória da semana">🏆 ${esc(w.win)}</span></p>
      <div class="weekstrip" style="margin-top:14px">${dots}</div>
    </div>
    <div class="sticky"><span class="lbl">🎯 Desafio de hoje</span>${esc(chalOf(n,d))}${w.proj&&d===6?`<hr class="scribble" style="margin:10px 0"><b>🏁 Projeto: ${esc(w.proj.name)}</b><br>${esc(w.proj.sub)}`:''}</div>
   </div>
+  ${caseBox}
   <div class="blocks">${blockHtml}</div>
   ${proofHtml(st)}
   <div class="notes">
-    <label><span class="lbl">✏️ Aprendi:</span><textarea class="lined" data-f="learned" placeholder="Com as tuas palavras, em 2 ou 3 linhas...">${esc(st.learned)}</textarea></label>
-    <label><span class="lbl">🧱 Travei em:</span><textarea class="lined" data-f="stuck" placeholder="Onde empancaste? Vira o teu plano de revisão.">${esc(st.stuck)}</textarea></label>
+    <label><span class="lbl">✏️ O que aprendi hoje:</span><textarea class="lined" data-f="learned" ${locked?'disabled':''} placeholder="Com as tuas palavras, em 2 ou 3 linhas. É a tua prova de trabalho e alimenta o mentor.">${esc(st.learned)}</textarea></label>
+    <label><span class="lbl">🧱 Onde travei / dificuldades:</span><textarea class="lined" data-f="stuck" ${locked?'disabled':''} placeholder="Onde empancaste? O mentor usa isto no resumo semanal.">${esc(st.stuck)}</textarea></label>
   </div>
+  ${locked?'':mentorHtml(key,st)}
   <div class="cta"><div class="energy" title="Energia de hoje">${energy}</div>
-    ${st.done?`<button class="btn warn" data-act="reopen">↩ Reabrir</button>`:`<button class="btn good" data-act="finish">✔ Concluir o dia</button>`}
+    ${st.done?`<button class="btn warn" data-act="reopen">↩ Reabrir</button>${nx&&!isDone(nx.key)?`<button class="btn good" data-act="open" data-n="${nx.n}" data-d="${nx.d}">Avançar para S${nx.n}·D${nx.d} ›</button>`:''}`:`<button class="btn good" data-act="finish">✔ Concluir o dia</button>`}
     ${!st.done&&!st.small?`<button class="btn ghost" data-act="small">🛡️ Dia difícil: 10 min + 1 commit</button>`:''}
     ${st.small&&!st.done?`<button class="btn ghost sm" data-act="unsmall">Desfazer dia pequeno</button>`:''}
-  </div>`;
+  </div></div>`;
 }
 function proofHtml(st){
-  if(!strict()){
-    return `<div class="card proof"><h3>Prova do trabalho</h3><div class="prow"><button class="chk" data-act="man" aria-pressed="${!!st.man}" aria-label="Fiz o commit">${CHK}</button><span>Fiz o commit do dia <span class="hint">(declarado, sem verificação)</span></span></div></div>`;
-  }
-  const ev=st.ev,rv=st.rv,vb=busy==='verify',rb=busy==='review';
+  const ev=st.ev,rv=st.rv?Object.assign({met:[],missing:[],tips:[],verdict:''},st.rv):null,vb=busy==='verify',rb=busy==='review';
   const commitPill=!ev?'<span class="pill idle">Por verificar</span>':ev.commit?`<span class="pill ok">✓ ${ev.count} commit(s) em ${esc(ev.repo)}</span>`:`<span class="pill bad">Sem commits hoje em ${esc(ev.repo)}</span>`;
   const rvHtml=rv?`<div class="rv ${rv.pass?'pass':''}"><div class="score">${rv.score}</div><b style="font-size:19px">${rv.pass?'Aprovado':'Ainda não está bem'}: ${esc(rv.verdict)}</b>
      ${rv.met.length?`<ul class="met">${rv.met.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rv.missing.length?`<ul class="miss">${rv.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rv.tips.length?`<ul class="tip">${rv.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:'';
@@ -683,59 +1027,107 @@ function proofHtml(st){
 
 /* ---- ROTEIRO ---- */
 function viewRoteiro(){
-  const nu=nextUp();
-  return `<div class="page-title"><h1>Roteiro das 26 semanas</h1></div><p class="sub">Toca num dia para o abrir. Cada módulo é um nível do jogo.</p>`+MODS.map(m=>{
+  const nu=nextUp(),sums=SUMS||{};if(SUMS===null)setTimeout(loadSums,0);
+  return `<div class="page-title"><h1>Roteiro das 26 semanas</h1></div><p class="sub">Os dias abrem por ordem: só passas ao seguinte depois de concluíres o anterior por completo. Podes fazer vários no mesmo dia.</p>`+MODS.map(m=>{
     const wks=WEEKS.filter(w=>w.n>=m.a&&w.n<=m.b),total=wks.length*6,done=wks.reduce((a,w)=>a+w.days.filter((_,i)=>isDone(w.n+'-'+(i+1))).length,0);
     return `<section class="mod" style="--c:${m.color}"><div class="modhead"><div><h3>${m.id===6?'Final':'Módulo '+m.id} · ${esc(m.name)}</h3><small>${esc(m.lvl)} · Semanas ${m.a}–${m.b} · ${esc(m.projects)}</small><small>Stack: ${esc(m.stack)}</small></div><div class="pct">${Math.round(done/total*100)}%</div></div>
     <details class="cursos"><summary>📚 Cursos do módulo</summary><div class="res">${(RES[m.id]||[]).map(r=>`<a href="https://${esc(r.u)}" target="_blank" rel="noopener"><b>${esc(r.n)}</b><small>${esc(r.i)} · ${esc(r.a)}</small><span class="u">${esc(r.u)}</span></a>`).join('')}</div></details>
     <div class="weeks">${wks.map(w=>{
-      const dn=w.days.filter((_,i)=>isDone(w.n+'-'+(i+1))).length;
+      const dn=w.days.filter((_,i)=>isDone(w.n+'-'+(i+1))).length,touched=w.days.some((_,i)=>{const x=peek(w.n+'-'+(i+1));return x&&(x.done||x.small||x.learned||x.stuck)});
+      const sm=sums['w'+w.n];
       return `<details class="week" style="--c:${m.color}" ${nu&&nu.n===w.n?'open':''}><summary><span class="wnum">${w.n}</span><span class="wtitle"><b>${esc(w.title)}</b><span class="muted" style="font-size:15px">${esc(w.win)}</span></span><span class="chip">${dn}/6</span><span class="caret">›</span></summary>
-        <div class="wbody">${w.days.map((x,i)=>{const k=w.n+'-'+(i+1),s=peek(k);return `<button class="drow ${s&&s.done?'done':s&&s.small?'small':''}" data-act="open" data-n="${w.n}" data-d="${i+1}"><span class="dn">${s&&s.done?'✓':i+1}</span><span><b>${esc(topicOf(w.n,i+1))}</b><span>${esc(x.c)}</span></span></button>`}).join('')}
-        ${w.proj?`<div class="pj"><h4><span class="tag">${w.proj.kind==='mini'?'MINI-PROJETO':w.proj.kind==='cap'?'CAPSTONE':'PROJETO'}</span>${esc(w.proj.name)}</h4><p><b>${esc(w.proj.sub)}</b></p>${w.proj.problem?`<p>${esc(w.proj.problem)}</p>`:''}${w.proj.data?`<p><b>Dados:</b> ${esc(w.proj.data)}</p>`:''}${w.proj.stack?`<p><b>Stack:</b> ${esc(w.proj.stack)}</p>`:''}${w.proj.deliver?`<p><b>Entregáveis:</b> ${esc(w.proj.deliver)}</p>`:''}</div>`:''}
+        <div class="wbody">${w.days.map((x,i)=>{const k=w.n+'-'+(i+1),s=peek(k),lk=isLocked(k);return `<button class="drow ${s&&s.done?'done':s&&s.small?'small':''} ${lk?'lockd':''}" data-act="open" data-n="${w.n}" data-d="${i+1}"><span class="dn">${s&&s.done?'✓':lk?'🔒':i+1}</span><span><b>${esc(topicOf(w.n,i+1))}</b><span>${esc(x.c)}</span></span></button>`}).join('')}
+        ${touched?`<div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="weekly" data-n="${w.n}">🩺 ${sm?'Ver resumo da semana':'Resumo da semana (mentor IA)'}</button>${sm&&sm.titulo?`<span class="hint">${esc(sm.titulo)}</span>`:''}</div>`:''}
+        ${w.proj?`<div class="pj"><h4><span class="tag">${w.proj.kind==='mini'?'MINI-PROJETO':w.proj.kind==='cap'?'CAPSTONE':'PROJETO'}</span>${esc(w.proj.name)}</h4><p><b>${esc(w.proj.sub)}</b></p>${w.proj.problem?`<p>${esc(w.proj.problem)}</p>`:''}${w.proj.data?`<p><b>Dados:</b> ${esc(w.proj.data)}</p>`:''}${w.proj.stack?`<p><b>Stack:</b> ${esc(w.proj.stack)}</p>`:''}${w.proj.deliver?`<p><b>Entregáveis:</b> ${esc(w.proj.deliver)}</p>`:''}
+          ${CASES[w.n]?`<details style="margin-top:8px"><summary style="cursor:pointer"><b>📌 Casos de mercado: evento real + simulação</b></summary>${casesHtml(w.n)}</details>`:''}</div>`:''}
         </div></details>`}).join('')}</div></section>`}).join('');
 }
 
 /* ---- MAPA ---- */
 function viewMapa(){
   const nu=nextUp(),s=derive();
-  const projTag={3:'Mini · FinTrack',5:'Projeto · SalaryScope',7:'Mini · Airbnb EDA',10:'Projeto · Retail Insights',12:'Mini · CreditRisk',15:'Projeto · ChurnGuard',17:'Mini · EcoSort',18:'Projeto · AgroScan',20:'Mini · AskYourData',22:'Projeto · SupportCopilot',23:'Capstone · DemandIQ'};
+  const projTag={};WEEKS.forEach(w=>{if(w.proj)projTag[w.n]=(w.proj.kind==='mini'?'Mini':w.proj.kind==='cap'?'Capstone':'Projeto')+' · '+w.proj.name});
   const rows=WEEKS.map(w=>{const m=modOf(w.n);
-    return `<tr><td class="w" style="color:${m.color}">S${w.n}</td>${w.days.map((_,i)=>{const k=w.n+'-'+(i+1),x=peek(k);
-      const cls=(x&&x.done?'done g-'+(x.grade||'declared'):x&&x.small?'small':'')+(nu&&nu.key===k?' today':'');
+    return `<tr><td class="w" style="color:${m.color}">S${w.n}</td>${w.days.map((_,i)=>{const k=w.n+'-'+(i+1),x=peek(k),lk=isLocked(k);
+      const cls=(x&&x.done?'done g-'+(x.grade||'declared'):x&&x.small?'small':'')+(nu&&nu.key===k?' today':'')+(lk?' lockd':'');
       const sym=x&&x.done?(x.grade==='validated'?'★':x.grade==='verified'?'✓':''):'';
       return `<td><button class="dot ${cls}" style="--c:${m.color}" data-act="open" data-n="${w.n}" data-d="${i+1}" aria-label="Semana ${w.n} dia ${i+1}">${sym}</button></td>`}).join('')}<td class="p">${projTag[w.n]||''}</td></tr>`}).join('');
-  return `<div class="page-title"><h1>Mapa de consistência</h1>${s.rigor!=null?`<span class="chip solid">Rigor ${s.rigor}%</span>`:''}</div><p class="sub">Um círculo por dia. O símbolo mostra a qualidade da prova.</p>
-  <div class="legend"><span><span class="dot done g-validated" style="--c:var(--acc)"></span>★ validado por IA</span><span><span class="dot done g-verified" style="--c:var(--acc)"></span>✓ commit verificado</span><span><span class="dot done g-declared" style="--c:var(--acc)"></span>declarado</span><span><span class="dot small" style="--c:var(--acc)"></span>dia pequeno</span></div>
+  return `<div class="page-title"><h1>Mapa de consistência</h1>${s.rigor!=null?`<span class="chip solid">Rigor ${s.rigor}%</span>`:''}${s.ahead>0?`<span class="chip">⚡ +${s.ahead} adiantado</span>`:''}</div><p class="sub">Um círculo por dia. O símbolo mostra a qualidade da prova; os pontilhados ainda estão bloqueados.</p>
+  <div class="legend"><span><span class="dot done g-validated" style="--c:var(--acc)"></span>★ validado por IA</span><span><span class="dot done g-verified" style="--c:var(--acc)"></span>✓ commit verificado</span><span><span class="dot done g-declared" style="--c:var(--acc)"></span>declarado (versões antigas)</span><span><span class="dot small" style="--c:var(--acc)"></span>dia pequeno</span></div>
   <table class="map"><thead><tr><th></th>${[1,2,3,4,5,6].map(i=>`<th>D${i}</th>`).join('')}<th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/* ---- BALL KNOWLEDGE ---- */
+let BK={data:null,loading:false,err:''};
+async function loadNews(force){
+  if(BK.loading)return;if(BK.data&&BK.data.date===today()&&!force){markNews();return}
+  BK.loading=true;BK.err='';if(tab==='bk')render();
+  try{BK.data=await api('news',{force:!!force},{timeout:60000});markNews()}
+  catch(e){if(!e.auth)BK.err=e.message}
+  BK.loading=false;if(tab==='bk')render();
+}
+function markNews(){if(!S||!BK.data)return;const t=TL();if(!t.news[BK.data.date]){mutate(()=>{TL().news[BK.data.date]=1;const k=Object.keys(TL().news).sort();if(k.length>200)delete TL().news[k[0]]},null,{noRender:tab!=='bk'})}}
+function viewBK(){
+  const b=BK.data;
+  const head=`<div class="page-title"><h1>🧠 Ball Knowledge do Dia</h1>${b?`<span class="chip">${fmtDate(b.date)}</span>`:''}<button class="btn sm ghost" data-act="newsrefresh" style="margin-left:auto" ${BK.loading?'disabled':''}>${BK.loading?'<span class="spin"></span> A procurar':'↻ Atualizar'}</button></div>
+    <p class="sub">Notícias reais de Data Science e IA das últimas 24 h (ou as mais recentes), escolhidas e explicadas pela IA, com link para a fonte original. Mais 1 curiosidade por dia.</p>`;
+  if(!b)return head+(BK.err?`<div class="banner bad"><span class="big">⚠️</span><div>${esc(BK.err)}</div></div>`:`<p><span class="spin"></span> A recolher as notícias de hoje…</p>`);
+  const c=b.curiosity;
+  const cur=c?`<div class="sticky blue curio"><span class="lbl">💡 Curiosidade do dia · ${esc(c.tag||'')}</span><b style="font-size:21px">${esc(c.title)}</b><p style="margin-top:6px">${esc(c.text)}</p>${c.check?`<p class="hint" style="margin-top:6px">Para confirmar: ${esc(c.check)}</p>`:''}${c.ai?'<p class="hint">Gerada por IA: confirma os detalhes antes de a citares.</p>':''}</div>`:'';
+  const win=b.window===24?'últimas 24 horas':b.window===72?'últimas 72 horas (pouca novidade nas últimas 24 h)':'mais recentes disponíveis';
+  const items=(b.items||[]).map((x,i)=>`<article class="nitem"><h3>${i+1}. <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
+    <div class="meta">${esc(x.source)}${x.ts?' · há '+ago(x.ts):''}</div>
+    ${x.summary?`<p>${esc(x.summary)}</p>`:''}${x.why?`<div class="why">💼 <b>Porque importa:</b> ${esc(x.why)}</div>`:''}
+    ${x.term?`<div class="vocab" style="margin-top:8px"><span>${esc(x.term)}</span></div>`:''}
+    ${x.original&&x.original!==x.title?`<div class="orig">Título original: ${esc(x.original)}</div>`:''}
+    <div class="orig"><a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">Ler na fonte original ↗</a></div></article>`).join('');
+  return head+cur+`<p class="hint" style="margin-bottom:10px">Janela: ${win} · ${b.items.length} notícia(s) · fontes consultadas: ${b.sourcesTried}${b.sourcesFailed&&b.sourcesFailed.length?` (sem resposta: ${esc(b.sourcesFailed.join(', '))})`:''}${b.ai?'':' · resumos automáticos indisponíveis hoje: mostramos o excerto original'}</p>`
+    +(items?`<div class="news">${items}</div>`:'<p>Sem notícias novas agora. Tenta atualizar mais tarde.</p>');
+}
+
 /* ---- TROFÉUS ---- */
+let SUMS=null,tierFilter='all',sumsLoading=false;
+async function loadSums(){if(sumsLoading)return;sumsLoading=true;try{const r=await api('summaries');SUMS=r.summaries||{};if(r.summaries){S.meta.sums=S.meta.sums||{};let ch=false;for(const k of Object.keys(r.summaries))if(k!=='final'&&!S.meta.sums[k]){S.meta.sums[k]=r.summaries[k].at;ch=true}if(ch)mutate(()=>{},null,{noRender:true})}}catch(e){SUMS=SUMS||{}}sumsLoading=false;if(tab==='trofeus'||tab==='roteiro')render()}
 function viewTrofeus(){
-  const s=derive();
+  const s=derive(),fin=!nextUp(),fs=(SUMS||{}).final;
+  if(SUMS===null)setTimeout(loadSums,0);
   const ms=MODS.map(m=>{const ok=modDone(m),x=S.ms[m.id]||{};
     return `<div class="card ${ok?'':'lock'}" style="--c:${m.color}"><span class="tape"></span><span class="lbl muted">MARCO ${m.id===6?'F':m.id}</span><h3>${esc(m.lvl)}</h3>
       ${ok?MS_ITEMS.map(([k,l])=>`<div class="cl"><button class="chk" data-act="ms" data-m="${m.id}" data-k="${k}" aria-pressed="${!!x[k]}">${CHK}</button><span>${l}</span></div>`).join('')+`<label class="field" style="margin-top:12px;margin-bottom:0"><span style="font-size:19px">Recompensa que combinei comigo:</span><input type="text" data-ms="${m.id}" value="${esc(x.reward||'')}" placeholder="ex.: jantar fora, um livro..."></label><button class="btn sm ghost" style="margin-top:12px" data-act="share" data-kind="mod" data-m="${m.id}">📤 Partilhar</button>`
       :`<p class="muted" style="margin-top:8px">🔒 Conclui as semanas ${m.a}–${m.b}.</p>`}</div>`}).join('');
   const got=BADGES.filter(b=>S.badges[b.id]).length;
-  return `<div class="page-title"><h1>Troféus e marcos</h1><span class="chip solid">${got}/${BADGES.length}</span><button class="btn sm" data-act="share" data-kind="progress" style="margin-left:auto">📤 Partilhar o meu progresso</button></div>
-  <p class="sub">Nível ${s.level} · ${s.xp} XP · ${s.streak} dias de corrente${s.rigor!=null?` · Rigor ${s.rigor}%`:''}</p>
-  <h2 style="margin-bottom:14px">Marcos dos módulos</h2><div class="ms">${ms}</div>
-  <h2 style="margin-bottom:14px">Conquistas</h2><div class="badges">${BADGES.map(b=>{const g=S.badges[b.id];
-    return `<div class="badge ${g?'got':'lock'}"><span class="ico">${g?b.ico:'🔒'}</span><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${g?`<div class="when">${esc(g)}</div><button class="btn sm ghost" style="margin-top:8px;font-size:17px;padding:4px 10px" data-act="share" data-kind="badge" data-id="${b.id}">📤</button>`:''}</div>`}).join('')}</div>`;
+  const tiers=[['all','Todas']].concat(Object.entries(TIER).map(([k,v])=>[k,v.n]));
+  const list=BADGES.filter(b=>tierFilter==='all'||b.tier===tierFilter);
+  const journey=`<div class="card" style="margin-bottom:26px"><span class="tape"></span><h3>${fin?'👑 Jornada concluída':'🧭 A tua jornada'}</h3>
+    <p class="muted">${fin?'Tens direito ao balanço executivo final: resumo de toda a evolução, conquista de encerramento e relatório de eficiência.':`O balanço executivo final abre quando concluíres os ${ALL.length} dias (faltam ${ALL.length-s.done}). Pode ser antes das 26 semanas.`}</p>
+    <div class="row" style="margin-top:10px"><button class="btn ${fin?'good':'ghost'}" data-act="final" ${fin?'':'disabled'}>📊 ${fs?'Ver o balanço final':'Gerar o balanço final'}</button>
+    <button class="btn sm ghost" data-act="share" data-kind="progress">📤 Partilhar o meu progresso</button></div>
+    ${fs&&fs.titulo?`<p class="hint" style="margin-top:8px">Conquista final: ${esc(fs.titulo)}</p>`:''}</div>`;
+  return `<div class="page-title"><h1>Troféus e marcos</h1><span class="chip solid">${got}/${BADGES.length}</span></div>
+  <p class="sub">Nível ${s.level} · ${s.xp} XP · ${s.streak} dias de corrente (melhor: ${s.best})${s.rigor!=null?` · Rigor ${s.rigor}%`:''}</p>
+  ${journey}
+  <h2 style="margin-bottom:14px">Conquistas</h2><div class="tiers">${tiers.map(([k,l])=>`<button class="chip ${tierFilter===k?'on':''}" data-act="tier" data-v="${k}">${l}${k!=='all'?' '+BADGES.filter(b=>b.tier===k&&S.badges[b.id]).length+'/'+BADGES.filter(b=>b.tier===k).length:''}</button>`).join('')}</div>
+  <div class="badges" style="margin-bottom:28px">${list.map(b=>{const g=S.badges[b.id];
+    return `<div class="badge t-${b.tier} ${g?'got':'lock'}" tabindex="0"><span class="ico ${g?'a-'+b.a:''}">${g?b.ico:'🔒'}</span><b>${esc(b.n)}</b><small>${esc(b.d)}</small><span class="tier">${TIER[b.tier].n} · ${TIER[b.tier].xp} XP</span>${g?`<div class="when">${esc(g)}</div><button class="btn sm ghost" style="margin-top:8px;font-size:17px;padding:4px 10px" data-act="share" data-kind="badge" data-id="${b.id}">📤</button>`:''}</div>`}).join('')}</div>
+  <h2 style="margin-bottom:14px">Marcos dos módulos</h2><div class="ms">${ms}</div>`;
 }
 
 /* ---- DEFINIÇÕES ---- */
+let SESSIONS=null,sessLoading=false;
+async function loadSessions(){if(sessLoading)return;sessLoading=true;try{const r=await api('sessions');SESSIONS=r.sessions}catch(e){SESSIONS=[]}sessLoading=false;if(tab==='config')render()}
 function viewConfig(){
   const st=API.st,target=addD(S.start,26*7-1);
+  if(SESSIONS===null)setTimeout(loadSessions,0);
   const li=(ok,txt,na)=>`<li><span class="b ${na?'na':ok?'ok':''}">${na?'–':ok?'✓':'✗'}</span><span>${txt}</span></li>`;
-  const ago=st&&st.lastCron?Math.round((st.now-st.lastCron)/60000):null;
-  const status=!S.key?'<p class="hint">Cola a chave de acesso (APP_KEY) para ligar ao servidor.</p>':API.ok?`<ul class="chk-list">
-     ${li(true,'Servidor e chave de acesso')}${li(st.redis,'Base de dados (Upstash Redis)')}${li(st.vapid,'Chaves de notificações (VAPID)')}${li(st.ai&&st.ai.ok,st.ai&&st.ai.ok?'Validação por IA ('+esc(st.ai.provider)+(st.ai.free?', grátis':'')+')':'Validação por IA: falta GEMINI_API_KEY (SETUP.md, passo 5)')}
+  const ago2=st&&st.lastCron?Math.round((st.now-st.lastCron)/60000):null;
+  const status=API.ok&&st?`<ul class="chk-list">
+     ${li(true,'Servidor e sessão')}${li(st.redis,'Base de dados (Upstash Redis)')}${li(st.vapid,'Chaves de notificações (VAPID)')}${li(st.ai&&st.ai.ok,st.ai&&st.ai.ok?'IA ('+esc(st.ai.provider)+(st.ai.free?', grátis':'')+') · '+st.aiLimits.review+' validações + '+st.aiLimits.extra+' pedidos/dia':'IA: falta GEMINI_API_KEY (SETUP.md, passo 5)')}
      ${li(st.githubToken,'Token do GitHub '+(st.githubToken?'(repositórios privados e sem limite)':'(opcional: sem ele só repositórios públicos, 60 pedidos/h)'),!st.githubToken)}
-     ${li(ago!=null&&ago<=15,ago==null?'Cron externo: ainda nunca correu (vê SETUP.md, passo 6)':'Cron externo: último ciclo há '+ago+' min')}
-     ${li(st.subs>0,st.subs+' telemóvel(eis) subscrito(s)')}</ul>`:`<p class="hint" style="color:var(--bad)">${esc(API.err||'A ligar...')}</p>`;
-  return `<div class="page-title"><h1>Definições</h1></div><p class="sub">Contrato, horários, servidor e dados. Tudo num só lugar.</p>
+     ${li(ago2!=null&&ago2<=15,ago2==null?'Cron externo: ainda nunca correu (SETUP.md, passo 8)':'Cron externo: último ciclo há '+ago2+' min')}
+     ${li(st.subs>0,st.subs+' aparelho(s) com push')}</ul>`:`<p class="hint" style="color:var(--bad)">${esc(API.err||'A ligar...')}</p>`;
+  const pwdSrc={app:'definida aqui na app',hash:'definida na Vercel (APP_PASSWORD_HASH)',env:'definida na Vercel (APP_PASSWORD)',app_key:'ainda é a APP_KEY: define uma palavra-passe própria abaixo'}[st&&st.pwdSource]||'';
+  const sess=SESSIONS?`<ul class="sess">${SESSIONS.map(x=>`<li class="${x.current?'cur':''}">${x.current?'<b>Este aparelho</b> · ':''}${esc(clip(x.ua||'Aparelho',70))}<br><small class="muted">entrou ${fmtTs(x.at)} · último acesso ${fmtTs(x.last)} · expira ${fmtTs(x.exp)}</small></li>`).join('')}</ul>`:'<p class="hint"><span class="spin"></span> A carregar sessões…</p>';
+  return `<div class="page-title"><h1>Definições</h1></div><p class="sub">Contrato, horários, segurança, servidor e dados. Tudo sincronizado entre os teus aparelhos.</p>
   <div class="set">
    <div class="card"><span class="tape"></span><h3>📝 O meu contrato</h3>
      <label class="field"><span>O meu nome</span><input data-s="name" value="${esc(S.name)}"></label>
@@ -746,164 +1138,307 @@ function viewConfig(){
      <div class="ifthen"><div class="sticky"><span class="lbl">Sem vontade?</span>Faço só 10 minutos e 1 commit.</div><div class="sticky blue"><span class="lbl">Falhei um dia?</span>Volto no dia seguinte. Nunca dois seguidos.</div><div class="sticky green"><span class="lbl">Atrasei-me?</span>Prolongo a semana. Não salto tópicos.</div></div>
    </div>
    <div class="grid">
-    <div class="card"><h3>⏰ Regras dos lembretes</h3><p class="muted">O servidor segue estas 3 horas, todos os dias de estudo. Uma vez que haja commit, para de insistir.</p>
+    <div class="card"><h3>🔐 Segurança e sessão</h3>
+      <p class="muted">Sessão neste aparelho válida até <b>${SESSION?fmtTs(SESSION.exp):'–'}</b>. Num aparelho novo ou com a sessão expirada é sempre pedida a palavra-passe.${pwdSrc?` Palavra-passe: ${pwdSrc}.`:''}</p>
+      ${sess}
+      <div class="row"><button class="btn sm ghost" data-act="logout">Terminar sessão</button><button class="btn sm ghost" data-act="logoutall" style="color:var(--bad)">Terminar em todos os aparelhos</button></div>
+      <details style="margin-top:12px"><summary style="cursor:pointer"><b>Alterar palavra-passe</b></summary>
+        <label class="field" style="margin-top:8px"><span>Atual</span><input type="password" id="pwCur" autocomplete="current-password"></label>
+        <label class="field"><span>Nova (12+ caracteres, 3 tipos, ou frase de 20+)</span><input type="password" id="pwNew" autocomplete="new-password"></label>
+        <label class="field"><span>Repetir a nova</span><input type="password" id="pwNew2" autocomplete="new-password"></label>
+        <button class="btn sm" data-act="pwchange">Guardar e terminar as outras sessões</button></details></div>
+    <div class="card"><h3>⏰ Regras dos lembretes</h3><p class="muted">O servidor segue estas 3 horas, todos os dias de estudo. Assim que houver commit, para de insistir.</p>
       <div class="two"><label class="field"><span>Estudar</span><input type="time" data-s="time" value="${S.time}"></label><label class="field"><span>Sem commit?</span><input type="time" data-s="check" value="${S.check}"></label></div>
       <label class="field"><span>Última chamada</span><input type="time" data-s="last" value="${S.last}"></label>
-      <p class="hint">De manhã, às 08:00, avisa se ontem falhaste (e com mais força se foram dois dias). No 7º dia envia o resumo da semana. Fuso: ${esc(S.tz)}.</p></div>
-    <div class="card"><h3>🔌 Servidor e verificação</h3>
-      <label class="field"><span>Chave de acesso (APP_KEY)</span><input type="password" data-key="1" value="${esc(S.key)}" autocomplete="off" placeholder="a que definiste na Vercel"></label>
+      <p class="hint">Às 08:00 avisa se ontem falhaste. No 7º dia envia o resumo semanal escrito pelo mentor. Fuso: ${esc(S.tz)}.</p></div>
+    <div class="card"><h3>🔌 GitHub e servidor</h3>
       <div class="two"><label class="field"><span>Utilizador GitHub</span><input data-gh="user" value="${esc(S.gh.user)}" placeholder="o-teu-user"></label><label class="field"><span>Repositório</span><input data-gh="repo" value="${esc(S.gh.repo)}" placeholder="daily-challenges"></label></div>
       ${status}
       <div class="sw-row"><button class="btn sm" data-act="recheck">Testar ligação</button>
-      <button class="sw" data-act="push" aria-pressed="${S.push}" aria-label="Notificações push neste telemóvel"></button><span>Push neste aparelho</span>
-      ${S.push?`<button class="btn sm ghost" data-act="testpush">Enviar teste</button>`:''}</div></div>
-    <div class="card"><h3>💾 Dados</h3><p class="muted">O progresso fica neste aparelho; o servidor guarda só o essencial para os lembretes.</p>
-      <div class="row"><button class="btn sm" data-act="export">Exportar</button><button class="btn ghost sm" data-act="import">Importar</button><button class="btn ghost sm" data-act="reset" style="color:var(--bad)">Apagar tudo</button></div><input type="file" id="impfile" accept="application/json" class="sr"></div>
+      <button class="sw" data-act="push" aria-pressed="${!!LOCAL.push}" aria-label="Notificações push neste aparelho"></button><span>Push neste aparelho</span>
+      ${LOCAL.push?`<button class="btn sm ghost" data-act="testpush">Enviar teste</button>`:''}</div></div>
+    <div class="card"><h3>💾 Dados</h3><p class="muted">Todo o progresso, notas, conquistas e a telemetria vivem na base de dados do servidor (revisão ${REV}). Este aparelho guarda só uma cópia de trabalho enquanto a sessão é válida.</p>
+      <div class="row"><button class="btn sm" data-act="export">⬇ Exportar JSON completo</button><button class="btn ghost sm" data-act="import">Importar cópia</button><button class="btn ghost sm" data-act="reset" style="color:var(--bad)">Apagar tudo e recomeçar</button></div><input type="file" id="impfile" accept="application/json" class="sr"></div>
    </div></div>`;
 }
 
-/* ====================== partilha ====================== */
+/* ====================== resumos do mentor ====================== */
+const ul=(a,cls)=>a&&a.length?`<ul${cls?' class="'+cls+'"':''}>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+async function openWeekly(n,force){
+  const m=openModal(`<h2>🩺 Semana ${n} · resumo do mentor</h2><div id="wk" class="sumbox"><p><span class="spin"></span> O mentor está a ler a tua telemetria da semana…</p></div>`,[{t:'Fechar',c:'ghost'},{t:'Gerar de novo',c:'ghost',f:()=>{openWeekly(n,true);return false}}],true);
+  try{const r=await api('weekly',{n,force:!!force},{timeout:60000});const s=r.summary,box=$('#wk',m);if(!box)return;
+    box.innerHTML=`<h3 style="margin-top:4px">${esc(s.titulo)}</h3><p>${esc(s.diagnostico)}</p>
+      ${s.vitorias.length?'<h3>✅ Vitórias</h3>'+ul(s.vitorias.map(esc)):''}
+      ${s.gargalos.length?'<h3>🧱 Gargalos reais</h3>'+s.gargalos.map(g=>`<div class="g"><b>${esc(g.tema)}</b><p>${esc(g.evidencia)}</p><p class="hint">Porque importa: ${esc(g.porque_importa)}</p></div>`).join(''):''}
+      ${s.acoes.length?'<h3>🛠️ Ações para a próxima semana</h3>'+ul(s.acoes.map(a=>`<b>${esc(a.acao)}</b>${a.quando?' · '+esc(a.quando):''}${a.criterio?`<br><span class="hint">Critério: ${esc(a.criterio)}</span>`:''}`)):''}
+      ${s.vocabulario.length?'<h3>🗣️ Vocabulário para entrevistas</h3>'+ul(s.vocabulario.map(v=>`<b>${esc(v.termo)}</b>: ${esc(v.definicao)}`)):''}
+      ${s.foco?`<p style="margin-top:12px"><b>🎯 Foco:</b> ${esc(s.foco)}</p>`:''}${s.fecho?`<p class="muted" style="margin-top:6px"><i>${esc(s.fecho)}</i></p>`:''}
+      <p class="hint" style="margin-top:10px">${r.cached?'Guardado em '+fmtTs(r.at)+' (sem dados novos desde então).':'Gerado agora'} · baseado só nos teus dados registados.</p>`;
+    if(!S.meta.sums||!S.meta.sums['w'+n])mutate(()=>{S.meta.sums=S.meta.sums||{};S.meta.sums['w'+n]=Date.now()},null,{noRender:true});
+    SUMS=SUMS||{};SUMS['w'+n]={at:r.at,titulo:s.titulo};
+  }catch(e){const box=$('#wk',m);if(box)box.innerHTML=`<div class="banner bad"><span class="big">⚠️</span><div>${esc(e.message)}</div></div>`}
+}
+async function openFinal(force){
+  const m=openModal(`<h2>📊 Balanço executivo da jornada</h2><div id="fin" class="sumbox"><p><span class="spin"></span> A analisar ${ALL.length} dias de telemetria…</p></div>`,[{t:'Fechar',c:'ghost'},{t:'Gerar de novo',c:'ghost',f:()=>{openFinal(true);return false}},{t:'Partilhar',c:'good',f:()=>{openShare('final',{});return false}}],true);
+  try{const r=await api('final',{force:!!force},{timeout:60000}),f=r.report,mt=f.metricas,box=$('#fin',m);if(!box)return;
+    const card=(v,l)=>`<div><b>${v==null?'–':esc(v)}</b><small>${esc(l)}</small></div>`;
+    box.innerHTML=`<div style="text-align:center;margin:6px 0 10px"><span class="bigach a-legend ach-anim" style="animation-iteration-count:infinite;animation-duration:2.6s">${esc(f.conquista.icone)}</span><h3>${esc(f.conquista.nome)}</h3><p class="muted">${esc(f.conquista.descricao)}</p></div>
+      <h3>Resumo executivo</h3>${f.resumo.split(/\n\n+/).map(p=>`<p style="margin-top:6px">${esc(p)}</p>`).join('')}
+      <h3>Relatório de eficiência</h3><div class="metrics">${card(mt.fim?mt.fim.dias_de_antecipacao:null,'dias de antecipação')}${card(mt.ritmo.dias_concluidos_por_data_de_estudo,'dias por sessão de estudo')}${card(mt.validacao_ia.nota_media,'nota média IA')}${card(mt.validacao_ia.aprovados_a_primeira_pct!=null?mt.validacao_ia.aprovados_a_primeira_pct+'%':null,'aprovados à 1.ª')}${card(mt.obstaculos.dificuldades_depois_aprovadas,'dificuldades superadas')}${card(mt.consistencia.melhor_corrente,'melhor corrente')}</div>
+      ${ul([['Ritmo de absorção',f.eficiencia.ritmo],['Precisão',f.eficiencia.precisao],['Superação de obstáculos',f.eficiencia.superacao],['Antecipação de tempo',f.eficiencia.antecipacao]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`))}
+      ${f.eficiencia.veredicto?`<p style="margin-top:8px"><b>Veredicto:</b> ${esc(f.eficiencia.veredicto)}</p>`:''}
+      ${f.fortes.length?'<h3>Pontos fortes</h3>'+ul(f.fortes.map(esc)):''}${f.melhorar.length?'<h3>A melhorar</h3>'+ul(f.melhorar.map(esc)):''}
+      ${f.pitch?`<h3>🎤 O teu pitch de 60 segundos</h3><p class="verse" style="font-style:normal">${esc(f.pitch)}</p>`:''}
+      ${f.proximos.length?'<h3>Próximos 90 dias</h3>'+ul(f.proximos.map(esc)):''}`;
+    SUMS=SUMS||{};SUMS.final={at:r.at,titulo:f.conquista.nome};
+    if(!r.cached)confetti(300,innerWidth/2,innerHeight/3);
+  }catch(e){const box=$('#fin',m);if(box)box.innerHTML=`<div class="banner bad"><span class="big">⚠️</span><div>${esc(e.message)}</div></div>`}
+}
+
+/* ====================== partilha (cartão 3:4 + versículo) ====================== */
 function wrap(g,text,x,y,maxW,lh,maxLines){const words=String(text).split(/\s+/);let lines=[],line='';
   for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}
   if(line)lines.push(line);
-  if(lines.length>maxLines){lines=lines.slice(0,maxLines);let l=lines[maxLines-1];while(g.measureText(l+'…').width>maxW)l=l.slice(0,-1);lines[maxLines-1]=l+'…'}
+  if(lines.length>maxLines){lines=lines.slice(0,maxLines);let l=lines[maxLines-1];while(l&&g.measureText(l+'…').width>maxW)l=l.slice(0,-1);lines[maxLines-1]=l+'…'}
   lines.forEach((l,i)=>g.fillText(l,x,y+i*lh));return lines.length}
+function measureLines(g,text,maxW){let n=0,line='';for(const w of String(text).split(/\s+/)){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){n++;line=w}else line=t}return n+(line?1:0)}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function cardInfo(kind,o){
-  const s=derive();
-  if(kind==='day'){const n=o.n,d=o.d,k=n+'-'+d,x=peek(k)||{};return{color:modOf(n).color,kicker:'DIA CONCLUÍDO',big:'S'+n+'·D'+d,sub:topicOf(n,d),stamp:x.grade==='validated'?'VALIDADO ✓':x.grade==='verified'?'VERIFICADO':'FEITO!',icon:'✅',
-    text:`Dia ${s.done} de ${ALL.length} no meu caderno de Data Science & IA${x.grade==='validated'?' (código validado)':''}. Corrente: ${s.streak} 🔥`}}
-  if(kind==='week'){const w=weekOf(o.n);return{color:modOf(o.n).color,kicker:'SEMANA FECHADA',big:'S'+o.n,sub:w.win,stamp:'6/6',icon:'⭐',text:`Semana ${o.n} fechada: ${w.win} 🔥 ${s.streak} dias de corrente`}}
-  if(kind==='mod'){const m=MODS.find(x=>x.id===+o.m);return{color:m.color,kicker:'MARCO DESBLOQUEADO',big:m.id===6?'FINAL':'M'+m.id,sub:m.lvl,stamp:'NÍVEL ✓',icon:'🏆',text:`Marco desbloqueado: ${m.lvl} 🏆`}}
-  if(kind==='badge'){const b=BADGES.find(x=>x.id===o.id);return{color:modOf((nextUp()||{n:26}).n).color,kicker:'CONQUISTA',big:b.n,sub:b.d,stamp:'',icon:b.ico,text:`Conquista desbloqueada: ${b.n} ${b.ico}`,small:true}}
-  return{color:modOf((nextUp()||{n:26}).n).color,kicker:'O MEU PROGRESSO',big:s.pct+'%',sub:`${s.done} de ${ALL.length} dias · ${Math.round(s.hours)} h estudadas`,stamp:'',icon:'📈',text:`${s.pct}% do plano de Data Science & IA em 26 semanas. Nível ${s.level} · 🔥 ${s.streak} dias${s.rigor!=null?' · rigor '+s.rigor+'%':''}`};
+  const s=derive(),col=modOf((nextUp()||{n:26}).n).color;
+  if(kind==='day'){const n=o.n,d=o.d,x=peek(n+'-'+d)||{};return{color:modOf(n).color,kicker:'DIA CONCLUÍDO',big:'S'+n+'·D'+d,sub:topicOf(n,d),stamp:x.grade==='validated'?'VALIDADO ✓':x.grade==='verified'?'VERIFICADO':'FEITO!',icon:'✅'}}
+  if(kind==='week'){const w=weekOf(o.n);return{color:modOf(o.n).color,kicker:'SEMANA FECHADA',big:'S'+o.n,sub:w.win,stamp:'6/6',icon:'⭐'}}
+  if(kind==='mod'){const m=MODS.find(x=>x.id===+o.m);return{color:m.color,kicker:'MARCO DESBLOQUEADO',big:m.id===6?'FINAL':'M'+m.id,sub:m.lvl,stamp:'NÍVEL ✓',icon:'🏆'}}
+  if(kind==='badge'){const b=BADGE_BY[o.id];return{color:col,kicker:'CONQUISTA · '+TIER[b.tier].n.toUpperCase(),big:b.n,sub:b.d,stamp:'',icon:b.ico,small:true}}
+  if(kind==='final'){const f=(SUMS||{}).final;return{color:'#e0ae12',kicker:'JORNADA CONCLUÍDA',big:f&&f.titulo?f.titulo:'26 semanas',sub:'Data Science & IA Engineering: do zero ao portfólio',stamp:'',icon:'👑',small:true}}
+  return{color:col,kicker:'O MEU PROGRESSO',big:s.pct+'%',sub:`${s.done} de ${ALL.length} dias · ${Math.round(s.hours)} h de estudo`,stamp:'',icon:'📈'};
 }
-async function cardBlob(kind,o){
+async function cardBlob(kind,o,text,verse){
   try{await document.fonts.load('700 100px Caveat');await document.fonts.load('40px "Patrick Hand"')}catch(e){}
-  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const info=cardInfo(kind,o),s=derive(),night=S.theme==='night';
   const ink=night?'#ecefff':'#27304b',paper=night?'#1e2333':'#fbf5e4',muted=night?'#a5aecb':'#5d6788';
   g.fillStyle=night?'#10131c':'#c8b28a';g.fillRect(0,0,W,H);
-  g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=40;g.shadowOffsetY=20;rr(g,110,150,W-190,H-300,34);g.fillStyle=paper;g.fill();g.restore();
-  g.save();rr(g,110,150,W-190,H-300,34);g.clip();
-  g.fillStyle=night?'#2d3550':'#d9d2bb';for(let y=170;y<H-150;y+=40)for(let x=130;x<W-80;x+=40){g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}
-  g.fillStyle='#e5605a';g.globalAlpha=.55;g.fillRect(230,150,4,H-300);g.globalAlpha=1;
-  g.fillStyle=info.color;g.fillRect(110,150,W-190,150);g.restore();
-  for(let y=200;y<H-200;y+=76){g.fillStyle='#c4c9d4';rr(g,64,y,92,26,13);g.fill();g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.arc(172,y+13,9,0,7);g.fill()}
-  g.textAlign='center';g.fillStyle='#fff';g.font='700 66px Caveat, "Segoe Script", cursive';g.fillText('Caderno de Dados & IA',560,255);
-  g.fillStyle=info.color;g.font='700 54px "Patrick Hand", sans-serif';g.fillText(info.kicker,620,420);
-  g.font='140px serif';g.fillStyle=ink;g.fillText(info.icon,620,640);
-  g.fillStyle=ink;g.font=(info.small?'700 120px':'700 230px')+' Caveat, "Segoe Script", cursive';
-  if(info.small){wrap(g,info.big,620,830,780,110,2)}else g.fillText(info.big,620,880);
-  g.fillStyle=muted;g.font='44px "Patrick Hand", sans-serif';wrap(g,info.sub,620,info.small?1010:990,740,58,4);
-  if(info.stamp){g.save();g.translate(620,1250);g.rotate(-.13);g.strokeStyle=info.color;g.fillStyle=info.color;g.lineWidth=12;g.font='700 120px Caveat, cursive';const tw=g.measureText(info.stamp).width+80;rr(g,-tw/2,-95,tw,150,24);g.stroke();g.fillText(info.stamp,0,35);g.restore()}
-  if(kind==='progress'){const bx=270,bw=700;g.fillStyle=night?'#333c58':'#cdd7ec';rr(g,bx,1190,bw,56,28);g.fill();g.fillStyle=info.color;rr(g,bx,1190,Math.max(56,bw*s.pct/100),56,28);g.fill();g.strokeStyle=ink;g.lineWidth=5;rr(g,bx,1190,bw,56,28);g.stroke()}
+  const X=86,Y=56,PW=W-130,PH=H-112;
+  g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=36;g.shadowOffsetY=18;rr(g,X,Y,PW,PH,30);g.fillStyle=paper;g.fill();g.restore();
+  g.save();rr(g,X,Y,PW,PH,30);g.clip();
+  g.fillStyle=night?'#2d3550':'#d9d2bb';for(let y=Y+20;y<Y+PH;y+=36)for(let x=X+20;x<X+PW;x+=36){g.beginPath();g.arc(x,y,1.7,0,7);g.fill()}
+  g.fillStyle='#e5605a';g.globalAlpha=.5;g.fillRect(X+92,Y,4,PH);g.globalAlpha=1;
+  g.fillStyle=info.color;g.fillRect(X,Y,PW,120);g.restore();
+  for(let y=Y+40;y<Y+PH-30;y+=64){g.fillStyle='#c4c9d4';rr(g,X-46,y,80,22,11);g.fill();g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.arc(X+46,y+11,8,0,7);g.fill()}
+  const CX=X+PW/2+40;
+  g.textAlign='center';g.fillStyle='#fff';g.font='700 58px Caveat, "Segoe Script", cursive';g.fillText('Caderno de Dados & IA',CX,Y+80);
+  g.fillStyle=info.color;g.font='700 40px "Patrick Hand", sans-serif';g.fillText(info.kicker,CX,Y+178);
+  g.font='96px serif';g.fillStyle=ink;g.fillText(info.icon,CX,Y+290);
+  g.fillStyle=ink;
+  let yy;
+  if(info.small){g.font='700 92px Caveat, "Segoe Script", cursive';const nl=wrap(g,info.big,CX,Y+385,760,84,2);yy=Y+385+nl*84}
+  else{g.font='700 160px Caveat, "Segoe Script", cursive';g.fillText(info.big,CX,Y+430);yy=Y+500}
+  g.fillStyle=muted;g.font='34px "Patrick Hand", sans-serif';const sl=wrap(g,info.sub,CX,yy,760,42,2);yy+=sl*42+6;
+  if(info.stamp){g.save();g.translate(X+PW-150,Y+250);g.rotate(-.18);g.strokeStyle=info.color;g.fillStyle=info.color;g.lineWidth=8;g.font='700 64px Caveat, cursive';const tw=g.measureText(info.stamp).width+44;rr(g,-tw/2,-54,tw,84,18);g.stroke();g.fillText(info.stamp,0,12);g.restore()}
+  if(kind==='progress'){const bx=CX-330,bw=660;g.fillStyle=night?'#333c58':'#cdd7ec';rr(g,bx,yy,bw,40,20);g.fill();g.fillStyle=info.color;rr(g,bx,yy,Math.max(40,bw*s.pct/100),40,20);g.fill();g.strokeStyle=ink;g.lineWidth=4;rr(g,bx,yy,bw,40,20);g.stroke();yy+=56}
+  const ty=Math.max(yy+8,Y+600);
   const stats=[['🔥',s.streak,'corrente'],['⭐',s.level,'nível'],['📅',s.done+'/'+ALL.length,'dias'],['🎯',s.rigor!=null?s.rigor+'%':'–','rigor']];
-  stats.forEach((x,i)=>{const cx0=335+i*191;g.fillStyle=night?'#272d43':'#fffef9';g.strokeStyle=ink;g.lineWidth=5;rr(g,cx0-82,1400,165,190,26);g.fill();g.stroke();g.font='52px serif';g.fillStyle=ink;g.fillText(x[0],cx0,1468);g.font='700 54px Caveat, cursive';g.fillText(String(x[1]),cx0,1534);g.font='27px "Patrick Hand", sans-serif';g.fillStyle=muted;g.fillText(x[2],cx0,1572)});
-  g.fillStyle=muted;g.font='36px "Patrick Hand", sans-serif';g.fillText('26 semanas · Data Science & IA Engineering',620,1660);
-  if(S.name){g.font='700 54px Caveat, cursive';g.fillStyle=ink;g.fillText(S.name,620,1722)}
+  stats.forEach((x,i)=>{const c0=CX-3*92+i*184;g.fillStyle=night?'#272d43':'#fffef9';g.strokeStyle=ink;g.lineWidth=4;rr(g,c0-78,ty,156,150,22);g.fill();g.stroke();g.font='40px serif';g.fillStyle=ink;g.fillText(x[0],c0,ty+50);g.font='700 46px Caveat, cursive';g.fillText(String(x[1]),c0,ty+104);g.font='24px "Patrick Hand", sans-serif';g.fillStyle=muted;g.fillText(x[2],c0,ty+136)});
+  let ny=ty+182;
+  if(text){g.font='31px "Patrick Hand", sans-serif';const nl=Math.min(5,measureLines(g,'“'+text+'”',740)),bh=50+nl*40;
+    g.save();g.translate(CX,ny+bh/2);g.rotate(-.012);g.fillStyle='#fff3a6';g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=14;g.shadowOffsetY=6;rr(g,-400,-bh/2,800,bh,10);g.fill();g.restore();
+    g.fillStyle='#3a3220';g.font='31px "Patrick Hand", sans-serif';wrap(g,'“'+text+'”',CX,ny+52,740,40,5);ny+=bh+22}
+  if(verse){g.fillStyle=ink;g.font='italic 27px Georgia, serif';const vl=wrap(g,'“'+verse.text+'”',CX,ny+34,760,36,4);g.font='700 26px "Patrick Hand", sans-serif';g.fillStyle=info.color;g.fillText('— '+verse.ref+' ('+verse.tr+')',CX,ny+34+vl*36+4)}
+  g.fillStyle=muted;g.font='28px "Patrick Hand", sans-serif';g.fillText('26 semanas · Data Science & IA Engineering',CX,Y+PH-62);
+  if(S.name){g.font='700 44px Caveat, cursive';g.fillStyle=ink;g.fillText(S.name,CX,Y+PH-18)}
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 async function openShare(kind,o){
-  const info=cardInfo(kind,o);
-  const m=openModal(`<h2>📤 Partilhar</h2><div id="shpv" style="min-height:120px;text-align:center"><span class="spin"></span> A desenhar o cartão...</div><p class="hint" style="margin-top:10px">Instagram: escolhe <b>Stories</b> na folha de partilha, ou guarda a imagem e adiciona-a ao story.</p>`,
-    [{t:'Fechar',c:'ghost'},{t:'WhatsApp (texto)',c:'ghost',f:()=>{window.open('https://wa.me/?text='+encodeURIComponent(info.text+(location.protocol.startsWith('http')?'\n'+location.origin:'')),'_blank','noopener');return false}},
-     {t:'Guardar imagem',c:'ghost',f:()=>{if(share.blob)download(share.blob,'caderno-ds.png');return false}},
-     {t:'Partilhar story / imagem',c:'good',f:async()=>{if(!share.blob)return false;const f=new File([share.blob],'caderno-ds.png',{type:'image/png'});
-        if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:info.text,title:'Caderno de Dados & IA'});closeModal()}catch(e){}}
-        else{download(share.blob,'caderno-ds.png');toast('Imagem guardada. Abre o Instagram ou o WhatsApp e adiciona-a.',5000)}
-        return false}}]);
-  const share={blob:await cardBlob(kind,o)};
-  const pv=$('#shpv',m);if(pv)pv.innerHTML='<img class="sharepv" alt="Pré-visualização do cartão" src="'+URL.createObjectURL(share.blob)+'">';
+  o=o||{};const sh={blob:null,text:'',verse:null};
+  const m=openModal(`<h2>📤 Partilhar</h2><div class="sharegrid"><div id="shpv" style="text-align:center"><span class="spin"></span> A escrever o teu texto…</div>
+    <div><label class="field"><span>Texto (gerado a partir dos teus dados, podes editar)</span><textarea id="shtxt" maxlength="280"></textarea></label><div id="shverse" class="verse"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="shredo">↻ Outro texto</button><button class="btn sm ghost" data-act="shdraw">Atualizar cartão</button></div>
+    <p class="hint" style="margin-top:10px">Formato 3:4 (1080×1440). Instagram: escolhe Publicação ou Story; o WhatsApp aceita a imagem tal como está.</p></div></div>`,
+    [{t:'Fechar',c:'ghost'},{t:'WhatsApp (texto)',c:'ghost',f:()=>{window.open('https://wa.me/?text='+encodeURIComponent(sh.text+(sh.verse?'\n\n“'+sh.verse.text+'” ('+sh.verse.ref+')':'')),'_blank','noopener');shared();return false}},
+     {t:'Guardar imagem',c:'ghost',f:()=>{if(sh.blob){download(sh.blob,'caderno-ds-'+kind+'.png');shared()}return false}},
+     {t:'Partilhar imagem',c:'good',f:async()=>{if(!sh.blob)return false;const f=new File([sh.blob],'caderno-ds.png',{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:sh.text,title:'Caderno de Dados & IA'});shared();closeModal()}catch(e){}}
+        else{download(sh.blob,'caderno-ds-'+kind+'.png');shared();toast('Imagem guardada. Abre o Instagram ou o WhatsApp e adiciona-a.',5000)}
+        return false}}],true);
+  const draw=async()=>{const pv=$('#shpv',m);if(!pv)return;sh.text=($('#shtxt',m)||{}).value||sh.text;sh.blob=await cardBlob(kind,o,sh.text,sh.verse);pv.innerHTML='<img class="sharepv" alt="Pré-visualização do cartão" src="'+URL.createObjectURL(sh.blob)+'">'};
+  const fetchText=async()=>{const pv=$('#shpv',m);if(pv)pv.innerHTML='<span class="spin"></span> A escrever o teu texto…';
+    try{const r=await api('sharetext',{kind,ctx:o},{timeout:30000});sh.text=r.text;sh.verse=r.verse}
+    catch(e){if(e.auth)return;const pool=VERSES.filter(v=>v.m.includes('foco'));const v=pool[Math.floor(Math.random()*pool.length)];sh.verse=v?{ref:v.ref,text:v.t,tr:v.tr}:null;const s=derive();sh.text=`Dia ${s.done} de ${ALL.length} no meu caderno de Data Science & IA. Corrente: ${s.streak} 🔥`}
+    const ta=$('#shtxt',m);if(ta)ta.value=sh.text;const vb=$('#shverse',m);if(vb)vb.innerHTML=sh.verse?`“${esc(sh.verse.text)}”<br><b>${esc(sh.verse.ref)}</b> <small>(${esc(sh.verse.tr)})</small>`:'';
+    await draw()};
+  m.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='shredo'){e.stopPropagation();fetchText()}if(a.dataset.act==='shdraw'){e.stopPropagation();draw()}});
+  const shared=()=>{mutate(()=>{TL().shares=(TL().shares||0)+1;logEv('share',kind)},null,{noRender:true})};
+  await fetchText();
 }
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ====================== ações ====================== */
-function refreshActivity(date){let v='';const rank={validated:3,verified:2,declared:1,small:0};
-  for(const k in S.days){const d=S.days[k];let g=null;if(d.done&&d.doneOn===date)g=d.grade||'declared';else if(d.small&&d.smallOn===date)g='small';if(g&&(v===''||rank[g]>rank[v]))v=g}
-  if(v)S.activity[date]=v;else delete S.activity[date]}
 function concludeDay(ev,grade){
   const key=cursor.n+'-'+cursor.d;lastEv='done:'+key;
-  mutate(()=>{const x=DS(key);x.done=1;x.grade=grade;x.doneOn=x.ev&&x.ev.commit&&x.ev.date?x.ev.date:today();refreshActivity(x.doneOn)},ev);
+  mutate(()=>{const x=DS(key);x.done=1;x.grade=grade;x.doneOn=x.ev&&x.ev.commit&&x.ev.date?x.ev.date:today();x.doneAt=Date.now()},ev);
 }
 function finishDay(ev){
-  const key=cursor.n+'-'+cursor.d,d=DS(key),issues=[];let grade;
-  const miss=[['Aprende',d.b[0]],['Pratica',d.b[1]],['Constrói',d.b[2]]].filter(x=>!x[1]).map(x=>x[0]);
-  if(miss.length)issues.push('Blocos por fechar: <b>'+miss.join(', ')+'</b>.');
-  if(strict()){
-    if(!(d.ev&&d.ev.commit)){grade='declared';issues.push('Sem commit verificado: o dia fica <b>declarado</b> (XP mínimo, não conta para a corrente e baixa o teu rigor).')}
-    else if(!(d.rv&&d.rv.pass)){grade='verified';issues.push('Exercício sem validação aprovada: o dia fica <b>verificado</b> (menos XP).')}
-    else grade='validated';
-  }else grade='declared';
-  if(!issues.length)return concludeDay(ev,grade);
-  openModal('<h2>Antes de concluir</h2><ul style="list-style:none;display:grid;gap:8px;margin-top:8px">'+issues.map(i=>'<li>• '+i+'</li>').join('')+'</ul>',
-    [{t:'Voltar e completar',c:'ghost'},{t:'Concluir como '+GLAB[grade].toLowerCase(),c:'warn',f:()=>{concludeDay(ev,grade)}}]);
+  const key=cursor.n+'-'+cursor.d;
+  if(isLocked(key))return toast('🔒 Este dia ainda está bloqueado.');
+  const req=requirements(key),d=DS(key);
+  if(req.every(r=>r.ok))return concludeDay(ev,d.rv&&d.rv.pass?'validated':'verified');
+  mutate(()=>logEv('finish_blocked',req.filter(r=>!r.ok).length),null,{noRender:true});
+  openModal(`<h2>Ainda não podes fechar o dia</h2><p class="muted">O dia seguinte só abre com o sucesso integral deste. Falta:</p>
+    <ul class="req">${req.map(r=>`<li><span class="b ${r.ok?'ok':''}">${r.ok?'✓':'✗'}</span><span>${r.t}</span></li>`).join('')}</ul>
+    <p class="hint" style="margin-top:12px">Dia muito difícil? Usa “10 min + 1 commit”: mantém a corrente, mas o conteúdo continua pendente.</p>`,[{t:'Voltar e completar',c:'good'}]);
 }
+const MODIFY=new Set(['blk','energy','timer','verify','review','finish','small','mask','mgrade']);
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
-  const a=el.dataset.act,key=cursor?cursor.n+'-'+cursor.d:'';
+  const a=el.dataset.act;
+  if(a==='retryboot')return boot();
+  if(phase!=='app'){if(a==='logout'){wipeLocal();renderGate()}return}
+  const key=cursor?cursor.n+'-'+cursor.d:'';
+  if(S){const c=TL().clicks;c[a]=(c[a]||0)+1}
+  if(MODIFY.has(a)&&key&&isLocked(key)){logEv('locked_try');return toast('🔒 Conclui primeiro S'+nextUp().n+'·D'+nextUp().d+'.')}
   if(a==='tab')return goTab(el.dataset.v);
   if(a==='theme')return mutate(()=>{S.theme=S.theme==='night'?'paper':'night'},e);
   if(a==='contract')return showContract();
-  if(a==='open'){cursor={n:+el.dataset.n,d:+el.dataset.d};return goTab('hoje')}
+  if(a==='open'){closeModal();cursor={n:+el.dataset.n,d:+el.dataset.d};return goTab('hoje')}
   if(a==='gocur'){const nu=nextUp();if(nu)cursor={n:nu.n,d:nu.d};return render()}
   if(a==='step'){const x=cursorStep(+el.dataset.s);if(x){cursor={n:x.n,d:x.d};render()}return}
-  if(a==='blk'){const i=+el.dataset.i;return mutate(()=>{const d=DS(key);d.b[i]=d.b[i]?0:1},e)}
-  if(a==='man')return mutate(()=>{const d=DS(key);d.man=d.man?0:1},e);
+  if(a==='blk'){const i=+el.dataset.i;return mutate(()=>{const d=DS(key);d.b[i]=d.b[i]?0:1;if(!d.fa)d.fa=Date.now()},e)}
   if(a==='energy')return mutate(()=>{const d=DS(key);d.energy=d.energy===+el.dataset.v?0:+el.dataset.v},e);
   if(a==='timer')return timerStart(el.dataset.key,+el.dataset.blk);
   if(a==='verify')return doVerify();
   if(a==='review')return doReview();
   if(a==='finish')return finishDay(e);
-  if(a==='reopen')return mutate(()=>{const d=DS(key);const on=d.doneOn;d.done=0;d.doneOn='';d.grade='';if(on)refreshActivity(on)},e);
+  if(a==='reopen')return mutate(()=>{const d=DS(key);d.done=0;d.doneOn='';d.grade='';d.doneAt=0;logEv('reopen')},e);
   if(a==='small'){
     const d=DS(key);
-    if(strict()&&!(d.ev&&d.ev.commit))return openModal('<h2>🛡️ Falta o commit</h2><p>O dia difícil exige <b>1 commit verificado</b>. Faz o commit e carrega em “Verificar commit”.</p>',[{t:'Verificar agora',c:'good',f:()=>{doVerify()}},{t:'Voltar',c:'ghost'}]);
-    return openModal('<h2>🛡️ Dia difícil</h2><p>Fizeste pelo menos <b>10 minutos</b> e <b>1 commit</b>? Então o dia conta para a corrente. O conteúdo deste dia continua pendente.</p>',[{t:'Sim, fiz',c:'good',f:()=>{lastEv='small:'+key;mutate(()=>{const x=DS(key);x.small=1;x.smallOn=x.ev&&x.ev.commit&&x.ev.date?x.ev.date:today();refreshActivity(x.smallOn)},e)}},{t:'Voltar',c:'ghost'}]);
+    if(!(d.ev&&d.ev.commit))return openModal('<h2>🛡️ Falta o commit</h2><p>O dia difícil exige <b>1 commit verificado</b>. Faz o commit e carrega em “Verificar commit”.</p>',[{t:'Verificar agora',c:'good',f:()=>{doVerify()}},{t:'Voltar',c:'ghost'}]);
+    return openModal('<h2>🛡️ Dia difícil</h2><p>Fizeste pelo menos <b>10 minutos</b> e <b>1 commit</b>? Então o dia conta para a corrente. O conteúdo deste dia continua pendente e o seguinte continua bloqueado.</p>',[{t:'Sim, fiz',c:'good',f:()=>{lastEv='small:'+key;mutate(()=>{const x=DS(key);x.small=1;x.smallOn=x.ev&&x.ev.date?x.ev.date:today();logEv('small_day')},e)}},{t:'Voltar',c:'ghost'}]);
   }
-  if(a==='unsmall')return mutate(()=>{const d=DS(key);const on=d.smallOn;d.small=0;d.smallOn='';if(on)refreshActivity(on)},e);
+  if(a==='unsmall')return mutate(()=>{const d=DS(key);d.small=0;d.smallOn=''},e);
+  if(a==='mask')return mentorAsk();
+  if(a==='mgrade')return mentorGrade();
   if(a==='ms'){const m=el.dataset.m,k=el.dataset.k;return mutate(()=>{const x=S.ms[m]||(S.ms[m]={});x[k]=x[k]?0:1},e)}
-  if(a==='share'){closeModal();const k=el.dataset.kind;return openShare(k,{n:+el.dataset.n,d:+el.dataset.d,m:el.dataset.m,id:el.dataset.id})}
+  if(a==='share'){closeModal();const k=el.dataset.kind;return openShare(k,{n:+el.dataset.n||undefined,d:+el.dataset.d||undefined,m:el.dataset.m,id:el.dataset.id})}
+  if(a==='weekly')return openWeekly(+el.dataset.n);
+  if(a==='final')return openFinal();
+  if(a==='tier'){tierFilter=el.dataset.v;return render()}
+  if(a==='newsrefresh')return loadNews(true);
   if(a==='recheck'){toast('A testar...',1500);return checkApi()}
   if(a==='push')return togglePush();
   if(a==='testpush')return api('testpush',{}).then(()=>toast('Teste enviado: chega em segundos.')).catch(er=>toast('⚠️ '+esc(er.message),6000));
-  if(a==='export')return download(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),'caderno-ds-backup-'+today()+'.json');
+  if(a==='logout')return doLogout();
+  if(a==='logoutall')return openModal('<h2>Terminar em todos os aparelhos?</h2><p>Todos os aparelhos (incluindo este) vão pedir a palavra-passe outra vez.</p>',[{t:'Terminar todas',c:'bad',f:async()=>{try{await pushNow();await api('logout-all',{})}catch(er){}sessionLost('Terminaste todas as sessões.');return false}},{t:'Cancelar',c:'ghost'}]);
+  if(a==='pwchange')return changePassword();
+  if(a==='export')return doExport();
   if(a==='import'){const f=$('#impfile');f.onchange=()=>importData(f.files[0]);f.click();return}
-  if(a==='reset')return openModal('<h2>Apagar tudo?</h2><p>Remove o progresso, as notas e as conquistas <b>deste aparelho</b>. Exporta antes uma cópia se quiseres guardar.</p>',[{t:'Apagar tudo',c:'bad',f:()=>{S=defaults();save();cursor=null;tab='hoje';API={ok:false,st:null,err:''};render();closeModal();showContract();return false}},{t:'Cancelar',c:'ghost'}]);
+  if(a==='reset')return openModal(`<h2>Apagar tudo e recomeçar?</h2><p>Apaga <b>do servidor e de todos os aparelhos</b> o progresso, notas, conquistas, telemetria e resumos do mentor. A palavra-passe e as notificações mantêm-se. <b>Exporta primeiro</b> se quiseres guardar o histórico.</p>
+    <label class="field" style="margin-top:10px"><span>Palavra-passe</span><input type="password" id="rsPw" autocomplete="current-password"></label><label class="field"><span>Escreve APAGAR</span><input id="rsOk" autocomplete="off"></label><p class="err" id="rsErr" style="color:var(--bad)"></p>`,
+    [{t:'Exportar antes',c:'ghost',f:()=>{doExport();return false}},{t:'Apagar tudo',c:'bad',f:async(m)=>{try{await api('reset',{password:$('#rsPw',m).value,confirm:$('#rsOk',m).value.trim()});
+      clearTimeout(pushT);S=defaults();REV=0;dirty=false;resetSigs();startTele();persistCache();SUMS={};BK.data=null;cursor=null;tab='hoje';closeModal();render();toast('Tudo apagado. Uma jornada nova começa agora.',5000);setTimeout(showContract,500)}
+      catch(er){$('#rsErr',m).textContent=er.message}return false}},{t:'Cancelar',c:'ghost'}]);
 });
-function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.days)throw 0;S=Object.assign(defaults(),o);S.gh=Object.assign({user:'',repo:'daily-challenges'},S.gh||{});save();cursor=null;render();checkApi();toast('Backup importado.')}catch(e){toast('Ficheiro inválido.')}};r.readAsText(f)}
-document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.f){DS(cursor.n+'-'+cursor.d)[t.dataset.f]=t.value;saveSoon()}
+async function mentorAsk(){
+  const {n,d}=cursor,key=n+'-'+d;if(busy)return;busy='mask';render();
+  try{const r=await api('mentor',{mode:'ask',n,d},{timeout:40000});MENTOR={key,q:r.ask.q,type:r.ask.type,crit:r.ask.crit,draft:''}}catch(e){toast('⚠️ '+esc(e.message),6000)}
+  busy=null;render();
+}
+async function mentorGrade(){
+  const {n,d}=cursor,key=n+'-'+d;if(busy||!MENTOR)return;const ans=($('#mAns')||{}).value||'';MENTOR.draft=ans;
+  busy='mgrade';render();
+  try{const r=await api('mentor',{mode:'grade',n,d,q:MENTOR.q,a:ans},{timeout:40000}),g=r.grade,q=MENTOR.q;
+    MENTOR=null;
+    mutate(()=>{const x=DS(key);x.mt=(x.mt||[]).concat({q:clip(q,300),a:clip(ans,700),s:g.s,at:Date.now(),fb:{verdict:clip(g.verdict,200),good:g.good.slice(0,2),miss:g.miss.slice(0,2),model:clip(g.model,500),vocab:g.vocab.slice(0,5),posture:clip(g.posture,200)}}).slice(-2);logEv('mentor',g.s)},null,{noRender:true});
+    if(g.s>=85)confetti(80,innerWidth/2,innerHeight/2);
+  }catch(e){toast('⚠️ '+esc(e.message),6000)}
+  busy=null;render();
+}
+async function doLogout(){try{await pushNow()}catch(e){}try{await api('logout',{})}catch(e){}sessionLost('Sessão terminada neste aparelho.')}
+async function changePassword(){
+  const cur=$('#pwCur').value,nw=$('#pwNew').value,nw2=$('#pwNew2').value;
+  if(nw!==nw2)return toast('As novas palavras-passe não coincidem.',4000);
+  try{const r=await api('password',{current:cur,next:nw});SESSION={token:r.token,exp:r.exp};LS.set(K_SESS,JSON.stringify(SESSION));SESSIONS=null;toast('Palavra-passe alterada. As outras sessões foram terminadas.',5000);render()}
+  catch(e){toast('⚠️ '+esc(e.message),7000)}
+}
+async function doExport(){
+  try{await pushNow()}catch(e){}
+  try{const r=await api('export',{},{timeout:30000});download(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}),'caderno-ds-export-'+today()+'.json');toast('Exportação completa guardada.')}
+  catch(e){if(e.auth)return;download(new Blob([JSON.stringify({format:'caderno-ds-export-v4',exportedAt:new Date().toISOString(),offline:true,rev:REV,state:S},null,2)],{type:'application/json'}),'caderno-ds-export-'+today()+'.json');toast('Sem servidor: exportei a cópia deste aparelho.',5000)}
+}
+function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);const st=o&&o.state&&o.state.days?o.state:o;if(!st||typeof st!=='object'||!st.days)throw 0;
+  openModal('<h2>Importar esta cópia?</h2><p>Substitui o estado atual (em todos os aparelhos) pelo do ficheiro <b>'+esc(f.name)+'</b>.</p>',[{t:'Importar',c:'warn',f:()=>{
+    S=normalize(st);if(!st.v||st.v<4)S.meta.legacyCut=S.meta.legacyCut||today();const now=Date.now();for(const k in S.days)S.days[k].u=now;S.su=now;rebuildActivity(S);resetSigs();dirty=true;persistCache();schedulePush(300);cursor=null;render();toast('Cópia importada.')}},{t:'Cancelar',c:'ghost'}])}
+  catch(e){toast('Ficheiro inválido.')}};r.readAsText(f)}
+document.addEventListener('input',e=>{const t=e.target;if(phase!=='app'||!S)return;
+  if(t.dataset.f){const k=cursor.n+'-'+cursor.d;if(isLocked(k))return;const d=DS(k);if(!d.fa)d.fa=Date.now();
+    if(t.dataset.f==='stuck'&&!(d.stuck||'').trim()&&t.value.trim())logEv('stuck_note');d[t.dataset.f]=t.value;saveSoon()}
   else if(t.dataset.s){if(t.dataset.s==='start'&&!t.value)return;S[t.dataset.s]=t.value;saveSoon()}
   else if(t.dataset.gh){S.gh[t.dataset.gh]=t.value.trim();saveSoon()}
-  else if(t.dataset.key){S.key=t.value.trim();saveSoon()}
-  else if(t.dataset.ms){(S.ms[t.dataset.ms]||(S.ms[t.dataset.ms]={})).reward=t.value;saveSoon()}});
-document.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.key){save();checkApi()}
-  else if(t.dataset.gh||t.dataset.s){save();syncSoon();if(t.dataset.s==='start')render()}});
+  else if(t.dataset.ms){(S.ms[t.dataset.ms]||(S.ms[t.dataset.ms]={})).reward=t.value;saveSoon()}
+  else if(t.id==='mAns'&&MENTOR)MENTOR.draft=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(phase!=='app'||!S)return;
+  if(t.dataset.f){save();const nb=checkBadges(derive());if(nb.length){save();runQueue(nb.map(b=>({k:'badge',b})));renderRibbon()}}
+  else if(t.dataset.gh||t.dataset.s){save();if(t.dataset.s==='start')render()}});
 
 /* ====================== contrato ====================== */
 function showContract(){
-  if(S.signed)return;
+  if(!S||S.signed)return;
   openModal(`<h2>📝 O teu contrato</h2><p class="muted">Escrever o compromisso ajuda a cumpri-lo.</p>
    <label class="field" style="margin-top:12px"><span>Eu,</span><input id="c_name" placeholder="o teu nome" value="${esc(S.name)}"></label>
-   <p style="margin:6px 0 10px">comprometo-me a estudar <b>6 dias por semana, 3 horas por dia, durante 26 semanas</b>.</p>
+   <p style="margin:6px 0 10px">comprometo-me a estudar <b>6 dias por semana, 3 horas por dia, durante 26 semanas</b>, e a só avançar quando o dia estiver feito por inteiro.</p>
    <label class="field"><span>O meu porquê</span><textarea id="c_why" placeholder="A razão que me faz continuar...">${esc(S.why)}</textarea></label>
    <div class="two"><label class="field"><span>Data de início</span><input id="c_start" type="date" value="${S.start}"></label><label class="field"><span>Estudo às</span><input id="c_time" type="time" value="${S.time}"></label></div>
    <div class="sig"><svg viewBox="0 0 300 64" preserveAspectRatio="none"><path d="M6 44 C 30 4, 44 60, 60 28 S 90 10, 100 40 S 130 56, 150 26 S 190 8, 200 38 S 240 50, 292 18"/></svg></div><small class="muted">Assinatura</small>`,
-   [{t:'Assinar e começar 🚀',c:'good',f:()=>{S.name=$('#c_name').value.trim();S.why=$('#c_why').value.trim();S.start=$('#c_start').value||today();S.time=$('#c_time').value||'19:00';S.signed=true;save();render();confetti(160,innerWidth/2,innerHeight/2);toast('Contrato assinado. O teu primeiro passo demora 20 minutos.',5000);syncSoon();return true}}]);
+   [{t:'Assinar e começar 🚀',c:'good',f:()=>{S.name=$('#c_name').value.trim();S.why=$('#c_why').value.trim();S.start=$('#c_start').value||today();S.time=$('#c_time').value||'19:00';S.signed=true;save();render();confetti(160,innerWidth/2,innerHeight/2);toast('Contrato assinado. O teu primeiro passo demora 20 minutos.',5000);return true}}]);
 }
 
-/* ====================== boot ====================== */
+/* ====================== arranque ====================== */
+// Dias fechados há mais de 14 dias: guarda notas e números, larga textos longos já usados (respostas e modelos do mentor).
+function compactOld(){const lim=Date.now()-14*864e5;let ch=false;
+  for(const k in S.days){const d=S.days[k];if(!d.done||!d.doneAt||d.doneAt>lim)continue;
+    if(d.ev&&d.ev.list){delete d.ev.list;ch=true}
+    for(const m of d.mt||[]){if(m.a){delete m.a;ch=true}if(m.fb&&m.fb.model){delete m.fb.model;ch=true}}
+    if(d.rv&&((d.rv.tips||[]).length||(d.rv.met||[]).length)){d.rv.tips=[];d.rv.met=[];ch=true}}
+  if(ch)dirty=true}
+async function boot(){
+  if(!sessionValid()){wipeLocal();phase='login';return renderGate()}
+  phase='boot';renderBoot();
+  let cache=null,content=null;try{cache=JSON.parse(LS.get(K_CACHE)||'null');content=JSON.parse(LS.get(K_CONTENT)||'null')}catch(e){}
+  dirty=false;
+  try{
+    const r=await api('bootstrap',{v:content&&content.version},{timeout:12000});
+    if(r.content){content=Object.assign({version:r.version},r.content);LS.set(K_CONTENT,JSON.stringify(content))}
+    setContent(content);API={ok:true,st:r.status,err:'',offline:false};
+    REV=r.state.rev||0;let st=r.state.data?normalize(r.state.data):null;
+    if(cache&&cache.state&&cache.dirty){st=st?merge(normalize(cache.state),st):normalize(cache.state);dirty=true}
+    // migração: progresso da versão anterior que só existia neste aparelho
+    let legacy=null;try{legacy=JSON.parse(LS.get(K_LEGACY)||'null')}catch(e){}
+    if(legacy&&legacy.days&&!LS.get(K_LEGACY+'-migrated')){
+      const L=normalize(legacy);L.meta.legacyCut=today();L.meta.migratedFrom='v3';const now=Date.now();for(const k in L.days)L.days[k].u=st?1:now;L.su=st?0:now;
+      st=st?merge(st,L):L;st.meta.legacyCut=st.meta.legacyCut||today();dirty=true;toast('📦 O progresso que tinhas neste aparelho foi copiado para o servidor.',6000)}
+    S=st||defaults();if(!st)dirty=true;
+  }catch(e){
+    if(e.auth)return;
+    if(cache&&cache.state&&content){setContent(content);S=normalize(cache.state);REV=cache.rev||0;dirty=!!cache.dirty;API={ok:false,st:null,err:'Sem ligação ao servidor.',offline:true};setSync('offline')}
+    else return renderBoot('Não consegui ligar ao servidor: '+e.message,true);
+  }
+  compactOld();rebuildActivity(S);resetSigs();persistCache();
+  phase='app';startTele();
+  const s0=derive();BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t(s0))S.badges[b.id]=today()});
+  render();
+  if(!S.signed)setTimeout(showContract,400);
+  if(dirty)schedulePush(800);
+}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen)closeModal()});
-(function(){const s=derive();BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t(s))S.badges[b.id]=today()});save()})();
-render();
-if(!S.signed)setTimeout(showContract,400);
-checkApi();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(S.key)checkApi()}});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(phase==='app'&&dirty)pushNow();return}
+  if(phase==='app'&&!sessionValid())return sessionLost();
+  if(phase==='app'){pull();if(!typing()&&!modalOpen)render()}
+});
+setInterval(()=>{if(phase==='app'&&!document.hidden){if(!sessionValid())return sessionLost();pull()}},120000);
+addEventListener('online',()=>{if(phase==='app'){API.offline=false;pull();if(dirty)pushNow()}});
+boot();
 })();
-
 </script>
 </body>
 </html>

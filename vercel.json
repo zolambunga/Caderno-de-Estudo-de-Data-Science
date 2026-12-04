@@ -1,8 +1,24 @@
 {
   "functions": { "api/[action].js": { "maxDuration": 60 } },
   "crons": [{ "path": "/api/cron", "schedule": "0 7 * * *" }],
+  "redirects": [
+    { "source": "/lib/:path*", "destination": "/", "permanent": false },
+    { "source": "/test/:path*", "destination": "/", "permanent": false },
+    { "source": "/(SETUP|DATABASE)\\.md", "destination": "/", "permanent": false },
+    { "source": "/(check|generate-keys)\\.js", "destination": "/", "permanent": false },
+    { "source": "/(package|package-lock)\\.json", "destination": "/", "permanent": false },
+    { "source": "/\\.env(.*)", "destination": "/", "permanent": false }
+  ],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+      { "key": "Strict-Transport-Security", "value": "max-age=31536000" },
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" }
+    ] }
   ]
 }

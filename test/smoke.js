@@ -1,9 +1,12 @@
-// Teste local sem rede: simula o Upstash Redis e o GitHub em memória.
+// Teste local sem rede: simula o Upstash Redis, o GitHub, a IA (Gemini) e os feeds de notícias em memória.
 // Uso: node test/smoke.js
 process.env.APP_KEY = 'chave-de-teste-123456';
 process.env.UPSTASH_REDIS_REST_URL = 'http://redis.mock';
 process.env.UPSTASH_REDIS_REST_TOKEN = 'x';
 process.env.GEMINI_API_KEY = 'fake';
+process.env.NEWS_FEEDS = 'Feed A|https://feeds.mock/a.xml;Feed B|https://feeds.mock/b.xml';
+
+/* ---------- Redis em memória ---------- */
 const db = new Map(), ttl = new Map();
 const run = c => {
   const [op, k, ...a] = c; const O = op.toUpperCase();
@@ -11,55 +14,159 @@ const run = c => {
   if (O === 'GET') return db.has(k) ? db.get(k) : null;
   if (O === 'SET') { if (a.includes('NX') && db.has(k)) return null; db.set(k, a[0]); const i = a.indexOf('EX'); if (i > -1) ttl.set(k, +a[i + 1]); return 'OK'; }
   if (O === 'EXISTS') return db.has(k) ? 1 : 0;
+  if (O === 'DEL') { let n = 0; [k, ...a].forEach(x => { if (db.delete(x)) n++; }); return n; }
   if (O === 'INCR') { db.set(k, String((+db.get(k) || 0) + 1)); return +db.get(k); }
   if (O === 'EXPIRE') { ttl.set(k, +a[0]); return 1; }
+  if (O === 'TTL') return ttl.has(k) ? ttl.get(k) : -1;
   if (O === 'HSET') { const o = h(); for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1]; return a.length / 2; }
+  if (O === 'HGET') return (db.get(k) || {})[a[0]] ?? null;
   if (O === 'HGETALL') return Object.entries(db.get(k) || {}).flat();
   if (O === 'HVALS') return Object.values(db.get(k) || {});
   if (O === 'HLEN') return Object.keys(db.get(k) || {}).length;
   if (O === 'HDEL') { const o = db.get(k) || {}; a.forEach(f => delete o[f]); return 1; }
   throw new Error('cmd não suportado ' + O);
 };
-let ghCalls = 0;
+
+/* ---------- fetch simulado ---------- */
+let ghCalls = 0, aiCalls = 0;
+const now = Date.now();
+const rss = (items) => `<?xml version="1.0"?><rss><channel>${items.map(x => `<item><title><![CDATA[${x[0]}]]></title><link>${x[1]}</link><pubDate>${new Date(x[2]).toUTCString()}</pubDate><description>&lt;p&gt;${x[3]}&lt;/p&gt;</description></item>`).join('')}</channel></rss>`;
+const AI_JSON = prompt => {
+  if (prompt.includes('resumo semanal')) return { titulo: 'Semana sólida com um gargalo em listas', diagnostico: 'Concluíste 2 dias.', vitorias: ['S1·D1 validado com 88'], gargalos: [{ tema: 'Slicing', evidencia: '"travei no slicing"', porque_importa: 'É base do pandas.' }], acoes: [{ acao: 'Refazer 5 exercícios de slicing', quando: 'segunda', criterio: '5/5 sem consulta' }], vocabulario: [{ termo: 'slicing', definicao: 'extrair partes de uma sequência' }], foco_proxima_semana: 'Listas', frase_final: 'Bom trabalho.' };
+  if (prompt.includes('jornada')) return { resumo_executivo: 'A\n\nB', conquista_final: { nome: 'Arquiteto de Dados', descricao: 'x', icone: '🏛️' }, eficiencia: { ritmo: 'r', precisao: 'p', superacao: 's', antecipacao: 'a', veredicto: 'v' }, pontos_fortes: ['a'], a_melhorar: ['b'], pitch_entrevista: 'Olá', proximos_90_dias: ['c'] };
+  if (prompt.includes('partilhar nas redes')) { const m = prompt.match(/APENAS entre estes ids: ([^\s(]+)/); return { texto: 'Dia 2 de 156: o slicing já não me assusta.', versiculo_id: m ? m[1] : 'x' }; }
+  if (prompt.includes('UMA pergunta de entrevista')) return { pergunta: 'Qual a diferença entre lista e tupla?', tipo: 'conceito', o_que_avalio: ['mutabilidade', 'uso', 'clareza'] };
+  if (prompt.includes('avalia a resposta')) return { nota: 82, veredicto: 'Boa', fortes: ['clareza'], faltou: ['hashable'], resposta_modelo: 'Listas são mutáveis...', vocabulario: ['hashable'], postura: 'Dá um exemplo.' };
+  if (prompt.includes('<noticias>')) return { itens: [{ i: 0, titulo: 'Novo modelo aberto', resumo: 'Resumo.', porque_importa: 'Importa.', termo: 'open weights' }, { i: 99, titulo: 'inventada' }] };
+  return { pass: true, score: 88, verdict: 'ok', met: ['a'], missing: [], tips: [] };
+};
 global.fetch = async (url, opt = {}) => {
-  const u = String(url), res = (b, s = 200) => ({ ok: s < 400, status: s, json: async () => b });
-  if (u.startsWith('http://redis.mock')) {
-    const b = JSON.parse(opt.body);
-    return u.endsWith('/pipeline') ? res(b.map(c => ({ result: run(c) }))) : res({ result: run(b) });
-  }
+  const u = String(url), res = (b, s = 200) => ({ ok: s < 400, status: s, json: async () => b, text: async () => (typeof b === 'string' ? b : JSON.stringify(b)) });
+  if (u.startsWith('http://redis.mock')) { const b = JSON.parse(opt.body); return u.endsWith('/pipeline') ? res(b.map(c => ({ result: run(c) }))) : res({ result: run(b) }); }
   if (u.includes('api.github.com') && u.includes('/commits?')) { ghCalls++; return res(global.__commits || []); }
   if (u.includes('api.github.com')) return res({ files: [{ filename: 'a.py', status: 'added', additions: 3, deletions: 0, patch: '+print(1)' }] });
-  if (u.includes('generativelanguage')) return res({ candidates: [{ content: { parts: [{ text: '{"pass":true,"score":88,"verdict":"ok","met":["a"],"missing":[],"tips":[]}' }] } }] });
+  if (u.includes('generativelanguage')) { aiCalls++; const p = JSON.parse(opt.body).contents[0].parts[0].text; return res({ candidates: [{ content: { parts: [{ text: JSON.stringify(AI_JSON(p)) }] } }] }); }
+  if (u === 'https://feeds.mock/a.xml') return res(rss([['Open model with new LLM weights released', 'https://news.example/a1', now - 3600e3, 'A lab released an open LLM.'], ['Recipe for cake', 'https://news.example/x', now - 3600e3, 'Flour and eggs']]));
+  if (u === 'https://feeds.mock/b.xml') return res('nada', 500);
   throw new Error('fetch inesperado ' + u);
 };
+
 const handler = require('../api/[action].js');
-const call = (action, body, key = process.env.APP_KEY) => new Promise(r => {
-  const res = { _h: {}, setHeader() {}, status(c) { this.c = c; return this; }, json(o) { r({ code: this.c, ...o }); } };
-  handler({ query: { action }, body, headers: { 'x-app-key': key } }, res);
+const call = (action, body, h = {}) => new Promise(r => {
+  const res = { setHeader() {}, status(c) { this.c = c; return this; }, json(o) { r({ code: this.c, ...o }); } };
+  handler({ query: { action }, body, headers: { 'user-agent': 'teste', 'x-forwarded-for': h.ip || '1.1.1.1', ...h } }, res);
 });
+const KEY = { 'x-app-key': process.env.APP_KEY };
 const core = require('../lib/core');
+const T = require('../lib/telemetry');
 const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) process.exitCode = 1; };
-(async () => {
-  ok((await call('status', {}, 'errada')).code === 401, 'rejeita chave errada');
+
+const main = (async () => {
+  /* --- autenticação --- */
+  ok((await call('status', {})).code === 401, 'sem sessão: 401');
+  ok((await call('login', { password: 'errada' })).code === 401, 'palavra-passe errada recusada');
+  const lg = await call('login', { password: process.env.APP_KEY });
+  ok(lg.code === 200 && lg.token && lg.exp > Date.now(), 'login com a APP_KEY (compatibilidade) devolve sessão');
+  let S = { 'x-session': lg.token };
+  ok((await call('status', {}, KEY)).code === 200, 'APP_KEY serve para o status (check.js)');
+  ok((await call('state', {}, KEY)).code === 403, 'APP_KEY NÃO dá acesso aos dados');
+  ok((await call('state', {}, { 'x-session': lg.token.replace(/.$/, 'x') })).code === 401, 'token adulterado recusado');
+
+  /* --- estado / conflitos --- */
+  const b = await call('bootstrap', {}, S);
+  ok(b.code === 200 && b.content && b.content.plan.weeks.length === 26 && b.state.data === null, 'bootstrap entrega o conteúdo só depois do login');
+  ok(Object.keys(b.content.cases).length === 11, 'casos A/B para os 11 projetos');
+  const b2 = await call('bootstrap', { v: b.version }, S);
+  ok(b2.content === null, 'conteúdo não é reenviado se a versão em cache é a mesma');
   const today = core.localParts(new Date(), 'Africa/Luanda');
   const m = core.hm2min(today.hm), hm = x => { x = (x + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
-  await call('sync', { settings: { start: today.date, tz: 'Africa/Luanda', time: hm(m - 5), check: hm(m + 300), last: hm(m + 400), gh: { user: 'eu', repo: 'daily' } },
-    progress: { next: { n: 1, d: 1, topic: 'Python' }, activity: {} } });
-  const s = await call('status', {});
-  ok(s.redis && s.ai.ok && s.ai.provider === 'gemini', 'status: redis + IA grátis (' + s.ai.provider + '/' + s.ai.model + ')');
-  let c = await call('cron', {});
-  ok(c.planned.includes('start'), 'cron planeia o lembrete de estudo: ' + JSON.stringify(c.planned));
-  ok(Object.keys(db.get(core.K.log(today.date)) || {}).includes('start'), 'flag "start" gravada no HASH do dia');
-  const before = ghCalls; c = await call('cron', {});
+  const settings = { start: today.date, tz: 'Africa/Luanda', time: hm(m - 5), check: hm(m + 300), last: hm(m + 400), gh: { user: 'eu', repo: 'daily' } };
+  const state = { v: 4, ...settings, signed: true, su: 1, activity: { [today.date]: 'validated' }, badges: {}, ms: {}, meta: {},
+    days: { '1-1': { b: [1, 1, 1], done: 1, grade: 'validated', doneOn: today.date, doneAt: Date.now(), learned: 'Aprendi variáveis e tipos em Python com exemplos.', stuck: 'travei no slicing de strings', energy: 2, rv: { pass: true, score: 88, tries: 2 }, rh: [{ s: 55, p: false }, { s: 88, p: true }], u: 5 },
+      '1-2': { b: [1, 0, 0], learned: 'operadores', stuck: '', energy: 4, u: 5 } },
+    tele: { dA: { u: 1, sessions: [{ s: 1, e: 2, a: 900 }], hr: Array(24).fill(0).map((_, i) => i === 20 ? 900 : 0), wd: [0, 900, 0, 0, 0, 0, 0], dt: { '1-1': 900 }, clicks: { blk: 3 }, ev: [{ t: 1, k: '1-1', e: 'review_fail', v: 55 }], news: {}, shares: 0 } } };
+  const s1 = await call('save', { base: 0, data: state, settings, progress: { next: { n: 1, d: 2, topic: 'Operadores' }, activity: {} } }, S);   // hoje ainda sem nada: o cron deve lembrar
+  ok(s1.code === 200 && s1.rev === 1, 'estado gravado (rev 1)');
+  const s2 = await call('save', { base: 0, data: state }, S);
+  ok(s2.code === 409 && s2.rev === 1 && s2.data.days['1-1'], 'gravação com revisão antiga → 409 com o estado atual (fusão no cliente)');
+
+  /* --- telemetria determinística --- */
+  const mt = T.metrics(state, today.date);
+  ok(mt.progresso.concluidos === 1 && mt.validacao_ia.reprovou_e_depois_passou === 1 && mt.obstaculos.dificuldades_depois_aprovadas === 1, 'métricas: concluídos, fénix, dificuldades superadas');
+  ok(mt.comportamento.horas_preferidas[0] === '20h' && mt.energia.dias_baixa_energia === 1, 'métricas: horário preferido e energia');
+
+  /* --- cron --- */
+  let c = await call('cron', {}, KEY);
+  ok(c.code === 200 && c.planned.includes('start'), 'cron planeia o lembrete de estudo: ' + JSON.stringify(c.planned));
+  const before = ghCalls; c = await call('cron', {}, KEY);
   ok(c.planned.length === 0 && ghCalls === before, 'segundo ciclo não repete nem chama o GitHub');
-  ok(ttl.get(core.K.log(today.date)) === 259200, 'log do dia expira sozinho (TTL 3 dias)');
-  await call('subscribe', { subscription: { endpoint: 'https://push.example/abc', keys: {} } });
-  ok((await call('status', {})).subs === 1, 'subscrição guardada no HASH');
+
+  /* --- commits + validação --- */
   global.__commits = [{ sha: 'abcdef1234567', html_url: 'u', commit: { message: 'feat: ex1', committer: { date: new Date().toISOString() } } }];
-  const r1 = await call('review', { date: today.date, topic: 't', challenge: 'c', week: 'S1' });
+  const r1 = await call('review', { date: today.date, topic: 't', challenge: 'c', week: 'S1' }, S);
   ok(r1.pass && r1.score === 88 && !r1.cached, 'validação por IA devolve nota');
-  const r2 = await call('review', { date: today.date, topic: 't', challenge: 'c', week: 'S1' });
+  const r2 = await call('review', { date: today.date, topic: 't', challenge: 'c', week: 'S1' }, S);
   ok(r2.cached === true, 'repetição vem da cache (0 gasto de quota)');
-  ok(db.get(core.K.quota(today.date)) === '1', 'contador diário de IA = 1');
-  ok(db.get(core.K.gh(today.date)) === '1', 'commit visto: cron deixa de consultar o GitHub');
+
+  /* --- IA sobre a telemetria --- */
+  const w1 = await call('weekly', { n: 1 }, S);
+  ok(w1.code === 200 && w1.summary.titulo && w1.summary.gargalos[0].tema === 'Slicing' && !w1.summary.digest, 'resumo semanal gerado a partir da telemetria');
+  const calls = aiCalls, w2 = await call('weekly', { n: 1 }, S);
+  ok(w2.cached && aiCalls === calls, 'resumo semanal sem dados novos vem da cache');
+  const sh = await call('sharetext', { kind: 'day', ctx: { n: 1, d: 1 } }, S);
+  const { VERSES } = require('../lib/content/verses');
+  ok(sh.code === 200 && sh.text && VERSES.some(v => v.id === sh.verse.id && v.t === sh.verse.text) && sh.verse.ref, 'partilha: texto + versículo do banco curado (' + sh.moment + ', ' + sh.verse.ref + ')');
+  const ma = await call('mentor', { mode: 'ask', n: 1, d: 2 }, S);
+  ok(ma.code === 200 && ma.ask.q.includes('tupla'), 'mentor faz pergunta de entrevista');
+  ok((await call('mentor', { mode: 'grade', n: 1, d: 2, q: ma.ask.q, a: 'curta' }, S)).code === 400, 'mentor recusa resposta demasiado curta');
+  const mg = await call('mentor', { mode: 'grade', n: 1, d: 2, q: ma.ask.q, a: 'Uma lista é mutável e uma tupla é imutável, por isso a tupla pode ser chave de dicionário.' }, S);
+  ok(mg.code === 200 && mg.grade.s === 82 && mg.grade.vocab.includes('hashable'), 'mentor avalia a resposta');
+  const fin = await call('final', {}, S);
+  ok(fin.code === 400, 'balanço final só abre com os 156 dias concluídos');
+
+  /* --- notícias --- */
+  const nw = await call('news', {}, S);
+  ok(nw.code === 200 && nw.items.length === 1 && nw.items[0].link === 'https://news.example/a1' && nw.items[0].summary === 'Resumo.', 'Ball Knowledge: só notícias relevantes, link da fonte original, índice inventado ignorado');
+  ok(nw.sourcesFailed.includes('Feed B') && nw.curiosity && nw.curiosity.id === 'samuel59', 'feed em baixo não parte nada; curiosidade do banco curado');
+  ok((await call('news', {}, S)).cached === true, 'briefing do dia em cache');
+
+  /* --- exportar / sessões / palavra-passe --- */
+  const ex = await call('export', {}, S);
+  ok(ex.code === 200 && ex.state.days['1-1'] && ex.summaries.w1, 'exportação completa (estado + resumos)');
+  const ss = await call('sessions', {}, S);
+  ok(ss.sessions.length === 1 && ss.sessions[0].current, 'lista de sessões');
+  ok((await call('password', { current: process.env.APP_KEY, next: 'fraca' }, S)).code === 400, 'palavra-passe fraca recusada');
+  const pw = await call('password', { current: process.env.APP_KEY, next: 'Uma Frase Muito Boa 42!' }, S);
+  ok(pw.code === 200 && pw.token, 'palavra-passe alterada');
+  ok((await call('state', {}, S)).code === 401, 'sessões antigas terminadas após mudar a palavra-passe');
+  S = { 'x-session': pw.token };
+  ok((await call('state', {}, S)).code === 200, 'a nova sessão funciona');
+  ok((await call('login', { password: process.env.APP_KEY })).code === 401, 'a APP_KEY deixa de servir como palavra-passe');
+
+  /* --- força bruta --- */
+  for (let i = 0; i < 5; i++) await call('login', { password: 'x' + i }, { ip: '9.9.9.9' });
+  const lk = await call('login', { password: 'Uma Frase Muito Boa 42!' }, { ip: '9.9.9.9' });
+  ok(lk.code === 429, 'IP bloqueado após 5 tentativas falhadas');
+  ok((await call('login', { password: 'Uma Frase Muito Boa 42!' }, { ip: '8.8.8.8' })).code === 200, 'outro IP entra normalmente');
+
+  /* --- reset --- */
+  ok((await call('reset', { password: 'errada', confirm: 'APAGAR' }, S)).code === 401, 'reset exige a palavra-passe');
+  const rs = await call('reset', { password: 'Uma Frase Muito Boa 42!', confirm: 'APAGAR' }, S);
+  ok(rs.code === 200 && (await call('state', {}, S)).data === null && db.get(core.K.sum('w1')) === undefined, 'reset total apaga estado e resumos');
+  ok((await call('state', {}, S)).code === 200, 'a sessão sobrevive ao reset');
+  const lo = await call('logout', {}, S);
+  ok(lo.code === 200 && (await call('state', {}, S)).code === 401, 'terminar sessão invalida o token');
+})();
+
+// balanço final com os 156 dias concluídos
+(async () => {
+  await main;
+  const lg = await call('login', { password: 'Uma Frase Muito Boa 42!' }, { ip: '7.7.7.7' });
+  const S = { 'x-session': lg.token }, { ALL } = require('../lib/content');
+  const d0 = core.localParts(new Date(), 'Africa/Luanda').date, start = core.addDays(d0, -150), days = {}, activity = {};
+  ALL.forEach((x, i) => { const on = core.addDays(start, Math.floor(i * 0.9)); days[x.key] = { b: [1, 1, 1], done: 1, grade: 'validated', doneOn: on, rv: { pass: true, score: 80 + (i % 20) }, learned: 'ok', u: 1 }; activity[on] = 'validated'; });
+  const st = (await call('state', {}, S));
+  await call('save', { base: st.rev, data: { start, tz: 'Africa/Luanda', days, activity, tele: {}, meta: {} } }, S);
+  const f = await call('final', {}, S);
+  ok(f.code === 200 && f.report.conquista.nome && f.report.metricas.fim.dias_de_antecipacao > 0, 'balanço final: conquista + eficiência (' + (f.report.metricas.fim && f.report.metricas.fim.dias_de_antecipacao) + ' dias de antecipação)');
 })();

@@ -1,6 +1,8 @@
-# Caderno de Dados & IA — instalação (≈ 20 minutos, 0 € e sem cartão)
+# Caderno de Dados & IA v4 — instalação (≈ 25 minutos, 0 € e sem cartão)
 
-O site funciona sozinho (modo manual). O servidor acrescenta: **lembretes no telemóvel com o site fechado**, **prova real do trabalho** (commits no GitHub) e **validação dos exercícios por IA**. Tudo abaixo tem plano grátis permanente.
+A v4 transforma o caderno num sistema de aprendizagem adaptativa: **tudo vive na base de dados** (acedes de qualquer aparelho), a entrada é **protegida por palavra-passe**, e a IA lê o teu **JSON de telemetria** para escrever resumos semanais, o balanço final, textos de partilha com versículo, treino de entrevistas e o briefing diário de notícias. Tudo abaixo tem plano grátis permanente.
+
+> **Já tinhas a v3 a funcionar?** Salta para [Atualizar da v3](#atualizar-da-v3-5-minutos).
 
 ## A regra de ouro: não ponhas cartão em nenhum sítio
 | Serviço | Para quê | O que é grátis | Cuidado para nunca pagares |
@@ -15,12 +17,16 @@ O site funciona sozinho (modo manual). O servidor acrescenta: **lembretes no tel
 
 ---
 
-## Passo 1 — Gerar as chaves (2 min)
+## Passo 1 — Gerar as chaves e a palavra-passe (3 min)
 Precisas de [Node.js 18+](https://nodejs.org) só para este passo. Na pasta `caderno-ds`:
 
     node generate-keys.js o-teu-email@gmail.com
+    node generate-keys.js --password "uma frase comprida que só tu sabes"
 
-Aparecem 4 linhas (`APP_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). **Copia-as para um bloco de notas**; usas no passo 4. A `APP_KEY` é a tua palavra-passe do servidor.
+A primeira linha gera `APP_KEY`, `SESSION_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`. A segunda gera `APP_PASSWORD_HASH` (só o *hash*: a palavra-passe não fica escrita em lado nenhum). **Copia tudo para um bloco de notas**; usas no passo 4.
+
+- **Palavra-passe**: 12+ caracteres com 3 tipos (minúsculas, maiúsculas, números, símbolos) ou uma frase com 20+ caracteres. É o que escreves para entrar na app.
+- **APP_KEY**: chave de máquina. Só serve para o cron-job.org e para o `check.js`; não dá acesso aos teus dados.
 
 ## Passo 2 — Publicar o site na Vercel (5 min, sem instalar nada)
 1. No GitHub cria um repositório novo chamado `caderno-ds` (pode ser privado) e carrega para lá **o conteúdo da pasta** (`index.html`, `api/`, `lib/`, `package.json`, `vercel.json`…). Não carregues chaves.
@@ -42,10 +48,10 @@ Vercel → o teu projeto → **Settings → Environment Variables.** Podes colar
 
 | Variável | Valor |
 |---|---|
-| `APP_KEY` `VAPID_PUBLIC_KEY` `VAPID_PRIVATE_KEY` `VAPID_SUBJECT` | do passo 1 |
+| `APP_KEY` `SESSION_SECRET` `APP_PASSWORD_HASH` `VAPID_PUBLIC_KEY` `VAPID_PRIVATE_KEY` `VAPID_SUBJECT` | do passo 1 |
 | `UPSTASH_REDIS_REST_URL` `UPSTASH_REDIS_REST_TOKEN` | do passo 3 |
 
-## Passo 5 — IA grátis para validar exercícios (3 min)
+## Passo 5 — IA grátis (validação, mentor, resumos, notícias) (3 min)
 1. Abre [aistudio.google.com/apikey](https://aistudio.google.com/apikey), entra com a tua conta Google e carrega **Create API key**. Não ligues faturação.
 2. Na Vercel acrescenta `GEMINI_API_KEY` = a chave.
 3. *(Recomendado)* `GITHUB_TOKEN`, para o GitHub não te limitar a 60 pedidos/hora: GitHub → Settings → Developer settings → **Fine-grained tokens → Generate**. *Only select repositories* → `daily-challenges`. Permissão **Contents: Read-only**. Acrescenta-o como `GITHUB_TOKEN`.
@@ -56,6 +62,7 @@ Notas sobre a IA:
 - Alternativa grátis: `GROQ_API_KEY` (console.groq.com/keys). Qualquer API compatível com OpenAI serve com `AI_API_KEY`, `AI_BASE_URL` e `AI_MODEL`.
 - No plano grátis a Google pode usar os pedidos para melhorar os produtos dela. Não ponhas segredos nem dados pessoais nos teus commits.
 - A mesma nota com o mesmo código fica em cache: repetir "Validar" sem mexer no código não gasta quota.
+- Há dois tetos diários que protegem a quota grátis: `AI_DAILY_LIMIT` (validações de código, 15) e `AI_EXTRA_LIMIT` (resumos, mentor, partilha e notícias, 40). Se a IA falhar ou esgotar, a partilha usa um texto calculado a partir dos teus números e as notícias mostram o excerto original.
 
 ## Passo 6 — Confirmar que está tudo certo (1 min)
 No computador:
@@ -64,11 +71,11 @@ No computador:
 
 Cada linha deve ter ✓. Se alguma tiver ✗, a seta `→` diz o que fazer. (Ainda vais ver ✗ no cron e no telemóvel: faltam os passos 7 e 8.)
 
-## Passo 7 — Ligar o telemóvel (3 min)
-1. Abre o site no telemóvel. **iPhone:** Partilhar → *Adicionar ao ecrã principal* e abre sempre a partir do ícone (obrigatório para push; exige iOS 16.4+). **Android:** menu ⋮ → *Instalar app*.
-2. **Definições:** cola a **chave de acesso** (`APP_KEY`), escreve o **utilizador GitHub** e o **repositório** (ex.: `daily-challenges`).
+## Passo 7 — Entrar e ligar o telemóvel (3 min)
+1. Abre o site e **entra com a palavra-passe** do passo 1. Em cada aparelho novo (ou quando a sessão expira, ao fim de 30 dias) a app volta a pedi-la.
+2. **Definições → GitHub e servidor:** escreve o **utilizador GitHub** e o **repositório** (ex.: `daily-challenges`). Sem isto não há prova do trabalho e os dias não podem ser concluídos.
 3. **Testar ligação:** tudo com ✓ (o cron ainda não).
-4. Liga **Push neste aparelho** e carrega em **Enviar teste**. A notificação chega em segundos.
+4. No telemóvel: **iPhone:** Partilhar → *Adicionar ao ecrã principal* e abre sempre a partir do ícone (obrigatório para push; exige iOS 16.4+). **Android:** menu ⋮ → *Instalar app*. Entra, liga **Push neste aparelho** e carrega em **Enviar teste**.
 
 ## Passo 8 — Cron grátis (o que faz os lembretes chegarem com o site fechado) (3 min)
 A Vercel grátis só corre tarefas 1×/dia, por isso usa-se o cron-job.org:
@@ -83,7 +90,50 @@ A Vercel grátis só corre tarefas 1×/dia, por isso usa-se o cron-job.org:
 
 ---
 
-## Como funcionam as regras
+## Como funciona a v4
+
+### Progressão bloqueada, ritmo livre
+- O dia seguinte só abre com o **sucesso integral** do anterior: os 3 blocos marcados, "O que aprendi hoje" escrito (40+ caracteres), **commit verificado** e **exercício aprovado pela IA** (≥70). Se a IA estiver em baixo ou sem quota nesse dia, o dia pode fechar como "verificado".
+- Podes fazer **vários dias no mesmo dia**: ao concluir aparece "Avançar ›". As métricas usam a data real em que fizeste cada dia, por isso a corrente, o ritmo e a antecipação continuam certos.
+- "Dia difícil: 10 min + 1 commit" mantém a corrente, mas **não** desbloqueia o dia seguinte.
+
+### Telemetria (a única fonte de verdade da IA)
+Tudo o que fazes é guardado no servidor num único JSON (`cds:state`): progresso, notas, tentativas de validação com notas, energia, entrevistas, conquistas e, por aparelho, sessões, minutos ativos por hora e por dia da semana, tempo em cada dia do plano, cliques e "travamentos" (exercício reprovado, commit em falta, >10 min parado, tentativa de fechar o dia incompleto…). O servidor calcula os números em código e só depois os envia à IA, já resumidos, para ela **interpretar e não inventar**.
+
+### O que a IA escreve com esses dados
+| Onde | O quê |
+|---|---|
+| Roteiro → semana → 🩺 | Resumo semanal: diagnóstico, gargalos reais (cita o que escreveste em "Travei"), ações com critério de sucesso e vocabulário para entrevistas. No 7º dia chega também por push. |
+| Troféus → 📊 | Balanço executivo final (abre quando fechas os 156 dias, mesmo antes das 26 semanas): resumo, conquista final com nome próprio, eficiência (ritmo, precisão, superação, antecipação) e pitch de 60 s. |
+| 📤 Partilhar | Cartão **3:4 (1080×1440)** com texto na 1.ª pessoa e um versículo escolhido para o teu momento (foco, disciplina, desânimo ou vitória). A IA só escolhe entre 42 versículos curados (Almeida Revista e Corrigida): não pode inventar citações. Podes editar o texto. |
+| Hoje → 🎙️ Mentor | Pergunta de entrevista sobre o tema do dia (nos dias de projeto, pede-te para defender decisões), nota, resposta de referência, vocabulário e dica de postura. |
+| 🧠 Ball Knowledge | 1 a 5 notícias reais das últimas 24 h (ou 72 h, se houver poucas), recolhidas de feeds públicos (TechCrunch, The Verge, MIT Technology Review, VentureBeat, Hugging Face, Google, OpenAI, KDnuggets, Hacker News, Google Notícias), resumidas em português com o link original. Mais 1 curiosidade por dia (primeiro de um banco verificado). Preparadas pelo cron às 07:00. |
+
+### Projetos com casos de mercado
+Os 11 projetos trazem um **Caso A** (evento real, com ano, pioneiro, organização, solução, vantagem competitiva e fontes) e um **Caso B** (simulação para estudo, claramente marcada, com estatísticas reais de mercado e projeções com fonte, alternativas usadas no mercado e desafios extra).
+
+### Conquistas
+52 conquistas em 6 níveis (Micro, Bronze, Prata, Ouro, Épica, Lendária), cada uma com nome, ícone e animação próprios, e XP por nível. Premeiam consistência (correntes), notas altas, velocidade (vários dias num dia, semanas relâmpago, avanço sobre o plano) e superação (Fénix: reprovar e depois passar; Escalador: dificuldades registadas que acabaram aprovadas; Regresso; Depósito na Reserva).
+
+## Segurança
+- **Nada do caderno é público**: a página só mostra o ecrã de entrada. O plano, os casos e os teus dados vêm do servidor depois do login. `lib/`, `test/` e os ficheiros `.md` não são servidos.
+- **Sessões**: assinadas (HMAC) e registadas na base de dados, por isso podem ser revogadas. Em Definições → Segurança vês os aparelhos com sessão, terminas a sessão atual ou **todas**. Mudar a palavra-passe termina todas as outras.
+- **Força bruta**: 5 tentativas erradas bloqueiam esse IP 15 min; 20 no total bloqueiam o login 1 hora.
+- **Sessão expirada**: a cópia local do aparelho é apagada e a app pede a palavra-passe antes de mostrar qualquer coisa.
+- **Dados**: Definições → Dados → **Exportar JSON completo** (estado, telemetria e resumos do mentor) e **Apagar tudo e recomeçar** (pede a palavra-passe e "APAGAR"; mantém a palavra-passe e o push).
+
+### Recuperar o acesso
+- Esqueceste a palavra-passe que definiste **na app**? Na consola da Upstash → a tua base de dados → **Data Browser**, apaga a chave `cds:pwd`. Volta a valer a `APP_PASSWORD_HASH` da Vercel.
+- Esqueceste a da Vercel? Gera outra com `node generate-keys.js --password "..."`, substitui `APP_PASSWORD_HASH` e faz Redeploy.
+- Suspeitas que alguém entrou? Muda a palavra-passe e muda também `SESSION_SECRET` (todas as sessões morrem de imediato).
+
+## Atualizar da v3 (5 minutos)
+1. Substitui os ficheiros do repositório pelos desta versão e faz push (a Vercel faz o deploy sozinha).
+2. Na Vercel acrescenta `SESSION_SECRET` e `APP_PASSWORD_HASH` (passo 1) e faz **Redeploy**. Se ainda não o fizeres, entras com a tua `APP_KEY` como palavra-passe e a app avisa-te para definires uma própria.
+3. Abre o site **no aparelho onde tens o progresso**, entra, e o progresso guardado nesse aparelho é copiado sozinho para o servidor. A partir daí, qualquer aparelho vê o mesmo.
+4. Dias "declarados" (sem prova) das versões anteriores continuam a contar para a corrente; daqui para a frente cada dia exige commit e validação.
+
+## Como funcionam os lembretes
 Todos os dias de estudo (menos o 7º, livre):
 
 | Hora (configurável) | Se ainda não há commit hoje |
@@ -97,24 +147,29 @@ Todos os dias de estudo (menos o 7º, livre):
 Assim que houver commit hoje, o servidor **para de insistir**, mesmo que nunca abras o site, e deixa de consultar o GitHub nesse dia.
 
 ## Rigor
-- ★ **validado**: commit de hoje + IA aprovou (≥70/100). ✓ **verificado**: commit sem validação. **declarado**: sem prova.
-- Com a chave ligada, só ★, ✓ e dia pequeno contam para a corrente.
+- ★ **validado**: commit de hoje + IA aprovou (≥70/100). ✓ **verificado**: commit com a IA indisponível nesse dia. **declarado**: só existe em dias de versões antigas.
+- Só ★, ✓ e dia pequeno contam para a corrente (mais os declarados anteriores à migração).
 - Limites honestos: as datas dos commits podem ser forjadas e a IA pode errar. O objetivo é seres honesto contigo. Se a IA reprovar um exercício que achas correto, melhora o código ou conclui como "verificado".
 
 ## Partilhar
-Troféus → "Partilhar o meu progresso", ou o botão que aparece ao concluir um dia / semana / marco. No telemóvel abre a folha de partilha (Stories do Instagram, WhatsApp). No computador guarda a imagem.
+Troféus → "Partilhar o meu progresso", 📤 em cada conquista, ou o botão que aparece ao concluir um dia / semana / marco. O cartão é sempre 3:4. No telemóvel abre a folha de partilha (Instagram, WhatsApp). No computador guarda a imagem.
 
 ## Problemas comuns
 | Sintoma | Causa e solução |
 |---|---|
-| "Chave inválida" | a `APP_KEY` colada no site difere da da Vercel (sem espaços no fim) |
+| "Palavra-passe errada" | confirma a palavra-passe; se a mudaste na app, vê "Recuperar o acesso" |
+| "Demasiadas tentativas" | espera os minutos indicados (proteção contra força bruta) |
+| "Sessão expirada" | normal ao fim de 30 dias ou depois de "Terminar em todos os aparelhos": entra de novo |
+| Ícone ⚠️ ou 📴 ao lado de "x/156 dias" | sem rede ou servidor em baixo: continuas a trabalhar e a app sincroniza quando voltar |
+| O dia não fecha | abre a lista "Ainda não podes fechar o dia": diz exatamente o que falta |
+| Ball Knowledge vazio | algumas fontes podem estar em baixo; carrega em ↻ Atualizar mais tarde |
 | "APP_KEY não definida" | falta a variável, ou fizeste-a mas não deste **Redeploy** |
 | ✗ Base de dados | `UPSTASH_REDIS_REST_URL`/`TOKEN` em falta ou token *read-only* |
 | Push não chega no iPhone | tens de abrir pelo ícone do ecrã principal e aceitar as notificações |
 | "Limite de pedidos do GitHub" | define `GITHUB_TOKEN` (passo 5) |
 | "A quota grátis da IA esgotou" | espera uns minutos, ou conclui como "verificado". Muda de modelo em `AI_MODEL` |
 | Cron "nunca correu" | confirma o URL no cron-job.org e o *Test run* a `200` |
-| Vinhas da versão anterior | os dados são copiados sozinhos para o novo esquema na primeira abertura |
+| Vinhas da versão anterior | entra no aparelho onde tinhas o progresso: é copiado sozinho para o servidor |
 
 ## Testar o código (opcional)
-`npm test` corre um teste local, sem rede, que simula a base de dados e o GitHub.
+`npm test` corre 41 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).

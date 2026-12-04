@@ -17,6 +17,7 @@ const line = (ok, t, fix) => console.log((ok ? '✓ ' : '✗ ') + t + (!ok && fi
   line(j.ai && j.ai.ok, 'Validação por IA' + (j.ai && j.ai.ok ? ` (${j.ai.provider} · ${j.ai.model} · ${j.ai.free ? 'grátis' : 'PAGO'})` : ''), 'define GEMINI_API_KEY (grátis em aistudio.google.com/apikey) e faz Redeploy (passo 5).');
   console.log((j.githubToken ? '✓' : '–') + ' Token GitHub ' + (j.githubToken ? 'definido' : '(opcional; recomendado: evita o limite de 60 pedidos/hora)'));
   const ago = j.lastCron ? Math.round((j.now - j.lastCron) / 60000) : null;
-  line(ago != null && ago <= 15, ago == null ? 'Cron: ainda nunca correu' : `Cron: último ciclo há ${ago} min`, 'cria o cron no cron-job.org (passo 7).');
-  line(j.subs > 0, j.subs + ' telemóvel(eis) com push', 'abre o site no telemóvel > Definições > liga "Push neste aparelho" (passo 6).');
+  line(ago != null && ago <= 15, ago == null ? 'Cron: ainda nunca correu' : `Cron: último ciclo há ${ago} min`, 'cria o cron no cron-job.org (passo 8).');
+  line(j.subs > 0, j.subs + ' telemóvel(eis) com push', 'abre o site no telemóvel > Definições > liga "Push neste aparelho" (passo 7).');
+  line(j.pwdSource && j.pwdSource !== 'app_key', 'Palavra-passe própria' + (j.pwdSource ? ` (${j.pwdSource})` : ''), 'ainda entras com a APP_KEY. Define APP_PASSWORD_HASH (passo 4) ou muda-a em Definições > Segurança.');
 })();

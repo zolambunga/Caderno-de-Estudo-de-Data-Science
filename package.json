@@ -1,9 +1,17 @@
 {
   "name": "caderno-ds",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "Caderno gamificado de Data Science e IA com lembretes push, verificação GitHub e validação por IA (tudo grátis)",
-  "scripts": { "test": "node test/smoke.js", "keys": "node generate-keys.js" },
-  "dependencies": { "web-push": "^3.6.7" },
-  "engines": { "node": ">=18" }
+  "description": "Caderno gamificado de Data Science e IA: aprendizagem adaptativa com telemetria, mentor de carreira por IA, notícias diárias, conquistas, sincronização multi-dispositivo e acesso por palavra-passe (tudo grátis)",
+  "scripts": {
+    "test": "node test/smoke.js",
+    "keys": "node generate-keys.js",
+    "password": "node generate-keys.js --password"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
