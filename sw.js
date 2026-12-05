@@ -1,5 +1,5 @@
 // Service worker: guarda só a "casca" da app (sem dados pessoais). /api/ nunca passa pela cache.
-const C='caderno-v4-3';
+const C='caderno-v4-4';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png'])).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

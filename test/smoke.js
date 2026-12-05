@@ -132,12 +132,17 @@ const main = (async () => {
   ok(fin.code === 400, 'balanço final só abre com os 156 dias concluídos');
 
   /* --- notícias --- */
-  const nw = await call('news', {}, S);
+  db.delete(core.K.news(today.date));                                   // (o cron pode já ter começado o briefing)
+  let nw = await call('news', {}, S);
+  ok(nw.code === 200 && nw.pending === true && nw.items.length && nw.items[0].summary, 'briefing devolvido logo, com excertos, e marcado como "a escrever" (sem 504)');
+  let steps = 0;
+  while (nw.pending && steps < 10) { nw = await call('newsstep', {}, S); steps++; }
+  ok(!nw.pending && steps >= 2, 'passos curtos até ficar completo (' + steps + ' passos)');
   const it = nw.items && nw.items[0];
   ok(nw.code === 200 && nw.items.length === 1 && it.link === 'https://news.example/a1', 'Ball Knowledge: só notícias relevantes e recentes; índice inventado e repetido ignorados');
-  ok(it.image === 'https://news.example/img/hero.jpg' && it.fromArticle && it.summary.includes('\n\n'), 'imagem original do portal (og:image) + resumo escrito a partir do artigo');
+  ok(it.image === 'https://news.example/img/hero.jpg' && it.fromArticle && it.ai && it.summary.includes('Hugging Face') && !it._text, 'imagem original do portal (og:image) + resumo escrito a partir do artigo');
   ok(nw.analysis && nw.analysis.text.length > 200 && nw.analysis.signals.length === 3, 'análise do especialista no fim do briefing');
-  ok(nw.sourcesFailed.includes('Feed B') && nw.curiosity && nw.curiosity.id === 'samuel59', 'feed em baixo não parte nada; curiosidade do banco curado');
+  ok(nw.sourcesFailed.includes('Feed B') && nw.curiosity && !String(nw.curiosity.id).startsWith('ai-'), 'feed em baixo não parte nada; curiosidade do banco curado');
   ok(!JSON.stringify(nw.items).includes('news.example/old'), 'notícia com mais de 72 h nunca entra');
   ok((await call('news', {}, S)).cached === true, 'briefing do dia em cache');
   ok((await call('status', {}, S)).version === require('../package.json').version, 'status indica a versão do servidor');

@@ -495,7 +495,7 @@ code.k{font-family:var(--mono);font-size:.8em;background:var(--hl);padding:1px 7
 <script>
 (function(){
 'use strict';
-const APP_VERSION='4.3.0';
+const APP_VERSION='4.4.0';
 /* ====================== utils ====================== */
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,'0');
@@ -1138,11 +1138,33 @@ let BK={data:null,loading:false,err:'',date:null,days:[]};
 async function loadNews(force,date){
   if(BK.loading)return;
   const want=date||BK.date||today();
-  if(BK.data&&BK.data.date===want&&!force){markNews();return}
+  if(BK.data&&BK.data.date===want&&!force){markNews();if(BK.data.pending)stepNews();return}
   BK.loading=true;BK.err='';if(tab==='bk')render();
-  try{const r=await api('news',{force:!!force,date:want===today()?undefined:want},{timeout:75000});BK.data=r;BK.date=r.date;BK.days=r.archive||BK.days;markNews();if(tab==='bk')SFX.play('page')}
-  catch(e){if(!e.auth){BK.err=e.message;SFX.play('error')}}
+  let ok=false;
+  for(let t=0;t<3&&!ok;t++){                       // 504/rede: tenta de novo, com pausa
+    try{const r=await api('news',{force:!!force,date:want===today()?undefined:want},{timeout:65000});BK.data=r;BK.date=r.date;BK.days=r.archive||BK.days;BK.err='';ok=true;markNews();if(tab==='bk')SFX.play('page')}
+    catch(e){if(e.auth)break;BK.err=niceErr(e);if(!(e.net||e.status>=500))break;await new Promise(r=>setTimeout(r,3000*(t+1)))}
+  }
+  if(!ok)SFX.play('error');
   BK.loading=false;if(tab==='bk')render();
+  if(ok&&BK.data.pending)stepNews();
+}
+const niceErr=e=>e.status===504?'O servidor demorou demais a responder. Volto a tentar sozinho.':e.message;
+// Escreve o briefing aos bocados: cada passo é 1 resumo, a análise ou a curiosidade (nunca passa do limite da Vercel).
+let stepping=false;
+async function stepNews(){
+  if(stepping)return;stepping=true;let fails=0,busyWaits=0;
+  while(BK.data&&BK.data.pending&&phase==='app'){
+    const date=BK.data.date;
+    try{const r=await api('newsstep',{date},{timeout:65000});
+      if(!BK.data||BK.data.date!==date)break;
+      const was=BK.data.progress||{};BK.data=Object.assign({},BK.data,r);fails=0;
+      if(r.busy){if(++busyWaits>20)break;await new Promise(x=>setTimeout(x,4000))}
+      else if(tab==='bk'){const p=r.progress||{};if((p.done||0)>(was.done||0)||(p.analysis&&!was.analysis))SFX.play(r.pending?'tap':'success')}
+      if(tab==='bk'&&!typing())render();
+    }catch(e){if(e.auth)break;if(++fails>=4){BK.err=niceErr(e);break}await new Promise(x=>setTimeout(x,3000*fails))}
+  }
+  stepping=false;if(tab==='bk')render();
 }
 function markNews(){if(!S||!BK.data||BK.data.date!==today())return;const t=TL();if(!t.news[BK.data.date]){mutate(()=>{TL().news[BK.data.date]=1;const k=Object.keys(TL().news).sort();if(k.length>400)delete TL().news[k[0]]},null,{noRender:tab!=='bk'})}}
 const QS=['O quê','Quem','Quando','Onde','Porquê','Como','Impacto','Próximo passo'];
@@ -1168,7 +1190,7 @@ function viewBK(){
     ${x.coverage&&x.coverage.length===8?`<div class="qcov" title="Perguntas a que a fonte responde">${QS.map((q,k)=>`<span class="${x.coverage[k]?'on':''}">${x.coverage[k]?'✓':'–'} ${q}</span>`).join('')}</div>`:''}
     ${x.why?`<div class="why">💼 <b>Para a tua carreira:</b> ${esc(x.why)}</div>`:''}
     ${x.term?`<div class="vocab" style="margin-top:8px"><span>${esc(x.term)}</span></div>`:''}
-    ${!x.ai?`<p class="hint">Resumo da IA indisponível: excerto original da fonte.</p>`:''}
+    ${x.pending?`<p class="hint"><span class="spin"></span> A ler o artigo e a escrever o resumo…</p>`:!x.ai?`<p class="hint">Resumo da IA indisponível: excerto original da fonte.</p>`:''}
     ${x.original&&x.original!==x.title?`<div class="orig">Título original: ${esc(x.original)}</div>`:''}
     <div class="orig"><a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">Ler na fonte original ↗</a></div></article>`).join('');
   const a=b.analysis;
@@ -1177,7 +1199,9 @@ function viewBK(){
     ${a.watch&&a.watch.length?`<h3>👀 O que observar</h3><ul>${a.watch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${a.advice?`<div class="why" style="margin-top:10px">🧭 <b>Para ti:</b> ${esc(a.advice)}</div>`:''}
     <p class="hint" style="margin-top:10px">Opinião escrita por IA a partir das notícias deste dia e dos títulos dos dias anteriores.</p></section>`:'';
-  return head+`<p class="hint" style="margin:10px 0">Janela: ${win} · ${b.items.length} notícia(s) · ${b.sourcesTried} portais consultados${b.sourcesFailed&&b.sourcesFailed.length?` (sem resposta: ${esc(b.sourcesFailed.join(', '))})`:''} · gerado ${fmtTs(b.at)}</p>`
+  const pr=b.progress||{};
+  const prog=b.pending?`<div class="banner info" style="margin-top:12px"><span class="big"><span class="spin"></span></span><div><b>A escrever o briefing…</b><br>Resumos ${pr.done||0} de ${pr.total||0}${pr.analysis?' · análise pronta':' · análise do especialista a seguir'}. Podes continuar a usar a app: o trabalho continua mesmo se fechares (o servidor acaba-o sozinho).</div></div>`:'';
+  return head+prog+`<p class="hint" style="margin:10px 0">Janela: ${win} · ${b.items.length} notícia(s) · ${b.sourcesTried} portais consultados${b.sourcesFailed&&b.sourcesFailed.length?` (sem resposta: ${esc(b.sourcesFailed.join(', '))})`:''} · gerado ${fmtTs(b.at)}</p>`
     +(items?`<div class="news">${items}</div>`:'<p>Não há notícias publicadas nas últimas 72 h nas fontes consultadas. Tenta “Procurar novidades” mais tarde.</p>')+an+curio;
 }
 

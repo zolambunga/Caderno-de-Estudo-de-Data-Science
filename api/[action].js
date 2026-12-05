@@ -220,35 +220,68 @@ A.mentor = async (req, body) => {
   }
   return { ok: true, ask: await insights.mentorAsk(st.data || {}, n, d) };
 };
+// Ball Knowledge em passos curtos: "news" devolve logo o briefing (com excertos) e "newsstep" escreve 1 parte de cada vez.
+// Assim nenhum pedido se aproxima do limite de 60 s da Vercel (o antigo "Erro 504").
+const LIMIT_MS = 50000;
 A.news = async (req, body) => {
-  const st = await getJSON(K.settings, {}), today = todayIn(st.tz);
+  const t0 = Date.now(), st = await getJSON(K.settings, {}), today = todayIn(st.tz);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : today;
   const cached = await getJSON(K.news(date), null);
+  const archive = async () => getJSON(K.newsIndex, []);
   if (date !== today) {
     if (!cached) throw err(404, 'Não há briefing guardado para esse dia.');
-    return { ok: true, date, ...cached, cached: true, archive: await getJSON(K.newsIndex, []) };
+    return { ok: true, date, ...cached, cached: true, archive: await archive() };
   }
-  const weak = cached && (cached.fmt !== 3 || !cached.ai || !cached.analysis);           // briefing de versão antiga ou sem IA: refaz
-  if (cached && !weak && !(body.force && Date.now() - cached.at > 2 * 3600e3)) return { ok: true, date, ...cached, cached: true, archive: await getJSON(K.newsIndex, []) };
-  const n = await buildNews(today, cached);
-  return { ok: true, date: today, ...n, archive: await getJSON(K.newsIndex, []) };
+  const stale = cached && (cached.fmt !== 3 || (!cached.pending && !cached.ai && Date.now() - cached.at > 30 * 60e3));   // versão antiga ou feito sem IA
+  if (cached && !stale && !(body.force && Date.now() - cached.at > 2 * 3600e3)) return { ok: true, date, ...cached, cached: true, archive: await archive() };
+  const n = await startNews(today, cached, t0);
+  return { ok: true, date: today, ...n, archive: await archive() };
+};
+A.newsstep = async (req, body) => {
+  const t0 = Date.now(), st = await getJSON(K.settings, {}), today = todayIn(st.tz);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : today;
+  const doc = await getJSON(K.news(date), null);
+  if (!doc) throw err(404, 'Não há briefing para esse dia.');
+  if (!doc.pending) return { ok: true, date, ...doc };
+  if (!(await redis(['SET', K.newsLock, '1', 'NX', 'EX', '55']))) return { ok: true, date, ...doc, busy: true };   // outro aparelho/cron já está a escrever
+  try { const out = await stepNews(date, doc, t0); return { ok: true, date, ...out }; }
+  finally { await redis(['DEL', K.newsLock]); }
 };
 A.newsdays = async () => ({ ok: true, days: await getJSON(K.newsIndex, []) });
-// Gera o briefing do dia e guarda-o no arquivo permanente (cds:news:<data> + índice de datas).
-async function buildNews(today, existing) {
+async function newsContext(today) {
   const [usedRaw, idxRaw, seenRaw] = await pipe([['GET', K.curio], ['GET', K.newsIndex], ['GET', K.newsSeen]]);
   const used = parse(usedRaw, []), idx = parse(idxRaw, []);
   const prevDates = idx.filter(d => d < today).slice(0, 7);
   const prev = prevDates.length ? (await pipe(prevDates.map(d => ['GET', K.news(d)]))).map(x => parse(x, null)).filter(Boolean) : [];
   const exclude = new Set(parse(seenRaw, [])), history = [];
   prev.forEach(p => (p.items || []).forEach(it => { exclude.add(it.link); exclude.add(news.norm(it.original || it.title)); history.push(it.title); }));
-  let aiOk = true; try { await aiBudget(8); } catch (e) { aiOk = false; }      // seleção + 5 resumos + análise + curiosidade
-  const n = await news.build({ usedCurio: used, aiOk, exclude, history });
-  if (existing && existing.fmt === 3 && existing.items && existing.items.length && (!n.items.length || (existing.ai && !n.ai))) return existing;   // nunca piora o que já havia
-  if (existing && existing.curiosity) n.curiosity = existing.curiosity;                                                    // 1 curiosidade por dia
-  const cmds = [['SET', K.news(today), JSON.stringify(n)], ['SET', K.newsIndex, JSON.stringify([today, ...idx.filter(d => d !== today)].sort().reverse().slice(0, 2000))]];
-  if (n.curiosity && n.curiosity.id && !used.includes(n.curiosity.id)) cmds.push(['SET', K.curio, JSON.stringify([...used, n.curiosity.id].slice(-2000))]);
+  return { used, idx, exclude, history };
+}
+async function saveNews(date, doc, ctx) {
+  const cmds = [['SET', K.news(date), JSON.stringify(doc)], ['SET', K.newsIndex, JSON.stringify([date, ...ctx.idx.filter(d => d !== date)].sort().reverse().slice(0, 2000))]];
+  if (doc.curiosity && doc.curiosity.id && !ctx.used.includes(doc.curiosity.id)) cmds.push(['SET', K.curio, JSON.stringify([...ctx.used, doc.curiosity.id].slice(-2000))]);
   await pipe(cmds);
+}
+async function startNews(today, existing, t0 = Date.now()) {
+  const ctx = await newsContext(today);
+  let aiOk = true; try { await aiBudget(8); } catch (e) { aiOk = false; }      // seleção + 5 resumos + análise + curiosidade
+  const n = await news.start({ usedCurio: ctx.used, aiOk, exclude: ctx.exclude, deadline: t0 + LIMIT_MS });
+  if (existing && existing.fmt === 3 && existing.items && existing.items.length && !n.items.length) return existing;   // nunca piora o que já havia
+  if (existing && existing.curiosity && existing.fmt === 3) { n.curiosity = existing.curiosity; n.curioPending = false; news.finish(n); }
+  await saveNews(today, n, ctx);
+  return n;
+}
+async function stepNews(date, doc, t0 = Date.now()) {
+  const ctx = await newsContext(date);
+  const out = await news.step(doc, { aiOk: ai.info().ok, history: ctx.history, usedCurio: ctx.used, deadline: t0 + LIMIT_MS });
+  await saveNews(date, out, ctx);
+  return out;
+}
+// compatibilidade (cron e testes antigos): faz tudo dentro do tempo disponível
+async function buildNews(today, existing) {
+  const t0 = Date.now();
+  let n = await startNews(today, existing, t0);
+  while (n.pending && Date.now() - t0 < 30000) n = await stepNews(today, n, Date.now());
   return n;
 }
 
@@ -305,7 +338,16 @@ A.cron = async () => {
     }
     await dropDead([...new Set(dead)]);
   }
-  if (newFlags.includes('news')) { try { if (!(await getJSON(K.news(today), null))) await buildNews(today); extra.push('news'); } catch (e) { extra.push('news-erro'); } }
+  if (st.start && core.localParts(now, tz).hm >= '07:00') {             // briefing do dia: começa às 07:00 e avança um pouco em cada ciclo
+    try {
+      const doc = await getJSON(K.news(today), null), t0 = Date.now();
+      if (!doc) { await startNews(today, null, t0); extra.push('news:start'); }
+      else if (doc.pending && (await redis(['SET', K.newsLock, '1', 'NX', 'EX', '55']))) {
+        try { let d = doc; while (d.pending && Date.now() - t0 < 25000) d = await stepNews(today, d, Date.now()); extra.push('news:step'); }
+        finally { await redis(['DEL', K.newsLock]); }
+      }
+    } catch (e) { extra.push('news-erro'); }
+  }
   return { ok: true, planned: plan.sends.map(s => s.id), sent, skipped, githubError: ghError, extra };
 };
 

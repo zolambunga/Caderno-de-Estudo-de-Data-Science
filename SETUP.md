@@ -168,7 +168,8 @@ Troféus → "Partilhar o meu progresso", 📤 em cada conquista, ou o botão qu
 | "Sessão expirada" | normal ao fim de 30 dias ou depois de "Terminar em todos os aparelhos": entra de novo |
 | Ícone ⚠️ ou 📴 ao lado de "x/156 dias" | sem rede ou servidor em baixo: continuas a trabalhar e a app sincroniza quando voltar |
 | O dia não fecha | abre a lista "Ainda não podes fechar o dia": diz exatamente o que falta |
-| Ball Knowledge vazio | algumas fontes podem estar em baixo; carrega em ↻ Atualizar mais tarde |
+| Ball Knowledge vazio | algumas fontes podem estar em baixo; carrega em ↻ Procurar novidades mais tarde |
+| Ball Knowledge "a escrever…" | normal: o briefing é escrito em passos curtos (1 resumo de cada vez) para nunca passar dos 60 s da Vercel. Os excertos aparecem logo e os resumos vão surgindo. Se fechares a app, o cron acaba o trabalho a partir das 07:00. |
 | "APP_KEY não definida" | falta a variável, ou fizeste-a mas não deste **Redeploy** |
 | ✗ Base de dados | `UPSTASH_REDIS_REST_URL`/`TOKEN` em falta ou token *read-only* |
 | Push não chega no iPhone | tens de abrir pelo ícone do ecrã principal e aceitar as notificações |
@@ -178,4 +179,4 @@ Troféus → "Partilhar o meu progresso", 📤 em cada conquista, ou o botão qu
 | Vinhas da versão anterior | entra no aparelho onde tinhas o progresso: é copiado sozinho para o servidor |
 
 ## Testar o código (opcional)
-`npm test` corre 57 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).
+`npm test` corre 59 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).
