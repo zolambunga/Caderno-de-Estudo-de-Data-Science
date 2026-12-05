@@ -523,6 +523,58 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}svg.chart .grid
 .reinf{border:2px solid #e0ae12}
 .pglist{list-style:none;padding:0;margin-top:6px;font-size:14px;display:grid;gap:3px}.pglist .u{word-break:break-all}
 @media (max-width:640px){.job{grid-template-columns:1fr}.crit>div{grid-template-columns:1fr 1fr 40px}}
+
+/* ---------- telemóvel ---------- */
+.bshort{display:none}
+.dchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:560px){
+  .ribbon{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;padding:10px 12px;margin-bottom:16px}
+  .ribbon .brand{grid-column:1/3;grid-row:1}
+  .ribbon>.row{grid-column:3;grid-row:1;flex-wrap:nowrap;gap:6px}
+  .ribbon .stat{grid-column:1;grid-row:2;font-size:24px}
+  .ribbon .xpbox{grid-column:2/4;grid-row:2;order:0}
+  .brand>div:not(.ring)>b{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .brand .bfull{display:none}.brand .bshort{display:inline}
+  .tiers{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.tiers>*{flex:none}
+  .brand>div{min-width:0}
+  .stat small{font-size:11px;max-width:84px}
+  .ribbon .btn.sm{padding:5px 9px;min-height:36px}
+  .page-title h1{font-size:34px}
+  .sub{font-size:16px}
+  .dayhead{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:8px}
+  .dayhead .dchips{justify-content:center}
+  .tab{font-size:10.5px!important;letter-spacing:-.4px;white-space:nowrap;text-overflow:ellipsis;padding:6px 0 4px!important}
+  .tab span.ic{font-size:20px!important}
+  .subnav{gap:6px}.subnav .chip{font-size:14px;padding:5px 10px}
+  .job{position:relative;grid-template-columns:1fr;padding:12px}
+  .jm{position:absolute;top:10px;right:10px;width:46px;height:46px;font-size:13px}
+  .jt{padding-right:54px}
+  .job h3{font-size:19px}
+  .job .row{gap:8px}.job .row .btn{font-size:15px;padding:6px 10px}
+  .crit>div{grid-template-columns:minmax(0,1fr) 44px;gap:2px 8px;font-size:15px}
+  .crit>div>span:first-child{grid-column:1/-1}
+  .metrics>div b,.view .metrics b{font-size:22px}
+  .fc .fq{font-size:22px;margin:16px 0 6px}
+  .qopt{font-size:16px;padding:10px 12px}
+  .cardlist li,.gloss>div{grid-template-columns:1fr auto}
+  .cardlist li small{grid-column:1/-1;grid-row:2}
+  .gloss .btn{grid-row:auto}
+  .tbl{font-size:13px;display:block;overflow-x:auto;white-space:nowrap}
+  .pf{flex-direction:row;align-items:flex-start}
+  .ring.big{width:64px;height:64px;flex:none}
+  .cvwrap{padding:12px}
+  .search{min-width:0;width:100%}
+  .two{grid-template-columns:1fr!important}
+  .wbody{padding:4px 8px 12px}
+  .wrapstrip img{width:78vw}
+  .card{padding-left:14px;padding-right:14px}
+  .badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .badge{padding:12px 8px 10px}.badge .ico{font-size:38px}.badge b{font-size:17px}.badge small{font-size:13px}
+  .modhead{padding:12px 14px}.modhead h3{font-size:22px}
+  .fc textarea{width:100%;min-height:150px}
+  .hscroll{overflow-x:auto;margin:0 -4px;padding:0 4px 6px}
+  .hscroll svg.chart{width:auto;max-width:none}
+}
 </style>
 </head>
 <body>
@@ -539,7 +591,7 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}svg.chart .grid
 <script>
 (function(){
 'use strict';
-const APP_VERSION='6.1.0';
+const APP_VERSION='6.2.0';
 /* ====================== utils ====================== */
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,'0');
@@ -1097,7 +1149,7 @@ function renderRibbon(){
   const sy={ok:['☁️','Sincronizado'],sync:['⏳','A sincronizar'],offline:['📴','Offline: guardado neste aparelho'],err:['⚠️','Erro a sincronizar: '+syncMsg]}[syncState]||['☁️',''];
   $('#ribbon').innerHTML=`<div class="ribbon">
    <div class="brand"><div class="ring" style="--p:${s.pct}"><svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"/><circle class="fg" cx="30" cy="30" r="25"/></svg><b>${s.pct}%</b></div>
-     <div><b>Caderno de Dados &amp; IA</b><small>${s.done}/${ALL.length} dias <span title="${esc(sy[1])}">${sy[0]}</span></small></div></div>
+     <div><b><span class="bfull">Caderno de Dados &amp; IA</span><span class="bshort">Dados &amp; IA</span></b><small>${s.done}/${ALL.length} dias <span title="${esc(sy[1])}">${sy[0]}</span></small></div></div>
    <div class="xpbox"><div class="xpbar"><i style="width:${Math.max(3,Math.round((s.xp-s.lo)/(s.hi-s.lo)*100))}%"></i></div>
      <div class="xplab"><span>Nível <b>${s.level}</b></span><span>${s.xp} / ${s.hi} XP</span></div></div>
    <div class="stat"><span class="flame ${s.streak?'':'cold'}">🔥</span><div>${s.streak}<small>${sub}</small></div></div>
@@ -1114,6 +1166,7 @@ function render(){
   const off=API.offline?'<div class="banner offline"><span class="big">📴</span><div><b>Sem ligação</b><br>Continuas a trabalhar; sincroniza quando a rede voltar.</div></div>':'';
   $('#view').innerHTML='<div class="view">'+off+({hoje:viewHoje,roteiro:viewRoteiro,estudo:viewEstudo,carreira:viewCarreira,progresso:viewProgresso,bk:viewBK,config:viewConfig}[tab])()+'</div>';
   renderTimers();
+  $$('.hscroll').forEach(h=>{const b=$('[data-best]',h);if(b)h.scrollLeft=Math.max(0,+b.getAttribute('x')-h.clientWidth/2)});
   $$('.nimg img').forEach(i=>{const kill=()=>{const a=i.closest('.nimg');if(a)a.remove()};if(i.complete&&!i.naturalWidth)kill();else i.onerror=kill});
 }
 const cursorStep=dir=>ALL[ALL.findIndex(x=>x.n===cursor.n&&x.d===cursor.d)+dir]||null;
@@ -1194,7 +1247,7 @@ function viewHoje(){
    <div class="card tilt" style="position:relative"><span class="tape"></span>
      ${st.done?`<div class="stamp ${lastEv==='done:'+key?'new':''}">${st.grade==='validated'?'VALIDADO ✓':st.grade==='verified'?'VERIFICADO':'FEITO'}</div>`:(st.small?`<div class="stamp small ${lastEv==='small:'+key?'new':''}">DIA PEQUENO ✔</div>`:'')}
      <div class="dayhead"><button class="nav-arrow" data-act="step" data-s="-1" ${cursorStep(-1)?'':'disabled'} aria-label="Dia anterior">‹</button>
-       <span class="chip solid">Semana ${n} · Dia ${d}</span><span class="chip">${esc(m.short)}</span><span class="chip">${dateTxt}</span>${aheadChip}
+       <span class="dchips"><span class="chip solid">Semana ${n} · Dia ${d}</span><span class="chip">${esc(m.short)}</span><span class="chip">${dateTxt}</span>${aheadChip}</span>
        <button class="nav-arrow" data-act="step" data-s="1" ${cursorStep(1)?'':'disabled'} aria-label="Dia seguinte">›</button></div>
      <div class="topic">${locked?'🔒 ':''}${esc(topicOf(n,d))}</div>
      <p class="muted"><b>Semana ${n}:</b> ${esc(w.title)}. <span title="Vitória da semana">🏆 ${esc(w.win)}</span></p>
@@ -1889,9 +1942,10 @@ async function ivNext(){
   if(h.score>=80)confetti(200,innerWidth/2,innerHeight/3);
   IV={final:h};saveIV();IVBUSY=false;render();
 }
+const narrow=()=>innerWidth<560;
 function lineChart(pts,{h=180,label='Nota',target=70,color='var(--acc)'}={}){
   if(pts.length<2)return '<p class="hint">Precisa de pelo menos 2 pontos para desenhar a evolução.</p>';
-  const W=640,P=32,x=i=>P+i*(W-P*2)/(pts.length-1),y=v=>h-24-(v/100)*(h-40);
+  const W=narrow()?340:640,P=narrow()?28:32,x=i=>P+i*(W-P*2)/(pts.length-1),y=v=>h-24-(v/100)*(h-40);
   const path=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
   return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: evolução de ${pts.length} pontos">
     ${[0,50,100].map(v=>`<line x1="${P}" x2="${W-P+8}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${P-6}" y="${y(v)+4}" class="ax" text-anchor="end">${v}</text>`).join('')}
@@ -2013,13 +2067,13 @@ function heat(){const g=Array.from({length:7},()=>Array(24).fill(0));
 const WD=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],WDL=['segundas','terças','quartas','quintas','sextas','sábados','domingos'];
 function heatHtml(){const g=heat(),mx=Math.max(1,...g.flat());let best=[0,0,0];g.forEach((r,d)=>r.forEach((v,h)=>{if(v>best[2])best=[d,h,v]}));
   if(best[2]<60)return '<p class="hint">Ainda há pouca atividade registada para o mapa de horas.</p>';
-  const c=26,P=44;return `<p>A tua janela mais produtiva: <b>${WDL[best[0]]} às ${best[1]}h</b>.</p><svg class="chart" viewBox="0 0 ${P+24*c+4} ${7*c+22}" role="img" aria-label="Mapa de calor do tempo de estudo por dia da semana e hora">
-    ${g.map((r,d)=>`<text x="${P-4}" y="${d*c+10}" class="ax" text-anchor="end">${WD[d]}</text>`+r.map((v,h)=>`<rect x="${P+h*c}" y="${d*c}" width="${c-2}" height="${c-2}" rx="2" fill="var(--acc)" fill-opacity="${v?(.12+.88*v/mx).toFixed(2):0}" stroke="var(--line)" stroke-width=".5"><title>${WD[d]} ${h}h: ${Math.round(v/60)} min</title></rect>`).join('')).join('')}
-    ${[0,6,12,18,23].map(h=>`<text x="${P+h*c+5}" y="${7*c+14}" class="ax" text-anchor="middle">${h}h</text>`).join('')}</svg>`}
+  const P=34,c=narrow()?15:Math.max(12,Math.min(26,Math.floor((Math.min(innerWidth-120,700)-P)/24)));return `<p>A tua janela mais produtiva: <b>${WDL[best[0]]} às ${best[1]}h</b>.</p><div class="hscroll"><svg class="chart" ${narrow()?`width="${P+24*c+4}" height="${7*c+22}"`:''} viewBox="0 0 ${P+24*c+4} ${7*c+22}" role="img" aria-label="Mapa de calor do tempo de estudo por dia da semana e hora">
+    ${g.map((r,d)=>`<text x="${P-4}" y="${d*c+10}" class="ax" text-anchor="end">${WD[d]}</text>`+r.map((v,h)=>`<rect ${d===best[0]&&h===best[1]?'data-best="1"':''} x="${P+h*c}" y="${d*c}" width="${c-2}" height="${c-2}" rx="2" fill="var(--acc)" fill-opacity="${v?(.12+.88*v/mx).toFixed(2):0}" stroke="var(--line)" stroke-width=".5"><title>${WD[d]} ${h}h: ${Math.round(v/60)} min</title></rect>`).join('')).join('')}
+    ${[0,6,12,18,23].map(h=>`<text x="${P+h*c+5}" y="${7*c+14}" class="ax" text-anchor="middle">${h}h</text>`).join('')}</svg></div>${narrow()?'<p class="hint">Desliza para o lado para ver todas as horas.</p>':''}`}
 function energyHtml(){const pts=Object.values(S.days).filter(d=>d.energy&&d.rv&&typeof d.rv.score==='number').map(d=>[d.energy,d.rv.score]);
   if(pts.length<4)return `<p class="hint">Regista a energia (😴…🤩) nos dias que validas: com 4+ dias mostro a relação energia × nota (tens ${pts.length}).</p>`;
   const n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n,cov=pts.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0),sx=Math.sqrt(pts.reduce((a,p)=>a+(p[0]-mx)**2,0)),sy=Math.sqrt(pts.reduce((a,p)=>a+(p[1]-my)**2,0)),r=sx&&sy?cov/(sx*sy):0;
-  const W=640,H=230,X=e=>40+(e-1)*(W-70)/4,Y=v=>H-26-v/100*(H-40),avg=[1,2,3,4,5].map(e=>{const s=pts.filter(p=>p[0]===e);return s.length?[e,Math.round(s.reduce((a,p)=>a+p[1],0)/s.length)]:null}).filter(Boolean);
+  const W=narrow()?340:640,H=narrow()?200:230,X=e=>40+(e-1)*(W-70)/4,Y=v=>H-26-v/100*(H-40),avg=[1,2,3,4,5].map(e=>{const s=pts.filter(p=>p[0]===e);return s.length?[e,Math.round(s.reduce((a,p)=>a+p[1],0)/s.length)]:null}).filter(Boolean);
   const txt=Math.abs(r)<.2?'A tua nota quase não depende da energia: a consistência está a funcionar.':r>0?'Quando tens mais energia, as notas sobem: nos dias de energia baixa, guarda os temas difíceis para outro dia e faz revisão.':'Curiosamente, as notas sobem nos dias de energia baixa: talvez sejas mais cuidadoso quando estás cansado.';
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Energia versus nota da IA, correlação ${r.toFixed(2)}">${[0,50,100].map(v=>`<line x1="40" x2="${W-20}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="34" y="${Y(v)+4}" class="ax" text-anchor="end">${v}</text>`).join('')}
     ${['😴','😕','🙂','😄','🤩'].map((e,i)=>`<text x="${X(i+1)}" y="${H-6}" text-anchor="middle" font-size="14">${e}</text>`).join('')}
