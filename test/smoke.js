@@ -15,6 +15,7 @@ const run = c => {
   if (O === 'SET') { if (a.includes('NX') && db.has(k)) return null; db.set(k, a[0]); const i = a.indexOf('EX'); if (i > -1) ttl.set(k, +a[i + 1]); return 'OK'; }
   if (O === 'EXISTS') return db.has(k) ? 1 : 0;
   if (O === 'DEL') { let n = 0; [k, ...a].forEach(x => { if (db.delete(x)) n++; }); return n; }
+  if (O === 'SCAN') { const pat = new RegExp('^' + a[1].replace(/\*/g, '.*') + '$'); return ['0', [...db.keys()].filter(x => pat.test(x))]; }
   if (O === 'INCRBY') { db.set(k, String((+db.get(k) || 0) + +a[0])); return +db.get(k); }
   if (O === 'INCR') { db.set(k, String((+db.get(k) || 0) + 1)); return +db.get(k); }
   if (O === 'EXPIRE') { ttl.set(k, +a[0]); return 1; }
@@ -139,6 +140,7 @@ const main = (async () => {
   ok(nw.sourcesFailed.includes('Feed B') && nw.curiosity && nw.curiosity.id === 'samuel59', 'feed em baixo não parte nada; curiosidade do banco curado');
   ok(!JSON.stringify(nw.items).includes('news.example/old'), 'notícia com mais de 72 h nunca entra');
   ok((await call('news', {}, S)).cached === true, 'briefing do dia em cache');
+  ok((await call('status', {}, S)).version === require('../package.json').version, 'status indica a versão do servidor');
   const yesterday = core.addDays(today.date, -1);
   db.set(core.K.news(yesterday), JSON.stringify({ at: 1, items: [{ title: 'Ontem', link: 'https://x/ontem', original: 'Ontem' }], curiosity: { title: 'c' } }));
   db.set(core.K.newsIndex, JSON.stringify([today.date, yesterday]));
@@ -169,6 +171,10 @@ const main = (async () => {
   ok((await call('reset', { password: 'errada', confirm: 'APAGAR' }, S)).code === 401, 'reset exige a palavra-passe');
   const rs = await call('reset', { password: 'Uma Frase Muito Boa 42!', confirm: 'APAGAR' }, S);
   ok(rs.code === 200 && (await call('state', {}, S)).data === null && db.get(core.K.sum('w1')) === undefined, 'reset total apaga estado e resumos');
+  ok(![...db.keys()].some(k => /^cds:(ai:|news:20|news:index)/.test(k)), 'reset apaga caches da IA e o arquivo de notícias');
+  ok(JSON.parse(db.get(core.K.newsSeen)).includes('https://news.example/a1'), 'notícias já mostradas ficam na memória de vistos (o recomeço traz notícias novas)');
+  const nw2 = await call('news', {}, S);
+  ok(nw2.code === 200 && !JSON.stringify(nw2.items).includes('news.example/a1'), 'depois do reset o briefing não repete a notícia anterior');
   ok((await call('state', {}, S)).code === 200, 'a sessão sobrevive ao reset');
   const lo = await call('logout', {}, S);
   ok(lo.code === 200 && (await call('state', {}, S)).code === 401, 'terminar sessão invalida o token');
@@ -192,7 +198,7 @@ const main = (async () => {
   await main; await new Promise(r => setTimeout(r, 300));
   const ai = require('../lib/ai');
   process.env.GROQ_API_KEY = 'fake-groq';
-  ok(ai.info().provider === 'gemini + groq' && ai.chain().length === 8, 'cadeia com 2 fornecedores e 8 modelos');
+  ok(ai.info().provider === 'gemini + groq' && ai.chain().length >= 8, 'cadeia com 2 fornecedores e ' + ai.chain().length + ' modelos');
   ok(ai.chain().filter(x => true).sort((a, b) => b.q - a.q)[0].q === 3, 'pedidos exigentes começam por um modelo forte');
   global.__gem429 = true;
   const r = await ai.generateJSON({ system: 's', user: 'resumo semanal', quality: 'high' });
@@ -200,4 +206,30 @@ const main = (async () => {
   const g = global.__groq; await ai.generateJSON({ system: 's', user: 'resumo semanal' });
   ok(global.__groq === g + 1, 'modelos esgotados ficam em pausa e não se repetem');
   delete process.env.GROQ_API_KEY; global.__gem429 = false; ai._cooldown.clear();
+})();
+
+// Gemini 3.x: descoberta automática de modelos e regras novas da API
+(async () => {
+  await main; await new Promise(r => setTimeout(r, 900));
+  const ai = require('../lib/ai');
+  ai._discovered.at = 0; ai._discovered.list = null; ai._cooldown.clear();
+  const sent = [];
+  const prev = global.fetch;
+  global.fetch = async (url, opt = {}) => {
+    const u = String(url), res = (b, s = 200) => ({ ok: s < 400, status: s, json: async () => b });
+    if (u.includes('/v1beta/models?')) return res({ models: ['gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.9-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-image'].map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) });
+    if (u.includes(':generateContent')) {
+      const b = JSON.parse(opt.body), m = u.match(/models\/([^:]+)/)[1]; sent.push([m, b.generationConfig]);
+      if (m === 'gemini-3.8-flash') return res({ error: { message: 'This model models/gemini-3.8-flash is no longer available to new users. Please update your code to use models/gemini-3.6-flash.' } }, 404);
+      return res({ candidates: [{ content: { parts: [{ text: 'a pensar...', thought: true }, { text: '{"ok":1}' }] } }] });
+    }
+    return prev(url, opt);
+  };
+  const r = await ai.generateJSON({ system: 's', user: 'u', quality: 'high', temperature: 0.3 });
+  const disc = ai._discovered.list.map(x => x[0]).join(',');
+  ok(disc === 'gemini-3.8-flash,gemini-3.6-flash,gemini-2.5-flash,gemini-3.5-flash-lite', 'descobre os modelos atuais (sem preview/imagem): ' + disc);
+  ok(r.model === 'gemini:gemini-3.6-flash' && r.data.ok === 1, 'modelo retirado → salta para o seguinte; ignora o texto de "pensamento"');
+  const g3 = sent.find(x => x[0] === 'gemini-3.6-flash')[1];
+  ok(g3.temperature === undefined && g3.thinkingConfig.thinkingLevel === 'low', 'Gemini 3.x sem temperature e com thinkingLevel');
+  global.fetch = prev;
 })();

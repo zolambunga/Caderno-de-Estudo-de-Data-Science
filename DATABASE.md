@@ -15,6 +15,7 @@ Na v4 **todo o progresso vive no servidor**, num único documento JSON de teleme
 | `cds:sum:w1…w26`, `cds:sum:final` | STRING (JSON) | resumos semanais e balanço final da IA (com o hash dos dados usados) | nunca |
 | `cds:news:AAAA-MM-DD` | STRING (JSON) | Ball Knowledge desse dia: notícias (título, link, imagem, resumo), análise do especialista e curiosidade (~15 KB) | nunca (arquivo) |
 | `cds:news:index` | STRING (JSON) | datas com briefing, mais recente primeiro | nunca |
+| `cds:news:seen` | STRING (JSON) | links e títulos já mostrados (sobrevive ao reset, para não repetir notícias) | nunca (máx. 4000) |
 | `cds:curio:used` | STRING (JSON) | curiosidades já mostradas | nunca |
 | `cds:subs` | HASH `id → {sub, at}` | aparelhos com push | removido quando o push devolve 404/410 |
 | `cds:log:AAAA-MM-DD` | HASH `flag → 1` | lembretes já enviados nesse dia | 3 dias |
@@ -52,4 +53,4 @@ Na v4 **todo o progresso vive no servidor**, num único documento JSON de teleme
 Cada pedido autenticado custa mais 1 comando (verificar a sessão). Se quiseres mais folga, muda o cron para 10 minutos.
 
 ## Dados e privacidade
-O servidor guarda o teu progresso, notas, telemetria e resumos, e os dados do GitHub (utilizador/repositório). Não guarda código: os *diffs* só passam pelo servidor para a IA avaliar (fica só a nota). Os textos enviados à IA são resumos compactos calculados no servidor. **Exportar JSON** devolve tudo; **Apagar tudo** mantém o arquivo do Ball Knowledge (não é pessoal) e remove estado, revisão, cópias do cron, resumos e histórico de curiosidades (mantém palavra-passe, sessões e push). Para apagar mesmo tudo: apaga a base de dados na consola da Upstash.
+O servidor guarda o teu progresso, notas, telemetria e resumos, e os dados do GitHub (utilizador/repositório). Não guarda código: os *diffs* só passam pelo servidor para a IA avaliar (fica só a nota). Os textos enviados à IA são resumos compactos calculados no servidor. **Exportar JSON** devolve tudo; **Apagar tudo** remove estado, revisão, cópias do cron, resumos, o arquivo do Ball Knowledge e todas as caches da IA (`cds:ai*`); guarda só a lista de notícias e curiosidades já vistas, para não as repetir (mantém palavra-passe, sessões e push). Para apagar mesmo tudo: apaga a base de dados na consola da Upstash.

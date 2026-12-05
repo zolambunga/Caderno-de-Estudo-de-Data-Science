@@ -14,6 +14,7 @@ const { K, redis, pipe, getJSON, setJSON, toObj, sha, subId, json, parse } = cor
 const AI_LIMIT = () => Math.max(1, parseInt(process.env.AI_DAILY_LIMIT, 10) || 50);        // validações de código
 const AI_EXTRA = () => Math.max(1, parseInt(process.env.AI_EXTRA_LIMIT, 10) || 150);        // resumos, mentor, partilha, notícias
 const MAX_STATE = 900000;
+const VERSION = require('../package.json').version;
 const tryParse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
 const loadSubs = async () => ((await redis(['HVALS', K.subs])) || []).map(v => { const o = tryParse(v); return o && o.sub; }).filter(Boolean);
 const dropDead = dead => dead.length ? redis(['HDEL', K.subs, ...dead.map(subId)]) : null;
@@ -39,7 +40,7 @@ async function statusInfo(who) {
     subs = Number(n) || 0; lastCron = Number(last) || 0;
     pwd = await auth.passwordSource().catch(() => '');
   }
-  return { redis: core.hasRedis(), vapid: push.hasVapid(), vapidPublic: process.env.VAPID_PUBLIC_KEY || '', ai: ai.info(), githubToken: !!process.env.GITHUB_TOKEN,
+  return { version: VERSION, contentVersion: content.version, redis: core.hasRedis(), vapid: push.hasVapid(), vapidPublic: process.env.VAPID_PUBLIC_KEY || '', ai: ai.info(), githubToken: !!process.env.GITHUB_TOKEN,
     subs, lastCron, now: Date.now(), pwdSource: pwd, sessionExp: who && who.exp || null, aiLimits: { review: AI_LIMIT(), extra: AI_EXTRA() } };
 }
 
@@ -102,8 +103,19 @@ A.export = async () => {
 A.reset = async (req, body) => {
   if (String(body.confirm || '') !== 'APAGAR') throw err(400, 'Escreve APAGAR para confirmar.');
   if (!(await auth.checkPassword(String(body.password || '')))) throw err(401, 'Palavra-passe errada. Nada foi apagado.');
-  const keys = [K.state, K.rev, K.settings, K.progress, K.curio, K.sum('final'), ...content.plan.weeks.map(w => K.sum('w' + w.n))];
-  await redis(['DEL', ...keys]);
+  // 1) o que a IA já mostrou passa para a "memória de vistos", para o recomeço trazer notícias e curiosidades novas
+  const idx = await getJSON(K.newsIndex, []);
+  const days = idx.length ? (await pipe(idx.map(d => ['GET', K.news(d)]))).map(x => parse(x, null)).filter(Boolean) : [];
+  const seen = new Set(await getJSON(K.newsSeen, []));
+  days.forEach(dy => (dy.items || []).forEach(it => { seen.add(it.link); seen.add(news.norm(it.original || it.title)); }));
+  // 2) apaga tudo: progresso, resumos, briefings, caches e contadores da IA
+  const aiKeys = [];
+  let cur = '0';
+  do { const r = await redis(['SCAN', cur, 'MATCH', 'cds:ai*', 'COUNT', '500']); cur = String(r[0]); aiKeys.push(...(r[1] || [])); } while (cur !== '0' && aiKeys.length < 20000);
+  const keys = [K.state, K.rev, K.settings, K.progress, K.newsIndex, K.sum('final'), ...content.plan.weeks.map(w => K.sum('w' + w.n)), ...idx.map(d => K.news(d)), ...aiKeys];
+  for (let i = 0; i < keys.length; i += 200) await redis(['DEL', ...keys.slice(i, i + 200)]);
+  await redis(['SET', K.newsSeen, JSON.stringify([...seen].slice(-4000))]);
+  ai._cooldown.clear();
   return { ok: true, deleted: keys.length };
 };
 
@@ -216,22 +228,23 @@ A.news = async (req, body) => {
     if (!cached) throw err(404, 'Não há briefing guardado para esse dia.');
     return { ok: true, date, ...cached, cached: true, archive: await getJSON(K.newsIndex, []) };
   }
-  if (cached && !(body.force && Date.now() - cached.at > 2 * 3600e3)) return { ok: true, date, ...cached, cached: true, archive: await getJSON(K.newsIndex, []) };
+  const weak = cached && (cached.fmt !== 3 || !cached.ai || !cached.analysis);           // briefing de versão antiga ou sem IA: refaz
+  if (cached && !weak && !(body.force && Date.now() - cached.at > 2 * 3600e3)) return { ok: true, date, ...cached, cached: true, archive: await getJSON(K.newsIndex, []) };
   const n = await buildNews(today, cached);
   return { ok: true, date: today, ...n, archive: await getJSON(K.newsIndex, []) };
 };
 A.newsdays = async () => ({ ok: true, days: await getJSON(K.newsIndex, []) });
 // Gera o briefing do dia e guarda-o no arquivo permanente (cds:news:<data> + índice de datas).
 async function buildNews(today, existing) {
-  const [usedRaw, idxRaw] = await pipe([['GET', K.curio], ['GET', K.newsIndex]]);
+  const [usedRaw, idxRaw, seenRaw] = await pipe([['GET', K.curio], ['GET', K.newsIndex], ['GET', K.newsSeen]]);
   const used = parse(usedRaw, []), idx = parse(idxRaw, []);
   const prevDates = idx.filter(d => d < today).slice(0, 7);
   const prev = prevDates.length ? (await pipe(prevDates.map(d => ['GET', K.news(d)]))).map(x => parse(x, null)).filter(Boolean) : [];
-  const exclude = new Set(), history = [];
+  const exclude = new Set(parse(seenRaw, [])), history = [];
   prev.forEach(p => (p.items || []).forEach(it => { exclude.add(it.link); exclude.add(news.norm(it.original || it.title)); history.push(it.title); }));
   let aiOk = true; try { await aiBudget(8); } catch (e) { aiOk = false; }      // seleção + 5 resumos + análise + curiosidade
   const n = await news.build({ usedCurio: used, aiOk, exclude, history });
-  if (existing && existing.items && existing.items.length && (!n.items.length || (existing.ai && !n.ai))) return existing;   // nunca piora o que já havia
+  if (existing && existing.fmt === 3 && existing.items && existing.items.length && (!n.items.length || (existing.ai && !n.ai))) return existing;   // nunca piora o que já havia
   if (existing && existing.curiosity) n.curiosity = existing.curiosity;                                                    // 1 curiosidade por dia
   const cmds = [['SET', K.news(today), JSON.stringify(n)], ['SET', K.newsIndex, JSON.stringify([today, ...idx.filter(d => d !== today)].sort().reverse().slice(0, 2000))]];
   if (n.curiosity && n.curiosity.id && !used.includes(n.curiosity.id)) cmds.push(['SET', K.curio, JSON.stringify([...used, n.curiosity.id].slice(-2000))]);

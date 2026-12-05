@@ -56,13 +56,13 @@ A app usa **vários fornecedores grátis em cadeia**: cada modelo tem a sua pró
 
 | Variável na Vercel | Onde se cria | Modelos que a app usa |
 |---|---|---|
-| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | gemini-2.5-flash, 2.5-flash-lite, 2.0-flash, 2.0-flash-lite |
+| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | descobertos sozinhos todos os dias: os Gemini Flash e Flash-Lite estáveis mais recentes (hoje 3.x) |
 | `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | gpt-oss-120b, llama-3.3-70b, gpt-oss-20b, llama-3.1-8b |
 | `OPENROUTER_API_KEY` (opcional) | [openrouter.ai/keys](https://openrouter.ai/keys) | llama-3.3-70b `:free` |
 
 - **Qualidade primeiro onde conta**: validar código, resumos, balanço final e avaliar entrevistas começam pelos modelos mais fortes. Notícias e textos de partilha começam pelos intermédios e deixam os mais pequenos para último recurso.
 - Um modelo que esgota fica em pausa (1 minuto, ou 3 horas se for a quota diária) e um modelo que já não existe é saltado, sem perder tempo.
-- Os nomes dos modelos mudam com o tempo. Se o teu painel do AI Studio ou do Groq mostrar modelos mais recentes, põe-nos em `GEMINI_MODELS` / `GROQ_MODELS` (separados por vírgulas, o primeiro é o preferido).
+- O Google retira modelos com frequência (ex.: o `gemini-2.5-flash` deixou de aceitar contas novas). Por isso a app pergunta à API do Google que modelos existem e usa os mais recentes; se um modelo for retirado, salta para o seguinte e segue a sugestão de substituto que o Google indica no erro. Só precisas de `GEMINI_MODELS` / `GROQ_MODELS` se quiseres fixar uma lista tua.
 - A mesma nota com o mesmo código fica em cache, e cada resumo semanal só é refeito se houver dados novos: repetir não gasta quota.
 - `AI_DAILY_LIMIT` (50) e `AI_EXTRA_LIMIT` (150) são só tetos de segurança da app; podes subi-los. O excerto original das notícias e o texto de partilha calculado só aparecem se **todos** os modelos da cadeia falharem.
 
@@ -125,7 +125,8 @@ Todos os sons são gerados no próprio navegador (sem ficheiros): toques curtos 
 - **Sessões**: assinadas (HMAC) e registadas na base de dados, por isso podem ser revogadas. Em Definições → Segurança vês os aparelhos com sessão, terminas a sessão atual ou **todas**. Mudar a palavra-passe termina todas as outras.
 - **Força bruta**: 5 tentativas erradas bloqueiam esse IP 15 min; 20 no total bloqueiam o login 1 hora.
 - **Sessão expirada**: a cópia local do aparelho é apagada e a app pede a palavra-passe antes de mostrar qualquer coisa.
-- **Dados**: Definições → Dados → **Exportar JSON completo** (estado, telemetria e resumos do mentor) e **Apagar tudo e recomeçar** (pede a palavra-passe e "APAGAR"; mantém a palavra-passe e o push).
+- **Dados**: Definições → Dados → **Exportar JSON completo** (estado, telemetria e resumos do mentor) e **Apagar tudo e recomeçar** (pede a palavra-passe e "APAGAR"): apaga progresso, resumos do mentor, arquivo do Ball Knowledge e caches da IA; as notícias e curiosidades já vistas ficam marcadas, para o recomeço trazer novas. Mantém a palavra-passe e o push.
+- **Definições → Sobre** mostra a versão da app e a do servidor. Se forem diferentes, o deploy não terminou ou o navegador tem a página antiga: faz Redeploy e recarrega.
 
 ### Recuperar o acesso
 - Esqueceste a palavra-passe que definiste **na app**? Na consola da Upstash → a tua base de dados → **Data Browser**, apaga a chave `cds:pwd`. Volta a valer a `APP_PASSWORD_HASH` da Vercel.
@@ -177,4 +178,4 @@ Troféus → "Partilhar o meu progresso", 📤 em cada conquista, ou o botão qu
 | Vinhas da versão anterior | entra no aparelho onde tinhas o progresso: é copiado sozinho para o servidor |
 
 ## Testar o código (opcional)
-`npm test` corre 50 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).
+`npm test` corre 57 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).

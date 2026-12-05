@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<title>Caderno de Dados &amp; IA · 26 semanas </title>
+<title>Caderno de Dados &amp; IA · 26 semanas</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6fe4">
 <meta name="description" content="Caderno pessoal e privado.">
@@ -495,6 +495,7 @@ code.k{font-family:var(--mono);font-size:.8em;background:var(--hl);padding:1px 7
 <script>
 (function(){
 'use strict';
+const APP_VERSION='4.3.0';
 /* ====================== utils ====================== */
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,'0');
@@ -1255,6 +1256,13 @@ function viewConfig(){
     <div class="card"><h3>🔊 Sons</h3><p class="muted">Sons curtos na interface e sons de celebração nos dias, semanas, marcos e conquistas (cada nível tem o seu). Guardado só neste aparelho.</p>
       <div class="sndrow"><button class="sw" data-act="sound" aria-pressed="${LOCAL.sound!==false}" aria-label="Sons ligados"></button><span>Sons ${LOCAL.sound===false?'desligados':'ligados'}</span>
       <input type="range" min="0" max="100" step="5" value="${Math.round((LOCAL.vol==null?.6:LOCAL.vol)*100)}" data-vol aria-label="Volume"><button class="btn sm ghost" data-act="sndtest">▶ Ouvir</button></div></div>
+    <div class="card"><h3>ℹ️ Sobre</h3>
+      <p><b>Caderno de Dados &amp; IA</b> · versão <b>${APP_VERSION}</b></p>
+      <ul class="chk-list" style="margin-top:6px">
+        ${li(st&&st.version===APP_VERSION,st&&st.version?'Servidor: versão '+esc(st.version)+(st.version===APP_VERSION?'':' (diferente da app: faz Redeploy na Vercel e recarrega a página)'):'Servidor: versão desconhecida (anterior à 4.3)')}
+        ${li(!!(st&&st.ai&&st.ai.ok),st&&st.ai&&st.ai.ok?'IA: '+esc(st.ai.provider)+' · '+st.ai.models+' modelos em cadeia':'IA: sem chaves configuradas')}
+      </ul>
+      <p class="hint" style="margin-top:8px">Plano de 26 semanas de Data Science e IA Engineering com validação por IA, mentor de carreira, Ball Knowledge diário, conquistas e sincronização entre aparelhos. Conteúdo ${esc((st&&st.contentVersion)||'')}.</p></div>
     <div class="card"><h3>💾 Dados</h3><p class="muted">Todo o progresso, notas, conquistas e a telemetria vivem na base de dados do servidor (revisão ${REV}). Este aparelho guarda só uma cópia de trabalho enquanto a sessão é válida.</p>
       <div class="row"><button class="btn sm" data-act="export">⬇ Exportar JSON completo</button><button class="btn ghost sm" data-act="import">Importar cópia</button><button class="btn ghost sm" data-act="reset" style="color:var(--bad)">Apagar tudo e recomeçar</button></div><input type="file" id="impfile" accept="application/json" class="sr"></div>
    </div></div>`;
@@ -1434,10 +1442,10 @@ document.addEventListener('click',e=>{
   if(a==='pwchange')return changePassword();
   if(a==='export')return doExport();
   if(a==='import'){const f=$('#impfile');f.onchange=()=>importData(f.files[0]);f.click();return}
-  if(a==='reset')return openModal(`<h2>Apagar tudo e recomeçar?</h2><p>Apaga <b>do servidor e de todos os aparelhos</b> o progresso, notas, conquistas, telemetria e resumos do mentor. A palavra-passe e as notificações mantêm-se. <b>Exporta primeiro</b> se quiseres guardar o histórico.</p>
+  if(a==='reset')return openModal(`<h2>Apagar tudo e recomeçar?</h2><p>Apaga <b>do servidor e de todos os aparelhos</b> o progresso, notas, conquistas, telemetria, resumos do mentor, o arquivo do Ball Knowledge e as caches da IA. As notícias e curiosidades que já viste ficam marcadas como vistas, para o recomeço trazer novas. A palavra-passe e as notificações mantêm-se. <b>Exporta primeiro</b> se quiseres guardar o histórico.</p>
     <label class="field" style="margin-top:10px"><span>Palavra-passe</span><input type="password" id="rsPw" autocomplete="current-password"></label><label class="field"><span>Escreve APAGAR</span><input id="rsOk" autocomplete="off"></label><p class="err" id="rsErr" style="color:var(--bad)"></p>`,
     [{t:'Exportar antes',c:'ghost',f:()=>{doExport();return false}},{t:'Apagar tudo',c:'bad',f:async(m)=>{try{await api('reset',{password:$('#rsPw',m).value,confirm:$('#rsOk',m).value.trim()});
-      clearTimeout(pushT);S=defaults();REV=0;dirty=false;resetSigs();startTele();persistCache();SUMS={};BK.data=null;cursor=null;tab='hoje';closeModal();render();toast('Tudo apagado. Uma jornada nova começa agora.',5000);setTimeout(showContract,500)}
+      clearTimeout(pushT);S=defaults();REV=0;dirty=false;resetSigs();startTele();persistCache();SUMS={};BK.data=null;BK.days=[];BK.date=null;cursor=null;tab='hoje';closeModal();render();toast('Tudo apagado. Uma jornada nova começa agora.',5000);setTimeout(showContract,500)}
       catch(er){$('#rsErr',m).textContent=er.message}return false}},{t:'Cancelar',c:'ghost'}]);
 });
 async function mentorAsk(){
