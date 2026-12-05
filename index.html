@@ -460,6 +460,20 @@ code.k{font-family:var(--mono);font-size:.8em;background:var(--hl);padding:1px 7
 .sharegrid textarea{width:100%;min-height:120px;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:var(--paper2);font-size:17px}
 .verse{font-size:16px;font-style:italic;padding:8px 12px;border-left:4px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;margin-top:8px}
 
+/* ball knowledge v4.2 */
+.bknav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.bknav select{padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--paper2);font-size:17px;color:var(--ink)}
+.nimg{display:block;position:relative;margin:-14px -16px 12px;border-radius:12px 12px 0 0;overflow:hidden;border-bottom:2px solid var(--ink);background:var(--paper2)}
+.nimg img{display:block;width:100%;aspect-ratio:16/9;max-height:340px;object-fit:cover}
+.nimg span{position:absolute;right:8px;bottom:6px;font:11px var(--mono);background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;border-radius:6px}
+.nsum p{font-size:17px;line-height:1.45;margin-top:8px}
+.qcov{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.qcov span{font:12px var(--mono);padding:2px 7px;border-radius:99px;border:1.5px dashed var(--line);color:var(--ink2)}
+.qcov span.on{border-style:solid;border-color:var(--good);color:var(--good)}
+.analysis{margin:26px 0}.analysis h2{margin:6px 0 4px}.analysis p{font-size:17px;line-height:1.5;margin-top:8px}.analysis h3{margin-top:14px}.analysis ul{margin:6px 0 0 20px}
+.analysis li{font-size:17px;line-height:1.35}
+.sndrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sndrow input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
 /* sessões */
 .sess{list-style:none;display:grid;gap:6px;margin:8px 0}
 .sess li{font-size:15px;line-height:1.25;padding:6px 10px;border:2px dashed var(--line);border-radius:10px}
@@ -506,6 +520,64 @@ const sessionValid=()=>!!(SESSION&&SESSION.token&&SESSION.exp>Date.now());
 const DEV=LS.get(K_DEV)||(()=>{const id='d'+Math.random().toString(36).slice(2,10);LS.set(K_DEV,id);return id})();
 let LOCAL={push:false};try{Object.assign(LOCAL,JSON.parse(LS.get(K_LOCAL)||'{}'))}catch(e){}
 const saveLocal=()=>LS.set(K_LOCAL,JSON.stringify(LOCAL));
+/* ====================== sons (SFX sintetizados, sem ficheiros) ====================== */
+// Tudo gerado com Web Audio: sons curtos e minimalistas para a interface e sons maiores para celebrações.
+const SFX=(()=>{
+  let ac=null,out=null,last={};
+  const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();out=ac.createGain();
+      const comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(ac.destination)}
+    if(ac.state==='suspended')ac.resume();out.gain.value=Math.max(0,Math.min(1,LOCAL.vol==null?.6:LOCAL.vol));return ac};
+  function tone(f,t,d,o){o=o||{};const a=ac,t0=a.currentTime+t,osc=a.createOscillator(),g=a.createGain();
+    osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t0);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t0+d);
+    if(o.detune)osc.detune.value=o.detune;
+    const v=o.vol==null?.15:o.vol;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+(o.att||.006));g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+    osc.connect(g);g.connect(out);osc.start(t0);osc.stop(t0+d+.05)}
+  function noise(t,d,o){o=o||{};const a=ac,t0=a.currentTime+t,len=Math.ceil(a.sampleRate*d),buf=a.createBuffer(1,len,a.sampleRate),ch=buf.getChannelData(0);
+    for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;const src=a.createBufferSource();src.buffer=buf;
+    const f=a.createBiquadFilter();f.type=o.ftype||'bandpass';f.frequency.setValueAtTime(o.f||2000,t0);if(o.fto)f.frequency.exponentialRampToValueAtTime(o.fto,t0+d);f.Q.value=o.q||1;
+    const g=a.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(o.vol||.08,t0+(o.att||.01));g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+    src.connect(f);f.connect(g);g.connect(out);src.start(t0);src.stop(t0+d+.02)}
+  const arp=(notes,step,d,o)=>notes.forEach((f,i)=>tone(f,i*step,d,o));
+  const chord=(notes,t,d,o)=>notes.forEach(f=>tone(f,t,d,o));
+  const sparkle=(t,n,vol)=>{for(let i=0;i<n;i++)tone(1800+Math.random()*2400,t+i*.045,.12,{type:'sine',vol:vol||.035})};
+  const P={
+    tap(){tone(1400,0,.03,{type:'triangle',vol:.05})},
+    tab(){noise(0,.09,{f:3000,fto:1200,vol:.05,q:.8});tone(900,0,.04,{type:'triangle',vol:.03})},
+    page(){noise(0,.22,{f:1800,fto:600,vol:.07,q:.6,att:.03})},
+    check(){tone(660,0,.08,{type:'triangle',vol:.12});tone(990,.055,.12,{type:'triangle',vol:.1})},
+    uncheck(){tone(700,0,.09,{type:'triangle',vol:.08,to:420})},
+    energy(){tone(520+Math.random()*80,0,.06,{type:'sine',vol:.08});tone(780,.04,.06,{vol:.05})},
+    xp(){arp([1320,1760],.05,.09,{vol:.05})},
+    modal(){noise(0,.16,{f:600,fto:2400,vol:.04,q:.7,att:.05})},
+    toast(){tone(1050,0,.07,{vol:.05});tone(1400,.05,.09,{vol:.04})},
+    success(){arp([784,1047,1319],.07,.18,{type:'triangle',vol:.1})},
+    error(){tone(220,0,.16,{type:'square',vol:.05,to:150});tone(196,.09,.18,{type:'square',vol:.04,to:130})},
+    lock(){tone(300,0,.05,{type:'square',vol:.05});tone(240,.06,.08,{type:'square',vol:.05})},
+    unlock(){tone(520,0,.06,{type:'triangle',vol:.08});arp([784,1175],.07,.14,{type:'triangle',vol:.08})},
+    done(){arp([523,659,784,1047],.08,.28,{type:'triangle',vol:.13});chord([1047,1319,1568],.34,.5,{vol:.05});sparkle(.36,6)},
+    small(){arp([392,523,659],.09,.22,{type:'triangle',vol:.1})},
+    week(){arp([392,523,659,784],.1,.3,{type:'sawtooth',vol:.05});chord([523,659,784,1047],.45,.9,{type:'triangle',vol:.08});sparkle(.5,10)},
+    mod(){arp([262,330,392,523],.12,.35,{type:'sawtooth',vol:.06});chord([523,659,784],.55,.35,{type:'triangle',vol:.09});chord([587,740,880,1175],.9,1.1,{type:'triangle',vol:.09});sparkle(1,16,.04);noise(.9,.8,{ftype:'highpass',f:5000,vol:.025,att:.05})},
+    level(){tone(330,0,.5,{type:'triangle',vol:.08,to:990});chord([990,1245,1480],.45,.5,{vol:.06});sparkle(.5,6)},
+    timer(){[0,.35,.7].forEach(t=>{tone(880,t,.6,{vol:.12});tone(1760,t,.4,{vol:.04})})},
+    share(){noise(0,.25,{f:800,fto:4000,vol:.05,q:.8,att:.04});tone(1200,.18,.12,{vol:.05})},
+    mentor(){chord([440,554,659],0,.4,{type:'triangle',vol:.06})},
+    badge(tier){
+      if(tier==='micro')return arp([988,1319],.06,.14,{type:'triangle',vol:.09});
+      if(tier==='bronze')return arp([659,880,1109],.07,.2,{type:'triangle',vol:.1});
+      if(tier==='prata'){arp([784,988,1175,1568],.07,.22,{type:'triangle',vol:.1});return sparkle(.3,5)}
+      if(tier==='ouro'){arp([523,784,1047,1319,1568],.07,.3,{type:'triangle',vol:.11});chord([1047,1319,1568],.4,.7,{vol:.05});return sparkle(.4,10)}
+      if(tier==='epica'){arp([392,494,587,784],.09,.3,{type:'sawtooth',vol:.05,detune:6});chord([587,740,880,1175],.4,1.2,{type:'triangle',vol:.09});return sparkle(.45,18,.04)}
+      arp([262,330,392,523,659,784],.09,.32,{type:'sawtooth',vol:.05,detune:7});chord([523,659,784,1047],.6,.6,{type:'triangle',vol:.1});
+      chord([587,740,880,1175,1480],1.1,1.6,{type:'triangle',vol:.09});sparkle(1.1,26,.045);noise(1.1,1.4,{ftype:'highpass',f:6000,vol:.03,att:.1})}
+  };
+  return{
+    play(n,arg){if(LOCAL.sound===false||document.hidden)return;const now=performance.now();if(last[n]&&now-last[n]<40)return;last[n]=now;
+      try{if(!ctx())return;P[n]&&P[n](arg)}catch(e){}},
+    unlock(){try{ctx()}catch(e){}}
+  };
+})();
+addEventListener('pointerdown',()=>SFX.unlock(),{once:true,capture:true});
 function wipeLocal(){LS.del(K_SESS);LS.del(K_CACHE);LS.del(K_CONTENT);LS.del(K_TIMER);SESSION=null}
 
 /* ====================== servidor ====================== */
@@ -761,7 +833,7 @@ function mutate(fn,ev,opts){
   if(ev&&!ev.clientX&&!ev.clientY){x=innerWidth/2;y=innerHeight/3}
   const dxp=after.xp-before.xp;if(dxp>0)floatXP('+'+dxp+' XP',x,y);
   const justDone=ck&&isDone(ck)&&!wasDone;
-  if(justDone)confetti(110,x,y);
+  if(justDone){confetti(110,x,y);SFX.play('done')}
   const q=[];
   WEEKS.forEach((w,i)=>{if(!wd[i]&&weekDone(w.n))q.push({k:'week',w})});
   MODS.forEach((m,i)=>{if(!md[i]&&modDone(m))q.push({k:'mod',m})});
@@ -775,17 +847,18 @@ function runQueue(q){
   const it=q.shift();if(!it)return;
   const next=()=>setTimeout(()=>runQueue(q),150);
   const shareBtn=(kind,extra)=>({t:'Partilhar',c:'ghost',f:()=>{openShare(kind,extra);return false}});
-  if(it.k==='week'){confetti(220,innerWidth/2,innerHeight/3);openModal(`<span class="trophy">⭐</span><h2 style="text-align:center">Semana ${it.w.n} fechada!</h2><p style="text-align:center;margin-top:8px">${esc(it.w.win)}</p><p class="muted" style="text-align:center;margin-top:10px">+100 XP · o teu mentor pode analisar a semana</p>`,[shareBtn('week',{n:it.w.n}),{t:'🩺 Resumo da semana',c:'ghost',f:()=>{openWeekly(it.w.n);return false}},{t:'Continuar',c:'good',f:next}])}
-  else if(it.k==='mod'){confetti(360,innerWidth/2,innerHeight/3);openModal(`<span class="trophy">🏆</span><h2 style="text-align:center">Marco desbloqueado!</h2><p style="text-align:center;font-size:24px;margin-top:6px"><b class="hl">${esc(it.m.lvl)}</b></p><p class="muted" style="text-align:center;margin-top:12px">+300 XP. Fecha o checklist do marco em Troféus e dá-te a recompensa que combinaste.</p>`,[shareBtn('mod',{m:it.m.id}),{t:'Ver o marco',c:'good',f:()=>{goTab('trofeus');next()}}])}
-  else if(it.k==='lvl'){confetti(90,innerWidth/2,120);ach({ico:'🎮',n:'Nível '+it.lv+'!',d:'Cada hora e cada commit contam.',tier:'micro',a:'pop'});next()}
+  if(it.k==='week'){confetti(220,innerWidth/2,innerHeight/3);SFX.play('week');openModal(`<span class="trophy">⭐</span><h2 style="text-align:center">Semana ${it.w.n} fechada!</h2><p style="text-align:center;margin-top:8px">${esc(it.w.win)}</p><p class="muted" style="text-align:center;margin-top:10px">+100 XP · o teu mentor pode analisar a semana</p>`,[shareBtn('week',{n:it.w.n}),{t:'🩺 Resumo da semana',c:'ghost',f:()=>{openWeekly(it.w.n);return false}},{t:'Continuar',c:'good',f:next}])}
+  else if(it.k==='mod'){confetti(360,innerWidth/2,innerHeight/3);SFX.play('mod');openModal(`<span class="trophy">🏆</span><h2 style="text-align:center">Marco desbloqueado!</h2><p style="text-align:center;font-size:24px;margin-top:6px"><b class="hl">${esc(it.m.lvl)}</b></p><p class="muted" style="text-align:center;margin-top:12px">+300 XP. Fecha o checklist do marco em Troféus e dá-te a recompensa que combinaste.</p>`,[shareBtn('mod',{m:it.m.id}),{t:'Ver o marco',c:'good',f:()=>{goTab('trofeus');next()}}])}
+  else if(it.k==='lvl'){confetti(90,innerWidth/2,120);SFX.play('level');setTimeout(()=>SFX.play('badge','micro'),600);toastAch({ico:'🎮',n:'Nível '+it.lv+'!',d:'Cada hora e cada commit contam.',tier:'micro',a:'pop'});next()}
   else if(it.k==='badge'){const b=it.b;
-    if(b.tier==='epica'||b.tier==='lendaria'){confetti(b.tier==='lendaria'?420:260,innerWidth/2,innerHeight/3);
+    if(b.tier==='epica'||b.tier==='lendaria'){confetti(b.tier==='lendaria'?420:260,innerWidth/2,innerHeight/3);setTimeout(()=>SFX.play('badge',b.tier),120);
       openModal(`<span class="bigach a-${b.a} ach-anim" style="animation-iteration-count:infinite;animation-duration:2.4s">${b.ico}</span><h2 style="text-align:center">${esc(b.n)}</h2><p style="text-align:center"><span class="badge t-${b.tier}" style="display:inline;padding:0;border:0;box-shadow:none;background:none"><span class="tier">${TIER[b.tier].n} · +${TIER[b.tier].xp} XP</span></span></p><p class="muted" style="text-align:center;margin-top:8px">${esc(b.d)}</p>`,[shareBtn('badge',{id:b.id}),{t:'Continuar',c:'good',f:next}])}
     else{ach(b);next()}}
 }
-const ach=b=>{toast('<span class="aico a-'+b.a+' ach-anim">'+b.ico+'</span><div><b>'+esc(b.n)+'</b><br>'+esc(b.d)+(TIER[b.tier]&&b.tier!=='micro'?'<br><small>'+TIER[b.tier].n+' · +'+TIER[b.tier].xp+' XP</small>':'')+'</div>',5600,'ach t-'+b.tier)};
-function floatXP(txt,x,y){const e=document.createElement('div');e.className='xpfloat';e.textContent=txt;e.style.left=Math.max(10,Math.min(innerWidth-110,x-30))+'px';e.style.top=(y-30)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}
-function toast(msg,ms,cls){const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();const t=document.createElement('div');t.className='toast'+(cls?' '+cls:'');t.innerHTML=msg;$('#toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},ms||3200)}
+const toastAch=b=>{toast('<span class="aico a-'+b.a+' ach-anim">'+b.ico+'</span><div><b>'+esc(b.n)+'</b><br>'+esc(b.d)+'</div>',5600,'ach t-'+b.tier)};
+const ach=b=>{SFX.play('badge',b.tier);toast('<span class="aico a-'+b.a+' ach-anim">'+b.ico+'</span><div><b>'+esc(b.n)+'</b><br>'+esc(b.d)+(TIER[b.tier]&&b.tier!=='micro'?'<br><small>'+TIER[b.tier].n+' · +'+TIER[b.tier].xp+' XP</small>':'')+'</div>',5600,'ach t-'+b.tier)};
+function floatXP(txt,x,y){SFX.play('xp');const e=document.createElement('div');e.className='xpfloat';e.textContent=txt;e.style.left=Math.max(10,Math.min(innerWidth-110,x-30))+'px';e.style.top=(y-30)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}
+function toast(msg,ms,cls){if(!cls||cls.indexOf('ach')<0)SFX.play(/^⚠️|^🔒/.test(msg)?'error':'toast');const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();const t=document.createElement('div');t.className='toast'+(cls?' '+cls:'');t.innerHTML=msg;$('#toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},ms||3200)}
 let modalOpen=false;
 function openModal(html,btns,wide){
   closeModal();
@@ -793,7 +866,7 @@ function openModal(html,btns,wide){
   m.innerHTML='<div class="card'+(wide?' wide':'')+'">'+html+'<div class="acts"></div></div>';
   const acts=$('.acts',m);
   (btns||[]).forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.c||'');el.textContent=b.t;el.onclick=async()=>{const r=b.f?await b.f(m):undefined;if(r!==false)closeModal()};acts.appendChild(el)});
-  $('#modalRoot').appendChild(m);modalOpen=true;
+  $('#modalRoot').appendChild(m);modalOpen=true;SFX.play('modal');
   const f=$('input,textarea',m)||$('.btn',acts);if(f)f.focus();return m;
 }
 function closeModal(){$('#modalRoot').innerHTML='';modalOpen=false}
@@ -821,7 +894,7 @@ function timerStart(key,blk){
 function renderTimers(){$$('.timer').forEach(el=>{const mine=T&&T.key===el.dataset.key&&T.blk===+el.dataset.blk;el.textContent=mine?(T.run?'⏸ ':'▶ ')+fmtT(tLeft()):'▶ 60:00';el.classList.toggle('run',!!(mine&&T.run))})}
 setInterval(()=>{
   if(phase!=='app'||!S)return;
-  if(T&&T.run&&tLeft()<=0){const t=T;T=null;saveTimer();beep();toast('⏰ <b>Bloco de 1 hora concluído!</b>',6000);
+  if(T&&T.run&&tLeft()<=0){const t=T;T=null;saveTimer();if(LOCAL.sound===false)beep();else SFX.play('timer');toast('⏰ <b>Bloco de 1 hora concluído!</b>',6000);
     if(!isDone(t.key)&&!isLocked(t.key))mutate(()=>{DS(t.key).b[t.blk]=1},null)}
   renderTimers();
 },1000);
@@ -836,7 +909,7 @@ async function doVerify(){
   if(busy)return;const {n,d}=cursor;busy='verify';render();
   try{const r=await api('verify',{date:today(),tz:S.tz,user:S.gh.user,repo:S.gh.repo});
     mutate(()=>{const x=DS(n+'-'+d);x.ev={commit:r.count>0,count:r.count,repo:r.repo,date:r.date,at:Date.now()};if(!r.count)logEv('verify_none')},null,{noRender:true});
-    if(!r.count)toast('Ainda não há commits hoje em '+esc(r.repo)+'.',4500);
+    if(!r.count)toast('⚠️ Ainda não há commits hoje em '+esc(r.repo)+'.',4500);else SFX.play('check');
   }catch(e){toast('⚠️ '+esc(e.message),5500)}
   busy=null;render();
 }
@@ -846,7 +919,7 @@ async function doReview(){
     mutate(()=>{const x=DS(n+'-'+d);x.ev={commit:r.count>0,count:r.count,repo:r.repo,date:r.date,at:Date.now()};
       const prev=x.rv?x.rv.tries||0:0;x.rv={pass:!!r.pass,score:r.score,verdict:r.verdict,met:r.met||[],missing:r.missing||[],tips:r.tips||[],at:Date.now(),tries:prev+1};
       if(r.count){x.rh=(x.rh||[]).concat({s:r.score,p:!!r.pass,at:Date.now()}).slice(-10);x.aiDown=0;logEv(r.pass?'review_pass':'review_fail',r.score)}},null,{noRender:true});
-    if(r.pass)confetti(70,innerWidth/2,innerHeight/2);
+    if(r.pass){confetti(70,innerWidth/2,innerHeight/2);SFX.play('success')}else SFX.play('error');
   }catch(e){
     if(e.data&&e.data.aiDown){mutate(()=>{DS(n+'-'+d).aiDown=Date.now();logEv('ai_down')},null,{noRender:true});toast('⚠️ '+esc(e.message)+'<br><small>Com o commit verificado, já podes concluir o dia como “verificado”.</small>',8000)}
     else toast('⚠️ '+esc(e.message),6000)}
@@ -880,8 +953,8 @@ function renderGate(msg){
     <p class="hint" style="margin-top:12px">Num aparelho novo ou com a sessão expirada pedimos sempre a palavra-passe. Esqueceste-a? Vê o SETUP.md (secção “Recuperar o acesso”).</p></div></div>`;
   const f=$('#loginForm');f.onsubmit=async e=>{e.preventDefault();const pw=$('#pw').value;if(!pw)return;
     $('#loginBtn').disabled=true;$('#loginBtn').innerHTML='<span class="spin"></span> A entrar';$('#loginErr').textContent='';
-    try{const r=await api('login',{password:pw});SESSION={token:r.token,exp:r.exp};LS.set(K_SESS,JSON.stringify(SESSION));boot()}
-    catch(er){$('#loginErr').textContent=er.message;$('#loginBtn').disabled=false;$('#loginBtn').textContent='Entrar';$('#pw').select()}};
+    try{const r=await api('login',{password:pw});SFX.play('unlock');SESSION={token:r.token,exp:r.exp};LS.set(K_SESS,JSON.stringify(SESSION));boot()}
+    catch(er){SFX.play('error');$('#loginErr').textContent=er.message;$('#loginBtn').disabled=false;$('#loginBtn').textContent='Entrar';$('#pw').select()}};
   setTimeout(()=>{const p=$('#pw');if(p)p.focus()},50);
 }
 function renderBoot(msg,retry){shell(false);$('#view').innerHTML=`<div class="view boot"><div>${retry?'':'<span class="spin" style="width:34px;height:34px"></span>'}<h2 style="margin-top:12px">${esc(msg||'A abrir o teu caderno…')}</h2>${retry?'<button class="btn" data-act="retryboot" style="margin-top:14px">Tentar de novo</button> <button class="btn ghost" data-act="logout" style="margin-top:14px">Sair</button>':''}</div></div>`}
@@ -901,7 +974,7 @@ function renderRibbon(){
    <div class="xpbox"><div class="xpbar"><i style="width:${Math.max(3,Math.round((s.xp-s.lo)/(s.hi-s.lo)*100))}%"></i></div>
      <div class="xplab"><span>Nível <b>${s.level}</b></span><span>${s.xp} / ${s.hi} XP</span></div></div>
    <div class="stat"><span class="flame ${s.streak?'':'cold'}">🔥</span><div>${s.streak}<small>${sub}</small></div></div>
-   <button class="btn ghost sm" data-act="theme" aria-label="Alternar tema claro/escuro">${S.theme==='night'?'☀️':'🌙'}</button></div>`;
+   <div class="row" style="gap:6px"><button class="btn ghost sm" data-act="sound" aria-label="${LOCAL.sound===false?'Ligar':'Desligar'} os sons" title="Sons">${LOCAL.sound===false?'🔇':'🔊'}</button><button class="btn ghost sm" data-act="theme" aria-label="Alternar tema claro/escuro">${S.theme==='night'?'☀️':'🌙'}</button></div></div>`;
 }
 function render(){
   if(phase!=='app'||!S)return;
@@ -914,6 +987,7 @@ function render(){
   const off=API.offline?'<div class="banner offline"><span class="big">📴</span><div><b>Sem ligação</b><br>Continuas a trabalhar; sincroniza quando a rede voltar.</div></div>':'';
   $('#view').innerHTML='<div class="view">'+off+({hoje:viewHoje,roteiro:viewRoteiro,mapa:viewMapa,bk:viewBK,trofeus:viewTrofeus,config:viewConfig}[tab])()+'</div>';
   renderTimers();
+  $$('.nimg img').forEach(i=>{const kill=()=>{const a=i.closest('.nimg');if(a)a.remove()};if(i.complete&&!i.naturalWidth)kill();else i.onerror=kill});
 }
 const cursorStep=dir=>ALL[ALL.findIndex(x=>x.n===cursor.n&&x.d===cursor.d)+dir]||null;
 const CHK='<svg viewBox="0 0 30 30"><path d="M5 16 l7 7 L26 7"/></svg>';
@@ -1058,31 +1132,52 @@ function viewMapa(){
 }
 
 /* ---- BALL KNOWLEDGE ---- */
-let BK={data:null,loading:false,err:''};
-async function loadNews(force){
-  if(BK.loading)return;if(BK.data&&BK.data.date===today()&&!force){markNews();return}
+// Arquivo permanente: cada dia fica guardado no servidor; podes navegar pelos dias anteriores.
+let BK={data:null,loading:false,err:'',date:null,days:[]};
+async function loadNews(force,date){
+  if(BK.loading)return;
+  const want=date||BK.date||today();
+  if(BK.data&&BK.data.date===want&&!force){markNews();return}
   BK.loading=true;BK.err='';if(tab==='bk')render();
-  try{BK.data=await api('news',{force:!!force},{timeout:60000});markNews()}
-  catch(e){if(!e.auth)BK.err=e.message}
+  try{const r=await api('news',{force:!!force,date:want===today()?undefined:want},{timeout:75000});BK.data=r;BK.date=r.date;BK.days=r.archive||BK.days;markNews();if(tab==='bk')SFX.play('page')}
+  catch(e){if(!e.auth){BK.err=e.message;SFX.play('error')}}
   BK.loading=false;if(tab==='bk')render();
 }
-function markNews(){if(!S||!BK.data)return;const t=TL();if(!t.news[BK.data.date]){mutate(()=>{TL().news[BK.data.date]=1;const k=Object.keys(TL().news).sort();if(k.length>200)delete TL().news[k[0]]},null,{noRender:tab!=='bk'})}}
+function markNews(){if(!S||!BK.data||BK.data.date!==today())return;const t=TL();if(!t.news[BK.data.date]){mutate(()=>{TL().news[BK.data.date]=1;const k=Object.keys(TL().news).sort();if(k.length>400)delete TL().news[k[0]]},null,{noRender:tab!=='bk'})}}
+const QS=['O quê','Quem','Quando','Onde','Porquê','Como','Impacto','Próximo passo'];
+const paras=t=>String(t||'').split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
 function viewBK(){
-  const b=BK.data;
-  const head=`<div class="page-title"><h1>🧠 Ball Knowledge do Dia</h1>${b?`<span class="chip">${fmtDate(b.date)}</span>`:''}<button class="btn sm ghost" data-act="newsrefresh" style="margin-left:auto" ${BK.loading?'disabled':''}>${BK.loading?'<span class="spin"></span> A procurar':'↻ Atualizar'}</button></div>
-    <p class="sub">Notícias reais de Data Science e IA das últimas 24 h (ou as mais recentes), escolhidas e explicadas pela IA, com link para a fonte original. Mais 1 curiosidade por dia.</p>`;
-  if(!b)return head+(BK.err?`<div class="banner bad"><span class="big">⚠️</span><div>${esc(BK.err)}</div></div>`:`<p><span class="spin"></span> A recolher as notícias de hoje…</p>`);
+  const b=BK.data,days=(BK.days||[]).slice().sort().reverse(),cur=BK.date||today(),ix=days.indexOf(cur);
+  const prev=ix>-1?days[ix+1]:days.find(d=>d<cur),next=ix>0?days[ix-1]:null;
+  const nav=`<div class="bknav"><button class="btn sm ghost" data-act="newsday" data-v="${prev||''}" ${prev&&!BK.loading?'':'disabled'} aria-label="Dia anterior">‹</button>
+    <select data-newsday aria-label="Escolher dia">${(days.includes(cur)?days:[cur,...days]).map(d=>`<option value="${d}" ${d===cur?'selected':''}>${d===today()?'Hoje · ':''}${fmtDate(d)}</option>`).join('')}</select>
+    <button class="btn sm ghost" data-act="newsday" data-v="${next||''}" ${next&&!BK.loading?'':'disabled'} aria-label="Dia seguinte">›</button>
+    ${cur!==today()?`<button class="btn sm" data-act="newsday" data-v="${today()}">Hoje</button>`:`<button class="btn sm ghost" data-act="newsrefresh" ${BK.loading?'disabled':''}>${BK.loading?'<span class="spin"></span> A procurar':'↻ Procurar novidades'}</button>`}</div>`;
+  const head=`<div class="page-title"><h1>🧠 Ball Knowledge</h1></div>
+    <p class="sub">Notícias reais de Data Science e IA publicadas nas últimas 24 h (no máximo 72 h), lidas na fonte original e explicadas: o quê, quem, quando, onde, porquê, como, impacto e próximo passo. No fim, a análise de um especialista. Tudo fica guardado por dia.</p>${nav}`;
+  if(!b||b.date!==cur)return head+(BK.err?`<div class="banner bad"><span class="big">⚠️</span><div>${esc(BK.err)}</div></div>`:`<p style="margin-top:14px"><span class="spin"></span> A ler os portais e a escrever o briefing… (pode demorar até 1 minuto)</p>`);
   const c=b.curiosity;
-  const cur=c?`<div class="sticky blue curio"><span class="lbl">💡 Curiosidade do dia · ${esc(c.tag||'')}</span><b style="font-size:21px">${esc(c.title)}</b><p style="margin-top:6px">${esc(c.text)}</p>${c.check?`<p class="hint" style="margin-top:6px">Para confirmar: ${esc(c.check)}</p>`:''}${c.ai?'<p class="hint">Gerada por IA: confirma os detalhes antes de a citares.</p>':''}</div>`:'';
-  const win=b.window===24?'últimas 24 horas':b.window===72?'últimas 72 horas (pouca novidade nas últimas 24 h)':'mais recentes disponíveis';
-  const items=(b.items||[]).map((x,i)=>`<article class="nitem"><h3>${i+1}. <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
-    <div class="meta">${esc(x.source)}${x.ts?' · há '+ago(x.ts):''}</div>
-    ${x.summary?`<p>${esc(x.summary)}</p>`:''}${x.why?`<div class="why">💼 <b>Porque importa:</b> ${esc(x.why)}</div>`:''}
+  const curio=c?`<div class="sticky blue curio"><span class="lbl">💡 Curiosidade do dia · ${esc(c.tag||'')}</span><b style="font-size:21px">${esc(c.title)}</b><p style="margin-top:6px">${esc(c.text)}</p>${c.check?`<p class="hint" style="margin-top:6px">Para confirmar: ${esc(c.check)}</p>`:''}${c.ai?'<p class="hint">Gerada por IA: confirma os detalhes antes de a citares.</p>':''}</div>`:'';
+  const win=b.window===24?'últimas 24 horas':b.window===48?'últimas 48 horas (pouca novidade nas últimas 24 h)':b.window===72?'últimas 72 horas (pouca novidade nas últimas 48 h)':'sem notícias recentes';
+  const items=(b.items||[]).map((x,i)=>`<article class="nitem">
+    ${x.image?`<a class="nimg" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener"><img src="${esc(safeUrl(x.image))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>Imagem: ${esc(x.source)}</span></a>`:''}
+    <h3>${i+1}. <a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
+    <div class="meta">${esc(x.source)}${x.ts?' · publicada '+fmtTs(x.ts)+' (há '+ago(x.ts)+')':''}</div>
+    ${x.summary?`<div class="nsum">${paras(x.summary)}</div>`:''}
+    ${x.coverage&&x.coverage.length===8?`<div class="qcov" title="Perguntas a que a fonte responde">${QS.map((q,k)=>`<span class="${x.coverage[k]?'on':''}">${x.coverage[k]?'✓':'–'} ${q}</span>`).join('')}</div>`:''}
+    ${x.why?`<div class="why">💼 <b>Para a tua carreira:</b> ${esc(x.why)}</div>`:''}
     ${x.term?`<div class="vocab" style="margin-top:8px"><span>${esc(x.term)}</span></div>`:''}
+    ${!x.ai?`<p class="hint">Resumo da IA indisponível: excerto original da fonte.</p>`:''}
     ${x.original&&x.original!==x.title?`<div class="orig">Título original: ${esc(x.original)}</div>`:''}
     <div class="orig"><a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">Ler na fonte original ↗</a></div></article>`).join('');
-  return head+cur+`<p class="hint" style="margin-bottom:10px">Janela: ${win} · ${b.items.length} notícia(s) · fontes consultadas: ${b.sourcesTried}${b.sourcesFailed&&b.sourcesFailed.length?` (sem resposta: ${esc(b.sourcesFailed.join(', '))})`:''}${b.ai?'':' · resumos automáticos indisponíveis hoje: mostramos o excerto original'}</p>`
-    +(items?`<div class="news">${items}</div>`:'<p>Sem notícias novas agora. Tenta atualizar mais tarde.</p>');
+  const a=b.analysis;
+  const an=a?`<section class="card analysis"><span class="tape"></span><span class="lbl muted">🎙️ ANÁLISE DO ESPECIALISTA</span><h2>${esc(a.title)}</h2>${paras(a.text)}
+    ${a.signals&&a.signals.length?`<h3>📈 Sinais que se confirmam</h3><ul>${a.signals.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${a.watch&&a.watch.length?`<h3>👀 O que observar</h3><ul>${a.watch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${a.advice?`<div class="why" style="margin-top:10px">🧭 <b>Para ti:</b> ${esc(a.advice)}</div>`:''}
+    <p class="hint" style="margin-top:10px">Opinião escrita por IA a partir das notícias deste dia e dos títulos dos dias anteriores.</p></section>`:'';
+  return head+`<p class="hint" style="margin:10px 0">Janela: ${win} · ${b.items.length} notícia(s) · ${b.sourcesTried} portais consultados${b.sourcesFailed&&b.sourcesFailed.length?` (sem resposta: ${esc(b.sourcesFailed.join(', '))})`:''} · gerado ${fmtTs(b.at)}</p>`
+    +(items?`<div class="news">${items}</div>`:'<p>Não há notícias publicadas nas últimas 72 h nas fontes consultadas. Tenta “Procurar novidades” mais tarde.</p>')+an+curio;
 }
 
 /* ---- TROFÉUS ---- */
@@ -1157,6 +1252,9 @@ function viewConfig(){
       <div class="sw-row"><button class="btn sm" data-act="recheck">Testar ligação</button>
       <button class="sw" data-act="push" aria-pressed="${!!LOCAL.push}" aria-label="Notificações push neste aparelho"></button><span>Push neste aparelho</span>
       ${LOCAL.push?`<button class="btn sm ghost" data-act="testpush">Enviar teste</button>`:''}</div></div>
+    <div class="card"><h3>🔊 Sons</h3><p class="muted">Sons curtos na interface e sons de celebração nos dias, semanas, marcos e conquistas (cada nível tem o seu). Guardado só neste aparelho.</p>
+      <div class="sndrow"><button class="sw" data-act="sound" aria-pressed="${LOCAL.sound!==false}" aria-label="Sons ligados"></button><span>Sons ${LOCAL.sound===false?'desligados':'ligados'}</span>
+      <input type="range" min="0" max="100" step="5" value="${Math.round((LOCAL.vol==null?.6:LOCAL.vol)*100)}" data-vol aria-label="Volume"><button class="btn sm ghost" data-act="sndtest">▶ Ouvir</button></div></div>
     <div class="card"><h3>💾 Dados</h3><p class="muted">Todo o progresso, notas, conquistas e a telemetria vivem na base de dados do servidor (revisão ${REV}). Este aparelho guarda só uma cópia de trabalho enquanto a sessão é válida.</p>
       <div class="row"><button class="btn sm" data-act="export">⬇ Exportar JSON completo</button><button class="btn ghost sm" data-act="import">Importar cópia</button><button class="btn ghost sm" data-act="reset" style="color:var(--bad)">Apagar tudo e recomeçar</button></div><input type="file" id="impfile" accept="application/json" class="sr"></div>
    </div></div>`;
@@ -1267,7 +1365,7 @@ async function openShare(kind,o){
     const ta=$('#shtxt',m);if(ta)ta.value=sh.text;const vb=$('#shverse',m);if(vb)vb.innerHTML=sh.verse?`“${esc(sh.verse.text)}”<br><b>${esc(sh.verse.ref)}</b> <small>(${esc(sh.verse.tr)})</small>`:'';
     await draw()};
   m.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='shredo'){e.stopPropagation();fetchText()}if(a.dataset.act==='shdraw'){e.stopPropagation();draw()}});
-  const shared=()=>{mutate(()=>{TL().shares=(TL().shares||0)+1;logEv('share',kind)},null,{noRender:true})};
+  const shared=()=>{SFX.play('share');mutate(()=>{TL().shares=(TL().shares||0)+1;logEv('share',kind)},null,{noRender:true})};
   await fetchText();
 }
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -1282,7 +1380,7 @@ function finishDay(ev){
   if(isLocked(key))return toast('🔒 Este dia ainda está bloqueado.');
   const req=requirements(key),d=DS(key);
   if(req.every(r=>r.ok))return concludeDay(ev,d.rv&&d.rv.pass?'validated':'verified');
-  mutate(()=>logEv('finish_blocked',req.filter(r=>!r.ok).length),null,{noRender:true});
+  mutate(()=>logEv('finish_blocked',req.filter(r=>!r.ok).length),null,{noRender:true});SFX.play('error');
   openModal(`<h2>Ainda não podes fechar o dia</h2><p class="muted">O dia seguinte só abre com o sucesso integral deste. Falta:</p>
     <ul class="req">${req.map(r=>`<li><span class="b ${r.ok?'ok':''}">${r.ok?'✓':'✗'}</span><span>${r.t}</span></li>`).join('')}</ul>
     <p class="hint" style="margin-top:12px">Dia muito difícil? Usa “10 min + 1 commit”: mantém a corrente, mas o conteúdo continua pendente.</p>`,[{t:'Voltar e completar',c:'good'}]);
@@ -1295,14 +1393,17 @@ document.addEventListener('click',e=>{
   if(phase!=='app'){if(a==='logout'){wipeLocal();renderGate()}return}
   const key=cursor?cursor.n+'-'+cursor.d:'';
   if(S){const c=TL().clicks;c[a]=(c[a]||0)+1}
-  if(MODIFY.has(a)&&key&&isLocked(key)){logEv('locked_try');return toast('🔒 Conclui primeiro S'+nextUp().n+'·D'+nextUp().d+'.')}
-  if(a==='tab')return goTab(el.dataset.v);
+  if(['open','step','gocur','tier','theme','recheck','newsday','weekly','final','mask','export','import','share'].includes(a))SFX.play('tap');
+  if(MODIFY.has(a)&&key&&isLocked(key)){logEv('locked_try');SFX.play('lock');return toast('🔒 Conclui primeiro S'+nextUp().n+'·D'+nextUp().d+'.')}
+  if(a==='tab'){SFX.play('tab');return goTab(el.dataset.v)}
+  if(a==='sound'){LOCAL.sound=LOCAL.sound===false;saveLocal();if(LOCAL.sound!==false)SFX.play('check');return render()}
   if(a==='theme')return mutate(()=>{S.theme=S.theme==='night'?'paper':'night'},e);
   if(a==='contract')return showContract();
   if(a==='open'){closeModal();cursor={n:+el.dataset.n,d:+el.dataset.d};return goTab('hoje')}
   if(a==='gocur'){const nu=nextUp();if(nu)cursor={n:nu.n,d:nu.d};return render()}
   if(a==='step'){const x=cursorStep(+el.dataset.s);if(x){cursor={n:x.n,d:x.d};render()}return}
-  if(a==='blk'){const i=+el.dataset.i;return mutate(()=>{const d=DS(key);d.b[i]=d.b[i]?0:1;if(!d.fa)d.fa=Date.now()},e)}
+  if(a==='blk'){const i=+el.dataset.i;SFX.play(DS(key).b[i]?'uncheck':'check');return mutate(()=>{const d=DS(key);d.b[i]=d.b[i]?0:1;if(!d.fa)d.fa=Date.now()},e)}
+  if(a==='energy'){SFX.play('energy')}
   if(a==='energy')return mutate(()=>{const d=DS(key);d.energy=d.energy===+el.dataset.v?0:+el.dataset.v},e);
   if(a==='timer')return timerStart(el.dataset.key,+el.dataset.blk);
   if(a==='verify')return doVerify();
@@ -1312,17 +1413,19 @@ document.addEventListener('click',e=>{
   if(a==='small'){
     const d=DS(key);
     if(!(d.ev&&d.ev.commit))return openModal('<h2>🛡️ Falta o commit</h2><p>O dia difícil exige <b>1 commit verificado</b>. Faz o commit e carrega em “Verificar commit”.</p>',[{t:'Verificar agora',c:'good',f:()=>{doVerify()}},{t:'Voltar',c:'ghost'}]);
-    return openModal('<h2>🛡️ Dia difícil</h2><p>Fizeste pelo menos <b>10 minutos</b> e <b>1 commit</b>? Então o dia conta para a corrente. O conteúdo deste dia continua pendente e o seguinte continua bloqueado.</p>',[{t:'Sim, fiz',c:'good',f:()=>{lastEv='small:'+key;mutate(()=>{const x=DS(key);x.small=1;x.smallOn=x.ev&&x.ev.date?x.ev.date:today();logEv('small_day')},e)}},{t:'Voltar',c:'ghost'}]);
+    return openModal('<h2>🛡️ Dia difícil</h2><p>Fizeste pelo menos <b>10 minutos</b> e <b>1 commit</b>? Então o dia conta para a corrente. O conteúdo deste dia continua pendente e o seguinte continua bloqueado.</p>',[{t:'Sim, fiz',c:'good',f:()=>{lastEv='small:'+key;SFX.play('small');mutate(()=>{const x=DS(key);x.small=1;x.smallOn=x.ev&&x.ev.date?x.ev.date:today();logEv('small_day')},e)}},{t:'Voltar',c:'ghost'}]);
   }
   if(a==='unsmall')return mutate(()=>{const d=DS(key);d.small=0;d.smallOn=''},e);
   if(a==='mask')return mentorAsk();
   if(a==='mgrade')return mentorGrade();
-  if(a==='ms'){const m=el.dataset.m,k=el.dataset.k;return mutate(()=>{const x=S.ms[m]||(S.ms[m]={});x[k]=x[k]?0:1},e)}
+  if(a==='ms'){const m=el.dataset.m,k=el.dataset.k;SFX.play((S.ms[m]||{})[k]?'uncheck':'check');return mutate(()=>{const x=S.ms[m]||(S.ms[m]={});x[k]=x[k]?0:1},e)}
   if(a==='share'){closeModal();const k=el.dataset.kind;return openShare(k,{n:+el.dataset.n||undefined,d:+el.dataset.d||undefined,m:el.dataset.m,id:el.dataset.id})}
   if(a==='weekly')return openWeekly(+el.dataset.n);
   if(a==='final')return openFinal();
   if(a==='tier'){tierFilter=el.dataset.v;return render()}
-  if(a==='newsrefresh')return loadNews(true);
+  if(a==='newsrefresh')return loadNews(true,today());
+  if(a==='newsday'){if(el.dataset.v){BK.date=el.dataset.v;loadNews(false,el.dataset.v);render()}return}
+  if(a==='sndtest'){const seq=['check','xp','done','badge'];seq.forEach((n,i)=>setTimeout(()=>SFX.play(n,'ouro'),i*700));return}
   if(a==='recheck'){toast('A testar...',1500);return checkApi()}
   if(a==='push')return togglePush();
   if(a==='testpush')return api('testpush',{}).then(()=>toast('Teste enviado: chega em segundos.')).catch(er=>toast('⚠️ '+esc(er.message),6000));
@@ -1348,7 +1451,7 @@ async function mentorGrade(){
   try{const r=await api('mentor',{mode:'grade',n,d,q:MENTOR.q,a:ans},{timeout:40000}),g=r.grade,q=MENTOR.q;
     MENTOR=null;
     mutate(()=>{const x=DS(key);x.mt=(x.mt||[]).concat({q:clip(q,300),a:clip(ans,700),s:g.s,at:Date.now(),fb:{verdict:clip(g.verdict,200),good:g.good.slice(0,2),miss:g.miss.slice(0,2),model:clip(g.model,500),vocab:g.vocab.slice(0,5),posture:clip(g.posture,200)}}).slice(-2);logEv('mentor',g.s)},null,{noRender:true});
-    if(g.s>=85)confetti(80,innerWidth/2,innerHeight/2);
+    if(g.s>=85)confetti(80,innerWidth/2,innerHeight/2);SFX.play(g.s>=70?'success':'mentor');
   }catch(e){toast('⚠️ '+esc(e.message),6000)}
   busy=null;render();
 }
@@ -1374,8 +1477,11 @@ document.addEventListener('input',e=>{const t=e.target;if(phase!=='app'||!S)retu
   else if(t.dataset.s){if(t.dataset.s==='start'&&!t.value)return;S[t.dataset.s]=t.value;saveSoon()}
   else if(t.dataset.gh){S.gh[t.dataset.gh]=t.value.trim();saveSoon()}
   else if(t.dataset.ms){(S.ms[t.dataset.ms]||(S.ms[t.dataset.ms]={})).reward=t.value;saveSoon()}
-  else if(t.id==='mAns'&&MENTOR)MENTOR.draft=t.value});
+  else if(t.id==='mAns'&&MENTOR)MENTOR.draft=t.value;
+  else if(t.dataset.vol!==undefined){LOCAL.vol=+t.value/100;saveLocal()}});
 document.addEventListener('change',e=>{const t=e.target;if(phase!=='app'||!S)return;
+  if(t.dataset.vol!==undefined){SFX.play('check');return}
+  if(t.dataset.newsday!==undefined){BK.date=t.value;loadNews(false,t.value);render();return}
   if(t.dataset.f){save();const nb=checkBadges(derive());if(nb.length){save();runQueue(nb.map(b=>({k:'badge',b})));renderRibbon()}}
   else if(t.dataset.gh||t.dataset.s){save();if(t.dataset.s==='start')render()}});
 
@@ -1388,7 +1494,7 @@ function showContract(){
    <label class="field"><span>O meu porquê</span><textarea id="c_why" placeholder="A razão que me faz continuar...">${esc(S.why)}</textarea></label>
    <div class="two"><label class="field"><span>Data de início</span><input id="c_start" type="date" value="${S.start}"></label><label class="field"><span>Estudo às</span><input id="c_time" type="time" value="${S.time}"></label></div>
    <div class="sig"><svg viewBox="0 0 300 64" preserveAspectRatio="none"><path d="M6 44 C 30 4, 44 60, 60 28 S 90 10, 100 40 S 130 56, 150 26 S 190 8, 200 38 S 240 50, 292 18"/></svg></div><small class="muted">Assinatura</small>`,
-   [{t:'Assinar e começar 🚀',c:'good',f:()=>{S.name=$('#c_name').value.trim();S.why=$('#c_why').value.trim();S.start=$('#c_start').value||today();S.time=$('#c_time').value||'19:00';S.signed=true;save();render();confetti(160,innerWidth/2,innerHeight/2);toast('Contrato assinado. O teu primeiro passo demora 20 minutos.',5000);return true}}]);
+   [{t:'Assinar e começar 🚀',c:'good',f:()=>{S.name=$('#c_name').value.trim();S.why=$('#c_why').value.trim();S.start=$('#c_start').value||today();S.time=$('#c_time').value||'19:00';S.signed=true;save();render();confetti(160,innerWidth/2,innerHeight/2);SFX.play('done');toast('Contrato assinado. O teu primeiro passo demora 20 minutos.',5000);return true}}]);
 }
 
 /* ====================== arranque ====================== */

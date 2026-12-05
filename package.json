@@ -1,6 +1,6 @@
 {
   "name": "caderno-ds",
-  "version": "4.0.0",
+  "version": "4.2.0",
   "private": true,
   "description": "Caderno gamificado de Data Science e IA: aprendizagem adaptativa com telemetria, mentor de carreira por IA, notícias diárias, conquistas, sincronização multi-dispositivo e acesso por palavra-passe (tudo grátis)",
   "scripts": {

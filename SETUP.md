@@ -51,18 +51,20 @@ Vercel → o teu projeto → **Settings → Environment Variables.** Podes colar
 | `APP_KEY` `SESSION_SECRET` `APP_PASSWORD_HASH` `VAPID_PUBLIC_KEY` `VAPID_PRIVATE_KEY` `VAPID_SUBJECT` | do passo 1 |
 | `UPSTASH_REDIS_REST_URL` `UPSTASH_REDIS_REST_TOKEN` | do passo 3 |
 
-## Passo 5 — IA grátis (validação, mentor, resumos, notícias) (3 min)
-1. Abre [aistudio.google.com/apikey](https://aistudio.google.com/apikey), entra com a tua conta Google e carrega **Create API key**. Não ligues faturação.
-2. Na Vercel acrescenta `GEMINI_API_KEY` = a chave.
-3. *(Recomendado)* `GITHUB_TOKEN`, para o GitHub não te limitar a 60 pedidos/hora: GitHub → Settings → Developer settings → **Fine-grained tokens → Generate**. *Only select repositories* → `daily-challenges`. Permissão **Contents: Read-only**. Acrescenta-o como `GITHUB_TOKEN`.
-4. Vercel → **Deployments → ⋯ → Redeploy.**
+## Passo 5 — IA grátis em cadeia (validação, mentor, resumos, notícias) (5 min)
+A app usa **vários fornecedores grátis em cadeia**: cada modelo tem a sua própria quota, e quando um esgota (erro 429) o pedido passa logo ao seguinte. Quanto mais chaves puseres, mais difícil é ficares sem IA. Nenhum pede cartão.
 
-Notas sobre a IA:
-- O servidor tenta `gemini-2.5-flash-lite` e, se falhar ou esgotar, `gemini-2.5-flash`. Os modelos grátis do Google mudam com o tempo: se um desaparecer, define `AI_MODEL` com um modelo que o AI Studio mostre como grátis (aceita vários, separados por vírgula).
-- Alternativa grátis: `GROQ_API_KEY` (console.groq.com/keys). Qualquer API compatível com OpenAI serve com `AI_API_KEY`, `AI_BASE_URL` e `AI_MODEL`.
-- No plano grátis a Google pode usar os pedidos para melhorar os produtos dela. Não ponhas segredos nem dados pessoais nos teus commits.
-- A mesma nota com o mesmo código fica em cache: repetir "Validar" sem mexer no código não gasta quota.
-- Há dois tetos diários que protegem a quota grátis: `AI_DAILY_LIMIT` (validações de código, 15) e `AI_EXTRA_LIMIT` (resumos, mentor, partilha e notícias, 40). Se a IA falhar ou esgotar, a partilha usa um texto calculado a partir dos teus números e as notícias mostram o excerto original.
+| Variável na Vercel | Onde se cria | Modelos que a app usa |
+|---|---|---|
+| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | gemini-2.5-flash, 2.5-flash-lite, 2.0-flash, 2.0-flash-lite |
+| `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | gpt-oss-120b, llama-3.3-70b, gpt-oss-20b, llama-3.1-8b |
+| `OPENROUTER_API_KEY` (opcional) | [openrouter.ai/keys](https://openrouter.ai/keys) | llama-3.3-70b `:free` |
+
+- **Qualidade primeiro onde conta**: validar código, resumos, balanço final e avaliar entrevistas começam pelos modelos mais fortes. Notícias e textos de partilha começam pelos intermédios e deixam os mais pequenos para último recurso.
+- Um modelo que esgota fica em pausa (1 minuto, ou 3 horas se for a quota diária) e um modelo que já não existe é saltado, sem perder tempo.
+- Os nomes dos modelos mudam com o tempo. Se o teu painel do AI Studio ou do Groq mostrar modelos mais recentes, põe-nos em `GEMINI_MODELS` / `GROQ_MODELS` (separados por vírgulas, o primeiro é o preferido).
+- A mesma nota com o mesmo código fica em cache, e cada resumo semanal só é refeito se houver dados novos: repetir não gasta quota.
+- `AI_DAILY_LIMIT` (50) e `AI_EXTRA_LIMIT` (150) são só tetos de segurança da app; podes subi-los. O excerto original das notícias e o texto de partilha calculado só aparecem se **todos** os modelos da cadeia falharem.
 
 ## Passo 6 — Confirmar que está tudo certo (1 min)
 No computador:
@@ -107,10 +109,13 @@ Tudo o que fazes é guardado no servidor num único JSON (`cds:state`): progress
 | Troféus → 📊 | Balanço executivo final (abre quando fechas os 156 dias, mesmo antes das 26 semanas): resumo, conquista final com nome próprio, eficiência (ritmo, precisão, superação, antecipação) e pitch de 60 s. |
 | 📤 Partilhar | Cartão **3:4 (1080×1440)** com texto na 1.ª pessoa e um versículo escolhido para o teu momento (foco, disciplina, desânimo ou vitória). A IA só escolhe entre 42 versículos curados (Almeida Revista e Corrigida): não pode inventar citações. Podes editar o texto. |
 | Hoje → 🎙️ Mentor | Pergunta de entrevista sobre o tema do dia (nos dias de projeto, pede-te para defender decisões), nota, resposta de referência, vocabulário e dica de postura. |
-| 🧠 Ball Knowledge | 1 a 5 notícias reais das últimas 24 h (ou 72 h, se houver poucas), recolhidas de feeds públicos (TechCrunch, The Verge, MIT Technology Review, VentureBeat, Hugging Face, Google, OpenAI, KDnuggets, Hacker News, Google Notícias), resumidas em português com o link original. Mais 1 curiosidade por dia (primeiro de um banco verificado). Preparadas pelo cron às 07:00. |
+| 🧠 Ball Knowledge | 1 a 5 notícias **reais** publicadas nas últimas 24 h (alarga para 48 h e no máximo 72 h só se houver poucas; notícias sem data ficam de fora), de portais como TechCrunch, The Verge, MIT Technology Review, VentureBeat, The Guardian, Wired, Hugging Face, Google, OpenAI, KDnuggets e Hacker News. Para cada uma, o servidor abre o **artigo original**, mostra a **imagem do portal** (com crédito e link) e a IA escreve um resumo executivo em prosa que responde a **o quê, quem, quando, onde, porquê, como, impacto e próximo passo** só com o que a fonte diz (o que a fonte não diz aparece como "não divulgado", e os chips ✓/– mostram que perguntas a fonte cobre). No fim, a **Análise do especialista** liga as notícias do dia às dos dias anteriores. Mais 1 curiosidade por dia. **Cada dia fica guardado**: navega com ‹ › ou escolhe a data. O cron prepara o briefing às 07:00. |
 
 ### Projetos com casos de mercado
 Os 11 projetos trazem um **Caso A** (evento real, com ano, pioneiro, organização, solução, vantagem competitiva e fontes) e um **Caso B** (simulação para estudo, claramente marcada, com estatísticas reais de mercado e projeções com fonte, alternativas usadas no mercado e desafios extra).
+
+### Sons
+Todos os sons são gerados no próprio navegador (sem ficheiros): toques curtos nos botões e marcações, e celebrações para dia concluído, dia pequeno, semana, marco, subida de nível e conquistas (cada nível, de Micro a Lendária, tem o seu som). Liga/desliga no 🔊 da barra de cima ou em Definições → Sons, com volume. A preferência fica em cada aparelho.
 
 ### Conquistas
 52 conquistas em 6 níveis (Micro, Bronze, Prata, Ouro, Épica, Lendária), cada uma com nome, ícone e animação próprios, e XP por nível. Premeiam consistência (correntes), notas altas, velocidade (vários dias num dia, semanas relâmpago, avanço sobre o plano) e superação (Fénix: reprovar e depois passar; Escalador: dificuldades registadas que acabaram aprovadas; Regresso; Depósito na Reserva).
@@ -172,4 +177,4 @@ Troféus → "Partilhar o meu progresso", 📤 em cada conquista, ou o botão qu
 | Vinhas da versão anterior | entra no aparelho onde tinhas o progresso: é copiado sozinho para o servidor |
 
 ## Testar o código (opcional)
-`npm test` corre 41 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).
+`npm test` corre 50 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).

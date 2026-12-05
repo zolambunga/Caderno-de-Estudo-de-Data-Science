@@ -15,6 +15,7 @@ const run = c => {
   if (O === 'SET') { if (a.includes('NX') && db.has(k)) return null; db.set(k, a[0]); const i = a.indexOf('EX'); if (i > -1) ttl.set(k, +a[i + 1]); return 'OK'; }
   if (O === 'EXISTS') return db.has(k) ? 1 : 0;
   if (O === 'DEL') { let n = 0; [k, ...a].forEach(x => { if (db.delete(x)) n++; }); return n; }
+  if (O === 'INCRBY') { db.set(k, String((+db.get(k) || 0) + +a[0])); return +db.get(k); }
   if (O === 'INCR') { db.set(k, String((+db.get(k) || 0) + 1)); return +db.get(k); }
   if (O === 'EXPIRE') { ttl.set(k, +a[0]); return 1; }
   if (O === 'TTL') return ttl.has(k) ? ttl.get(k) : -1;
@@ -37,7 +38,9 @@ const AI_JSON = prompt => {
   if (prompt.includes('partilhar nas redes')) { const m = prompt.match(/APENAS entre estes ids: ([^\s(]+)/); return { texto: 'Dia 2 de 156: o slicing já não me assusta.', versiculo_id: m ? m[1] : 'x' }; }
   if (prompt.includes('UMA pergunta de entrevista')) return { pergunta: 'Qual a diferença entre lista e tupla?', tipo: 'conceito', o_que_avalio: ['mutabilidade', 'uso', 'clareza'] };
   if (prompt.includes('avalia a resposta')) return { nota: 82, veredicto: 'Boa', fortes: ['clareza'], faltou: ['hashable'], resposta_modelo: 'Listas são mutáveis...', vocabulario: ['hashable'], postura: 'Dá um exemplo.' };
-  if (prompt.includes('<noticias>')) return { itens: [{ i: 0, titulo: 'Novo modelo aberto', resumo: 'Resumo.', porque_importa: 'Importa.', termo: 'open weights' }, { i: 99, titulo: 'inventada' }] };
+  if (prompt.includes('escolhe entre 1 e 5')) return { escolhidas: [0, 99, 0] };
+  if (prompt.includes('resumo executivo desta notícia')) return { titulo: 'Novo modelo aberto', resumo: 'O laboratório X lançou ontem um LLM aberto, disponível no Hugging Face.\n\nA empresa diz que o objetivo é baixar custos; o próximo passo é a versão maior, sem data divulgada.', para_a_carreira: 'Importa.', termo: 'open weights', cobertura: [true, true, true, true, true, true, true, false] };
+  if (prompt.includes('Análise do especialista')) return { titulo: 'Os modelos abertos estão a apertar os fechados', analise: 'Parágrafo um com bastante texto para passar o mínimo de caracteres exigido pela validação da análise do especialista.\n\nParágrafo dois com mais contexto de mercado e implicações para quem trabalha com dados.\n\nParágrafo três com conselho.', sinais: ['a', 'b', 'c'], o_que_observar: ['x'], para_ti: 'Aprende a servir modelos abertos.' };
   return { pass: true, score: 88, verdict: 'ok', met: ['a'], missing: [], tips: [] };
 };
 global.fetch = async (url, opt = {}) => {
@@ -45,8 +48,11 @@ global.fetch = async (url, opt = {}) => {
   if (u.startsWith('http://redis.mock')) { const b = JSON.parse(opt.body); return u.endsWith('/pipeline') ? res(b.map(c => ({ result: run(c) }))) : res({ result: run(b) }); }
   if (u.includes('api.github.com') && u.includes('/commits?')) { ghCalls++; return res(global.__commits || []); }
   if (u.includes('api.github.com')) return res({ files: [{ filename: 'a.py', status: 'added', additions: 3, deletions: 0, patch: '+print(1)' }] });
+  if (u.includes('api.groq.com')) { aiCalls++; global.__groq = (global.__groq || 0) + 1; const b = JSON.parse(opt.body); return res({ choices: [{ message: { content: JSON.stringify(AI_JSON(b.messages[1].content)) } }] }); }
+  if (u.includes('generativelanguage') && global.__gem429) return res({ error: { message: 'Quota exceeded for requests per day' } }, 429);
   if (u.includes('generativelanguage')) { aiCalls++; const p = JSON.parse(opt.body).contents[0].parts[0].text; return res({ candidates: [{ content: { parts: [{ text: JSON.stringify(AI_JSON(p)) }] } }] }); }
-  if (u === 'https://feeds.mock/a.xml') return res(rss([['Open model with new LLM weights released', 'https://news.example/a1', now - 3600e3, 'A lab released an open LLM.'], ['Recipe for cake', 'https://news.example/x', now - 3600e3, 'Flour and eggs']]));
+  if (u === 'https://feeds.mock/a.xml') return res(rss([['Open model with new LLM weights released', 'https://news.example/a1', now - 3600e3, 'A lab released an open LLM.'], ['Recipe for cake', 'https://news.example/x', now - 3600e3, 'Flour and eggs'], ['Old AI model story from last week', 'https://news.example/old', now - 9 * 864e5, 'An AI model, old news']]));
+  if (u === 'https://news.example/a1') return res('<html><head><meta property="og:image" content="https://news.example/img/hero.jpg"></head><body><nav>menu</nav><article><p>' + 'O laboratório X lançou ontem um modelo de linguagem aberto com pesos públicos no Hugging Face. '.repeat(5) + '</p><p>' + 'A empresa afirma que quer reduzir custos de inferência para programadores em todo o mundo. '.repeat(4) + '</p></article></body></html>');
   if (u === 'https://feeds.mock/b.xml') return res('nada', 500);
   throw new Error('fetch inesperado ' + u);
 };
@@ -126,9 +132,19 @@ const main = (async () => {
 
   /* --- notícias --- */
   const nw = await call('news', {}, S);
-  ok(nw.code === 200 && nw.items.length === 1 && nw.items[0].link === 'https://news.example/a1' && nw.items[0].summary === 'Resumo.', 'Ball Knowledge: só notícias relevantes, link da fonte original, índice inventado ignorado');
+  const it = nw.items && nw.items[0];
+  ok(nw.code === 200 && nw.items.length === 1 && it.link === 'https://news.example/a1', 'Ball Knowledge: só notícias relevantes e recentes; índice inventado e repetido ignorados');
+  ok(it.image === 'https://news.example/img/hero.jpg' && it.fromArticle && it.summary.includes('\n\n'), 'imagem original do portal (og:image) + resumo escrito a partir do artigo');
+  ok(nw.analysis && nw.analysis.text.length > 200 && nw.analysis.signals.length === 3, 'análise do especialista no fim do briefing');
   ok(nw.sourcesFailed.includes('Feed B') && nw.curiosity && nw.curiosity.id === 'samuel59', 'feed em baixo não parte nada; curiosidade do banco curado');
+  ok(!JSON.stringify(nw.items).includes('news.example/old'), 'notícia com mais de 72 h nunca entra');
   ok((await call('news', {}, S)).cached === true, 'briefing do dia em cache');
+  const yesterday = core.addDays(today.date, -1);
+  db.set(core.K.news(yesterday), JSON.stringify({ at: 1, items: [{ title: 'Ontem', link: 'https://x/ontem', original: 'Ontem' }], curiosity: { title: 'c' } }));
+  db.set(core.K.newsIndex, JSON.stringify([today.date, yesterday]));
+  const old = await call('news', { date: yesterday }, S);
+  ok(old.code === 200 && old.items[0].title === 'Ontem' && old.archive.length === 2, 'arquivo: briefings de dias anteriores continuam disponíveis');
+  ok((await call('news', { date: '2020-01-01' }, S)).code === 404, 'dia sem briefing → 404');
 
   /* --- exportar / sessões / palavra-passe --- */
   const ex = await call('export', {}, S);
@@ -169,4 +185,19 @@ const main = (async () => {
   await call('save', { base: st.rev, data: { start, tz: 'Africa/Luanda', days, activity, tele: {}, meta: {} } }, S);
   const f = await call('final', {}, S);
   ok(f.code === 200 && f.report.conquista.nome && f.report.metricas.fim.dias_de_antecipacao > 0, 'balanço final: conquista + eficiência (' + (f.report.metricas.fim && f.report.metricas.fim.dias_de_antecipacao) + ' dias de antecipação)');
+})();
+
+// cadeia de IAs grátis: Gemini sem quota → Groq responde
+(async () => {
+  await main; await new Promise(r => setTimeout(r, 300));
+  const ai = require('../lib/ai');
+  process.env.GROQ_API_KEY = 'fake-groq';
+  ok(ai.info().provider === 'gemini + groq' && ai.chain().length === 8, 'cadeia com 2 fornecedores e 8 modelos');
+  ok(ai.chain().filter(x => true).sort((a, b) => b.q - a.q)[0].q === 3, 'pedidos exigentes começam por um modelo forte');
+  global.__gem429 = true;
+  const r = await ai.generateJSON({ system: 's', user: 'resumo semanal', quality: 'high' });
+  ok(r.model.startsWith('groq:') && r.data.titulo, 'Gemini esgotado → passa ao Groq (' + r.model + ')');
+  const g = global.__groq; await ai.generateJSON({ system: 's', user: 'resumo semanal' });
+  ok(global.__groq === g + 1, 'modelos esgotados ficam em pausa e não se repetem');
+  delete process.env.GROQ_API_KEY; global.__gem429 = false; ai._cooldown.clear();
 })();

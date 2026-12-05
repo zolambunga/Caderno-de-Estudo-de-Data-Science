@@ -11,8 +11,8 @@ const content = require('../lib/content');
 const { planTick } = require('../lib/plan');
 const { K, redis, pipe, getJSON, setJSON, toObj, sha, subId, json, parse } = core;
 
-const AI_LIMIT = () => Math.max(1, parseInt(process.env.AI_DAILY_LIMIT, 10) || 15);        // validações de código
-const AI_EXTRA = () => Math.max(1, parseInt(process.env.AI_EXTRA_LIMIT, 10) || 40);        // resumos, mentor, partilha, notícias
+const AI_LIMIT = () => Math.max(1, parseInt(process.env.AI_DAILY_LIMIT, 10) || 50);        // validações de código
+const AI_EXTRA = () => Math.max(1, parseInt(process.env.AI_EXTRA_LIMIT, 10) || 150);        // resumos, mentor, partilha, notícias
 const MAX_STATE = 900000;
 const tryParse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
 const loadSubs = async () => ((await redis(['HVALS', K.subs])) || []).map(v => { const o = tryParse(v); return o && o.sub; }).filter(Boolean);
@@ -25,10 +25,10 @@ async function loadState() {
   return { data: parse(raw, null), rev: Number(rev) || 0, settings: parse(rs, {}) };
 }
 const todayIn = tz => core.localParts(new Date(), tz || 'Africa/Luanda').date;
-async function aiBudget() {
-  if (!ai.info().ok) throw err(503, 'IA não configurada: define GEMINI_API_KEY na Vercel (grátis). Vê SETUP.md, passo 5.');
+async function aiBudget(n = 1) {
+  if (!ai.info().ok) throw err(503, 'IA não configurada: define GEMINI_API_KEY e GROQ_API_KEY na Vercel (grátis). Vê SETUP.md, passo 5.');
   const d = todayIn();
-  const [used] = await pipe([['INCR', K.quota2(d)], ['EXPIRE', K.quota2(d), '172800']]);
+  const [used] = await pipe([['INCRBY', K.quota2(d), String(n)], ['EXPIRE', K.quota2(d), '172800']]);
   if (Number(used) > AI_EXTRA()) throw err(429, `Limite diário de ${AI_EXTRA()} pedidos de IA atingido (protege a quota grátis). Amanhã há mais.`);
 }
 async function statusInfo(who) {
@@ -210,16 +210,31 @@ A.mentor = async (req, body) => {
 };
 A.news = async (req, body) => {
   const st = await getJSON(K.settings, {}), today = todayIn(st.tz);
-  const cached = await getJSON(K.news(today), null);
-  if (cached && !(body.force && Date.now() - cached.at > 2 * 3600e3)) return { ok: true, date: today, ...cached, cached: true };
-  return { ok: true, date: today, ...(await buildNews(today)) };
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : today;
+  const cached = await getJSON(K.news(date), null);
+  if (date !== today) {
+    if (!cached) throw err(404, 'Não há briefing guardado para esse dia.');
+    return { ok: true, date, ...cached, cached: true, archive: await getJSON(K.newsIndex, []) };
+  }
+  if (cached && !(body.force && Date.now() - cached.at > 2 * 3600e3)) return { ok: true, date, ...cached, cached: true, archive: await getJSON(K.newsIndex, []) };
+  const n = await buildNews(today, cached);
+  return { ok: true, date: today, ...n, archive: await getJSON(K.newsIndex, []) };
 };
-async function buildNews(today) {
-  const used = await getJSON(K.curio, []);
-  let aiOk = true; try { await aiBudget(); } catch (e) { aiOk = false; }
-  const n = await news.build({ usedCurio: used, aiOk });
-  const cmds = [['SET', K.news(today), JSON.stringify(n), 'EX', String(8 * 86400)]];
-  if (n.curiosity && n.curiosity.id && !used.includes(n.curiosity.id)) cmds.push(['SET', K.curio, JSON.stringify([...used, n.curiosity.id].slice(-400))]);
+A.newsdays = async () => ({ ok: true, days: await getJSON(K.newsIndex, []) });
+// Gera o briefing do dia e guarda-o no arquivo permanente (cds:news:<data> + índice de datas).
+async function buildNews(today, existing) {
+  const [usedRaw, idxRaw] = await pipe([['GET', K.curio], ['GET', K.newsIndex]]);
+  const used = parse(usedRaw, []), idx = parse(idxRaw, []);
+  const prevDates = idx.filter(d => d < today).slice(0, 7);
+  const prev = prevDates.length ? (await pipe(prevDates.map(d => ['GET', K.news(d)]))).map(x => parse(x, null)).filter(Boolean) : [];
+  const exclude = new Set(), history = [];
+  prev.forEach(p => (p.items || []).forEach(it => { exclude.add(it.link); exclude.add(news.norm(it.original || it.title)); history.push(it.title); }));
+  let aiOk = true; try { await aiBudget(8); } catch (e) { aiOk = false; }      // seleção + 5 resumos + análise + curiosidade
+  const n = await news.build({ usedCurio: used, aiOk, exclude, history });
+  if (existing && existing.items && existing.items.length && (!n.items.length || (existing.ai && !n.ai))) return existing;   // nunca piora o que já havia
+  if (existing && existing.curiosity) n.curiosity = existing.curiosity;                                                    // 1 curiosidade por dia
+  const cmds = [['SET', K.news(today), JSON.stringify(n)], ['SET', K.newsIndex, JSON.stringify([today, ...idx.filter(d => d !== today)].sort().reverse().slice(0, 2000))]];
+  if (n.curiosity && n.curiosity.id && !used.includes(n.curiosity.id)) cmds.push(['SET', K.curio, JSON.stringify([...used, n.curiosity.id].slice(-2000))]);
   await pipe(cmds);
   return n;
 }
@@ -277,7 +292,7 @@ A.cron = async () => {
     }
     await dropDead([...new Set(dead)]);
   }
-  if (newFlags.includes('news')) { try { await buildNews(today); extra.push('news'); } catch (e) { extra.push('news-erro'); } }
+  if (newFlags.includes('news')) { try { if (!(await getJSON(K.news(today), null))) await buildNews(today); extra.push('news'); } catch (e) { extra.push('news-erro'); } }
   return { ok: true, planned: plan.sends.map(s => s.id), sent, skipped, githubError: ghError, extra };
 };
 
