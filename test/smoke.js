@@ -39,6 +39,16 @@ const AI_JSON = prompt => {
   if (prompt.includes('partilhar nas redes')) { const m = prompt.match(/APENAS entre estes ids: ([^\s(]+)/); return { texto: 'Dia 2 de 156: o slicing já não me assusta.', versiculo_id: m ? m[1] : 'x' }; }
   if (prompt.includes('UMA pergunta de entrevista')) return { pergunta: 'Qual a diferença entre lista e tupla?', tipo: 'conceito', o_que_avalio: ['mutabilidade', 'uso', 'clareza'] };
   if (prompt.includes('avalia a resposta')) return { nota: 82, veredicto: 'Boa', fortes: ['clareza'], faltou: ['hashable'], resposta_modelo: 'Listas são mutáveis...', vocabulario: ['hashable'], postura: 'Dá um exemplo.' };
+  if (prompt.includes('cria flashcards')) return { cartoes: [{ q: 'O que faz o slicing s[1:3]?', a: 'Devolve os caracteres das posições 1 e 2.', origem: '1-1' }, { q: 'Diferença entre lista e tupla?', a: 'Lista é mutável; tupla é imutável.', origem: 'termo', termo: 'tupla' }] };
+  if (prompt.includes('quiz de 10 perguntas')) return { perguntas: Array.from({ length: 10 }, (_, i) => ({ q: 'Pergunta ' + i, op: ['a', 'b', 'c', 'd'], certa: i % 4, tema: i < 5 ? 'listas' : 'slicing', explica: 'porque sim' })) };
+  if (prompt.includes('dia de reforço')) return { titulo: 'Reforço: slicing', explicacoes: [{ tema: 'slicing', texto: 'É como cortar uma fatia.' }], exercicios: ['e1', 'e2', 'e3'], mini_projeto: 'mp', criterio: 'c' };
+  if (prompt.includes('prepara uma entrevista')) return { perguntas: ['teoria', 'teoria', 'caso prático', 'comportamental', 'defesa de projeto'].map((t, i) => ({ tipo: t, q: 'Q' + i + ' sobre listas', avalio: ['a', 'b', 'c'] })) };
+  if (prompt.includes('avalia esta resposta de entrevista')) return { nota: prompt.includes('<voz>') ? 64 : 80, conteudo: 82, comunicacao: prompt.includes('<voz>') ? 55 : 78, veredicto: 'ok', fortes: ['a'], faltou: ['b'], resposta_modelo: 'm', vocabulario: ['v'], dica_comunicacao: prompt.includes('<voz>') ? 'Corta o "tipo".' : 'Estrutura.' };
+  if (prompt.includes('fecho de uma entrevista')) return { parecer: 'Bom.', decisao: 'talvez', prioridade: 'comunicação', pontos_fortes: ['clareza'] };
+  if (prompt.includes('gera um CV')) return { titulo_profissional: 'Junior Data Scientist', resumo: 'r', competencias: ['Python', 'SQL'], projetos: [{ nome: 'FinTrack', linha: 'l', bullets: ['b'] }], formacao: ['f'], palavras_chave_em_falta: ['Docker'] };
+  if (prompt.includes('revisão profunda de portfólio')) return { score: 72, criterios: { readme: 60, estrutura: 80, qualidade: 75, testes: 70, reprodutibilidade: 50, resultados: 80, historico: 70 }, veredicto: 'Quase pronto.', melhorias: [{ prioridade: 'alta', acao: 'Adicionar requirements.txt', porque: 'reprodutibilidade' }], destaques: ['testes existem'] };
+  if (prompt.includes('post de LinkedIn')) return { post: 'Construí o FinTrack...\n\n#datascience', gancho_alternativo: 'g' };
+  if (prompt.includes('página de carreiras')) return { organizacao: 'Banco Exemplo', vagas: [{ titulo: 'Analista de Dados Sénior', link: 0, local: 'Luanda', prazo: '31/12', resumo: 'BI e SQL' }, { titulo: 'Inventada', link: 99 }] };
   if (prompt.includes('filtro de qualidade')) return { avaliacao: [{ i: 0, relevancia: 5, impacto: 4, novidade: 4, credibilidade: 4, motivo: 'Lançamento concreto de um LLM aberto.' }], escolhidas: [0, 99, 0] };
   if (prompt.includes('resumo executivo desta notícia') && global.__failItem > 0) { global.__failItem--; return { titulo: 'x', resumo: 'curto' }; }
   if (prompt.includes('resumo executivo desta notícia')) return { titulo: 'Novo modelo aberto', resumo: 'O laboratório X lançou ontem um LLM aberto, disponível no Hugging Face.\n\nA empresa diz que o objetivo é baixar custos; o próximo passo é a versão maior, sem data divulgada.', para_a_carreira: 'Importa.', termo: 'open weights', cobertura: [true, true, true, true, true, true, true, false] };
@@ -48,8 +58,21 @@ const AI_JSON = prompt => {
 global.fetch = async (url, opt = {}) => {
   const u = String(url), res = (b, s = 200) => ({ ok: s < 400, status: s, json: async () => b, text: async () => (typeof b === 'string' ? b : JSON.stringify(b)) });
   if (u.startsWith('http://redis.mock')) { const b = JSON.parse(opt.body); return u.endsWith('/pipeline') ? res(b.map(c => ({ result: run(c) }))) : res({ result: run(b) }); }
+  if (u.includes('api.github.com/repos/eu/fintrack/git/trees')) return res({ tree: [{ path: 'README.md', type: 'blob', size: 900 }, { path: 'src/fintrack.py', type: 'blob', size: 2000 }, { path: 'tests/test_fintrack.py', type: 'blob', size: 600 }] });
+  if (u.includes('api.github.com/repos/eu/fintrack/contents/')) return res({ content: Buffer.from('# FinTrack\nDeteção de despesas atípicas com IQR').toString('base64') });
+  if (u.includes('api.github.com/repos/eu/fintrack/commits')) return res([{ commit: { message: 'feat: IQR por categoria', committer: { date: new Date().toISOString() } } }]);
+  if (u.includes('api.github.com/repos/eu/fintrack')) return res({ default_branch: 'main', html_url: 'https://github.com/eu/fintrack', description: 'FinTrack' });
   if (u.includes('api.github.com') && u.includes('/commits?')) { ghCalls++; return res(global.__commits || []); }
   if (u.includes('api.github.com')) return res({ files: [{ filename: 'a.py', status: 'added', additions: 3, deletions: 0, patch: '+print(1)' }] });
+  if (u.startsWith('https://boards-api.greenhouse.io/v1/boards/acmeai/jobs')) return res({ jobs: [{ id: 11, title: 'Machine Learning Engineer', company_name: 'AcmeAI', location: { name: 'Remote - EMEA' }, absolute_url: 'https://job-boards.greenhouse.io/acmeai/jobs/11', first_published: new Date(now).toISOString(), content: '&lt;p&gt;Python, PyTorch, SQL&lt;/p&gt;' }, { id: 12, title: 'Office Manager', location: { name: 'SF' }, absolute_url: 'https://job-boards.greenhouse.io/acmeai/jobs/12' }] });
+  if (u.startsWith('https://api.ashbyhq.com/posting-api/job-board/lab')) return res({ jobs: [{ id: 'a1', title: 'Data Scientist', location: 'London', isRemote: false, jobUrl: 'https://jobs.ashbyhq.com/lab/a1', publishedAt: new Date(now).toISOString(), descriptionPlain: 'pandas, SQL', compensation: { compensationTierSummary: '£70K – £90K' } }] });
+  if (u.startsWith('https://api.smartrecruiters.com/v1/companies/BancoX/postings')) return res({ content: [{ id: '77', name: 'Data Analyst', releasedDate: new Date(now).toISOString(), location: { city: 'Luanda', country: 'ao' }, company: { name: 'Banco X' } }] });
+  if (u.startsWith('https://api.lever.co/v0/postings/naoexiste')) return res({ ok: false }, 404);
+  if (u.includes('himalayas.app')) return res({ jobs: [{ guid: 'h1', title: 'Junior Data Scientist', companyName: 'Acme AI', locationRestrictions: ['Worldwide'], minSalary: 60000, maxSalary: 80000, currency: 'USD', pubDate: Math.floor(now / 1000) - 86400, applicationLink: 'https://himalayas.app/jobs/h1', excerpt: 'Python, pandas, SQL, scikit-learn and Docker. English required.', categories: ['Data Science'] }] });
+  if (u.includes('remotive.com')) return res({ jobs: [{ id: 7, title: 'Marketing Manager', company_name: 'X', url: 'https://remotive.com/x', publication_date: new Date(now).toISOString(), description: 'marketing' }, { id: 8, title: 'Senior ML Engineer', company_name: 'Y', url: 'https://remotive.com/y', publication_date: new Date(now).toISOString(), tags: ['pytorch', 'mlops'], description: '7+ years building PyTorch models, Kubernetes, AWS.' }] });
+  if (u.includes('jobicy.com') || u.includes('arbeitnow.com') || u.includes('remoteok.com')) return res({ error: 'down' }, 503);
+  if (u.includes('open-hackathons-api')) return res({ hackathons: [{ id: 1, title: 'GenAI for Africa Hackathon', url: 'https://devpost.com/genai-africa', prize: '$10,000', source: 'devpost', end_date: '2027-01-20' }, { id: 2, title: 'Blockchain Jam', url: 'https://devpost.com/bc', prize: '$500' }] });
+  if (u === 'https://careers.example.ao/vagas') return res('<html><body><h1>Vagas</h1><a href="/vagas/analista-dados">Analista de Dados Sénior</a><a href="/vagas/motorista">Motorista</a></body></html>');
   if (u.includes('api.groq.com')) { aiCalls++; global.__groq = (global.__groq || 0) + 1; const b = JSON.parse(opt.body); return res({ choices: [{ message: { content: JSON.stringify(AI_JSON(b.messages[1].content)) } }] }); }
   if (u.includes('generativelanguage') && global.__gem429) return res({ error: { message: 'Quota exceeded for requests per day' } }, 429);
   if (u.includes('generativelanguage')) { aiCalls++; const p = JSON.parse(opt.body).contents[0].parts[0].text; return res({ candidates: [{ content: { parts: [{ text: JSON.stringify(AI_JSON(p)) }] } }] }); }
@@ -272,4 +295,71 @@ const main = (async () => {
   const g3 = sent.find(x => x[0] === 'gemini-3.6-flash')[1];
   ok(g3.temperature === undefined && g3.thinkingConfig.thinkingLevel === 'low', 'Gemini 3.x sem temperature e com thinkingLevel');
   global.fetch = prev;
+})();
+
+// v5.1: estudo, carreira e oportunidades
+(async () => {
+  await main; await new Promise(r => setTimeout(r, 3500));
+  const lg = await call('login', { password: 'Uma Frase Muito Boa 42!' }, { ip: '6.6.6.6' }); const S = { 'x-session': lg.token };
+  const d0 = core.localParts(new Date(), 'Africa/Luanda').date, days = {};
+  for (let d = 1; d <= 6; d++) days['1-' + d] = { b: [1, 1, 1], done: 1, grade: 'validated', doneOn: d0, learned: 'Aprendi slicing de strings e listas em Python com exemplos.', stuck: d < 3 ? 'travei no slicing com passo negativo' : '', rv: { pass: d > 1, score: d === 1 ? 60 : 85, tries: d === 1 ? 4 : 1 }, rh: d === 1 ? [{ s: 40, p: false }, { s: 50, p: false }, { s: 55, p: false }, { s: 60, p: false }] : [], u: 1 };
+  for (let n = 2; n <= 3; n++) for (let d = 1; d <= 6; d++) days[n + '-' + d] = { b: [1, 1, 1], done: 1, grade: 'validated', doneOn: d0, rv: { pass: true, score: 90 }, u: 1 };
+  const rev = (await call('state', {}, S)).rev;
+  await call('save', { base: rev, data: { v: 4, start: d0, tz: 'Africa/Luanda', gh: { user: 'eu', repo: 'daily' }, days, activity: {}, tele: {}, meta: {}, port: { 3: { repo: 'fintrack', u: 1 } }, jobPages: ['https://careers.example.ao/vagas'], prof: { name: 'Edu', email: 'e@x.ao' } } }, S);
+  let r = await callStream('cards', { keys: ['1-1', '1-2'], terms: [{ term: 'tupla', def: 'sequência imutável' }] }, S);
+  ok(r.result && r.result.cards.length === 2 && r.logs.some(m => /flashcards/.test(m)), 'flashcards gerados a partir do "Aprendi" e do glossário (com progresso em tempo real)');
+  r = await callStream('quiz', { n: 1 }, S);
+  ok(r.result && r.result.questions.length === 10 && r.result.questions[3].c === 3, 'quiz semanal: 10 perguntas de escolha múltipla');
+  r = await callStream('reinforce', { mod: 1, mode: 'check' }, S);
+  ok(r.result.items.length >= 1 && r.result.items[0].key === '1-1' && !r.result.plan, 'deteta bloqueio (nota baixa + 4 tentativas + travei) sem gastar IA');
+  r = await callStream('reinforce', { mod: 1 }, S);
+  ok(r.result.plan && r.result.plan.ex.length === 3, 'plano de reforço gerado para os temas bloqueados');
+  r = await callStream('interview', { mode: 'start' }, S);
+  ok(r.result.questions.length === 5 && r.result.questions[3].type === 'comportamental', 'entrevista estruturada: 5 perguntas (teoria, caso, comportamental, defesa)');
+  const g1 = (await callStream('interview', { mode: 'grade', q: 'Q0', type: 'teoria', a: 'Uma lista é mutável e uma tupla não, por isso a tupla pode ser chave de dicionário.' }, S)).result.grade;
+  const g2 = (await callStream('interview', { mode: 'grade', q: 'Q1', type: 'teoria', a: 'Tipo, basicamente, uma lista é tipo mutável e a tupla não, tipo isso.', voice: { words: 14, secs: 9, wpm: 93, fillers: { tipo: 3, basicamente: 1 }, pauses: 2 } }, S)).result.grade;
+  ok(g1.s === 80 && g2.s === 64 && g2.tip.includes('tipo'), 'resposta por voz avaliada também na comunicação (muletas, ritmo, pausas)');
+  const fin = (await callStream('interview', { mode: 'finish', results: [{ ...g1, type: 'teoria' }, { ...g2, type: 'teoria' }] }, S)).result.final;
+  ok(fin.decision === 'talvez' && fin.priority, 'parecer final da entrevista');
+  r = await callStream('portfolio', { n: 3 }, S); 
+  ok(r.result.review.score === 72 && r.result.review.repo.files === 3 && r.logs.some(m => /GitHub: a ler a estrutura/.test(m)), 'revisão profunda: lê a árvore, ficheiros e commits do repositório e dá "Pronto para Portfólio"');
+  r = await callStream('linkedin', { n: 3, lang: 'pt' }, S);
+  ok(r.result.post.post.includes('FinTrack'), 'post de LinkedIn (building in public) a partir de commits e notas');
+  const jr = await callStream('jobsrun', {}, S), j = jr.result;
+  ok(j.items.some(x => x.title === 'Junior Data Scientist') && !j.items.some(x => x.title === 'Marketing Manager'), 'oportunidades: só Dados & IA');
+  const jd = j.items.find(x => x.title === 'Junior Data Scientist');
+  ok(jd.match.pct > 0 && jd.match.gaps.some(g => g.name === 'Docker' && g.week === 21) && jd.match.have.includes('Python'), 'match com o perfil real: ' + jd.match.pct + '% e lacunas com a semana do plano onde se aprendem');
+  ok(j.items.find(x => x.title === 'Senior ML Engineer').match.senior, 'deteta vagas sénior');
+  ok(j.items.some(x => x.group === 'hackathon' && /GenAI/.test(x.title)) && !j.items.some(x => /Blockchain/.test(x.title)), 'hackathons de IA com prémio; os outros ficam de fora');
+  const bank = j.items.find(x => x.source === 'Banco Exemplo');
+  ok(bank && bank.url === 'https://careers.example.ao/vagas/analista-dados' && bank.group === 'angola' && !j.items.some(x => x.title === 'Inventada'), 'páginas de carreira de Luanda: vaga extraída com o link REAL da página; links inventados recusados');
+  ok(j.failed.includes('jobicy') && j.items.length >= 3, 'fontes em baixo não partem a recolha');
+  ok(j.items.every(x => x.new), 'oportunidades marcadas como novas');
+  await call('jobsseen', { urls: [jd.url] }, S);
+  ok((await call('jobs', {}, S)).items.find(x => x.url === jd.url).new === false, 'vistas deixam de ser "novas"');
+  const cvr = (await callStream('cv', { job: jd }, S)).result.cv;
+  ok(cvr.headline && cvr.contact.email === 'e@x.ao' && cvr.match.pct === jd.match.pct, 'CV sob medida para a vaga, com os contactos do perfil');
+  const mt = T.metrics({ days, srs: { cards: { a: { q: 'x', reps: 4, lapses: 2, box: 1 } } }, quiz: { 1: { score: 70, wrong: ['slicing'] } }, iv: { hist: [{ score: 60 }, { score: 78 }] } }, d0);
+  ok(mt.retencao.taxa_acerto_pct === 50 && mt.quiz.temas_errados[0] === 'slicing' && mt.entrevistas_completas.ultima === 78, 'o mentor passa a ver o que foi esquecido (quiz, cartões) e a evolução nas entrevistas');
+})();
+
+// v6.1: quadros de vagas (ATS) lidos sem IA
+(async () => {
+  await main; await new Promise(r => setTimeout(r, 9000));
+  const J = require('../lib/jobs');
+  ok(J.atsOf('https://job-boards.greenhouse.io/anthropic').token === 'anthropic' && J.atsOf('https://jobs.ashbyhq.com/Deel').ats === 'ashby' && J.atsOf('https://apply.workable.com/huggingface/').ats === 'workable' && J.atsOf('https://jobs.smartrecruiters.com/StandardBankGroup?country=ao').country === 'ao' && !J.atsOf('https://kpmg.com/ao/pt/carreiras.html'), 'reconhece Greenhouse, Ashby, Workable e SmartRecruiters; páginas normais vão para a IA');
+  const lg = await call('login', { password: 'Uma Frase Muito Boa 42!' }, { ip: '7.7.7.7' }); const S = { 'x-session': lg.token };
+  const st = await call('state', {}, S);
+  const pages = ['https://job-boards.greenhouse.io/acmeai', 'https://jobs.ashbyhq.com/lab', 'https://jobs.smartrecruiters.com/BancoX?country=ao', 'https://jobs.lever.co/naoexiste', ...Array.from({ length: 25 }, (_, i) => 'https://empresa' + i + '.example.ao/vagas')];
+  await call('save', { base: st.rev, data: Object.assign({}, st.data, { jobPages: pages }) }, S);
+  const quota0 = +(core._db ? 0 : 0);
+  const r = (await callStream('jobsrun', { force: true }, S)).result;
+  const ml = r.items.find(x => x.title === 'Machine Learning Engineer'), ds = r.items.find(x => x.title === 'Data Scientist'), bx = r.items.find(x => x.source.startsWith('Banco X'));
+  ok(ml && ml.group === 'remote' && !r.items.some(x => x.title === 'Office Manager'), 'Greenhouse lido sem IA; só vagas de Dados & IA');
+  ok(ds && ds.salary.includes('£70K') && ds.group === 'abroad', 'Ashby traz o salário; vaga presencial fora de Angola fica em "Presencial no estrangeiro"');
+  ok(bx && bx.group === 'angola' && bx.url === 'https://jobs.smartrecruiters.com/BancoX/77', 'SmartRecruiters com filtro de país: vaga em Luanda no grupo Angola');
+  ok(r.pages.find(p => p.url.includes('naoexiste')).state === 'failed', 'quadro inexistente fica marcado com erro sem partir o resto (IA do dia já esgotada)');
+  const J2 = require('../lib/jobs'); let d2 = await J2.start({ pages: ['https://jobs.lever.co/naoexiste'], aiOk: true }); d2 = await J2.step(d2, { deadline: Date.now() + 20000 }); d2 = await J2.step(d2, { deadline: Date.now() + 20000 });
+  ok(d2.pages[0].type === 'ia' && d2.pages[0].state === 'pending' && d2.aiLeft === 19, 'se a plataforma não responder e ainda houver IA, a página passa a ser lida pela IA');
+  ok(r.pages.filter(p => p.type === 'ia' && p.state === 'skipped').length === 5, 'páginas para a IA limitadas a 20 por dia; o resto fica "saltado" e não gasta quota');
 })();

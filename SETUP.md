@@ -1,4 +1,4 @@
-# Caderno de Dados & IA v4 — instalação (≈ 25 minutos, 0 € e sem cartão)
+# Caderno de Dados & IA v6 — instalação (≈ 25 minutos, 0 € e sem cartão)
 
 A v4 transforma o caderno num sistema de aprendizagem adaptativa: **tudo vive na base de dados** (acedes de qualquer aparelho), a entrada é **protegida por palavra-passe**, e a IA lê o teu **JSON de telemetria** para escrever resumos semanais, o balanço final, textos de partilha com versículo, treino de entrevistas e o briefing diário de notícias. Tudo abaixo tem plano grátis permanente.
 
@@ -118,6 +118,11 @@ Tudo o que fazes é guardado no servidor num único JSON (`cds:state`): progress
 4. **↻ Atualizar** refaz **só** o que falhou ou falta, sem voltar a pesquisar e sem tocar no que já está pronto. Um dia completo nunca é reprocessado.
 5. **Progresso em tempo real**: o servidor envia cada passo enquanto trabalha (streaming): no Ball Knowledge aparece o "Registo do servidor"; nas outras ações de IA (validar, mentor, resumos, partilha) aparece uma consola no canto do ecrã.
 6. **Serverless**: rondas de no máximo ~42 s, um único escritor de cada vez (lock), tudo retomado a partir do que está na base de dados; as pausas dos modelos de IA esgotados também ficam no Redis, partilhadas entre execuções.
+
+### Novidades da v6: estudo, carreira e análise
+- **Estudo**: cartões de revisão espaçada (1, 3, 7 e 21 dias) criados pela IA a partir do teu “Aprendi” e do glossário; sessões de 5 minutos. **Quiz semanal** de 10 perguntas: as erradas viram cartões e o mentor vê os temas no resumo. **Glossário** com as tuas definições.
+- **Carreira**: feed diário de vagas, freelances e hackathons de Dados & IA (Himalayas, Remotive, Jobicy, Arbeitnow, RemoteOK, Open Hackathons API e, se quiseres, ReliefWeb) com a compatibilidade calculada a partir do que praticaste e as lacunas com a semana do plano onde as aprendes. Em **Definições → Páginas de carreira** cola até 80 endereços. Quadros de vagas Greenhouse, Lever, Ashby, Workable, SmartRecruiters e Workday são lidos diretamente, sem IA; as outras páginas (bancos, petrolíferas, embaixadas) são lidas pela IA, até 20 por dia, e só são aceites links que existem na página. A recolha corre sozinha todos os dias entre as 06:00 e as 07:00 (cron) e também quando abres Oportunidades. **Entrevista** de 5 perguntas com resposta escrita ou falada (ditado do Chrome/Edge: mede ritmo, muletas e pausas). **Portfólio**: revisão profunda do repositório com a pontuação “Pronto para Portfólio” e post de LinkedIn. **CV** ATS sob medida para cada vaga (preenche o perfil profissional nas Definições).
+- **Progresso**: painel com evolução das notas, horas por módulo, mapa de horas produtivas e energia × nota; previsão dinâmica da data de conclusão; dia de reforço sugerido antes de mudares de módulo quando um tema ficou mal resolvido; desafios semanais com medalhas; **Wrapped** mensal ou por ciclo com cartões 3:4.
 
 ### Projetos com casos de mercado
 Os 11 projetos trazem um **Caso A** (evento real, com ano, pioneiro, organização, solução, vantagem competitiva e fontes) e um **Caso B** (simulação para estudo, claramente marcada, com estatísticas reais de mercado e projeções com fonte, alternativas usadas no mercado e desafios extra).

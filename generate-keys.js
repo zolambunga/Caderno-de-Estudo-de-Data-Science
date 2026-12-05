@@ -1,4 +1,4 @@
-cd// Uso:  node generate-keys.js o.teu@email.com
+// Uso:  node generate-keys.js o.teu@email.com
 //       node generate-keys.js --password "a tua frase secreta comprida"   (gera APP_PASSWORD_HASH)
 // Não precisa de instalar nada, só do Node 18+.
 const crypto = require('crypto');

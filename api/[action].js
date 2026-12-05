@@ -9,11 +9,15 @@ const insights = require('../lib/insights');
 const news = require('../lib/news');
 const content = require('../lib/content');
 const { planTick } = require('../lib/plan');
+const learn = require('../lib/learn');
+const career = require('../lib/career');
+const jobs = require('../lib/jobs');
+const skills = require('../lib/skills');
 const { K, redis, pipe, getJSON, setJSON, toObj, sha, subId, json, parse } = core;
 
 const AI_LIMIT = () => Math.max(1, parseInt(process.env.AI_DAILY_LIMIT, 10) || 50);        // validações de código
 const AI_EXTRA = () => Math.max(1, parseInt(process.env.AI_EXTRA_LIMIT, 10) || 150);        // resumos, mentor, partilha, notícias
-const MAX_STATE = 900000;
+const MAX_STATE = 2000000;          // Upstash grátis aceita pedidos até 10 MB; 2 MB dá folga para flashcards e glossário
 const VERSION = require('../package.json').version;
 const tryParse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
 const loadSubs = async () => ((await redis(['HVALS', K.subs])) || []).map(v => { const o = tryParse(v); return o && o.sub; }).filter(Boolean);
@@ -82,7 +86,7 @@ A.state = async () => { const st = await loadState(); return { ok: true, rev: st
 A.save = async (req, body) => {
   if (!body.data || typeof body.data !== 'object') throw err(400, 'Estado inválido.');
   const raw = JSON.stringify(body.data);
-  if (raw.length > MAX_STATE) throw err(413, 'O estado ultrapassa 900 KB. Exporta uma cópia e contacta o suporte do projeto.');
+  if (raw.length > MAX_STATE) throw err(413, 'O estado ultrapassa 2 MB. Exporta uma cópia e contacta o suporte do projeto.');
   const cur = Number(await redis(['GET', K.rev])) || 0;
   if (Number(body.base) !== cur) {                                    // outro aparelho gravou entretanto: o cliente funde e repete
     const st = await loadState();
@@ -114,7 +118,7 @@ A.reset = async (req, body) => {
     keepSeen = [...seen].slice(-4000);
   }
   const scan = async pat => { const out = []; let cur = '0'; do { const r = await redis(['SCAN', cur, 'MATCH', pat, 'COUNT', '500']); cur = String(r[0]); out.push(...(r[1] || [])); } while (cur !== '0' && out.length < 50000); return out; };
-  const found = [...await scan('cds:ai*'), ...await scan('cds:news*'), ...await scan('cds:log:*'), ...await scan('cds:gh:*')];
+  const found = [...await scan('cds:ai*'), ...await scan('cds:news*'), ...await scan('cds:log:*'), ...await scan('cds:gh:*'), ...await scan('cds:jobs*')];
   const keys = [...new Set([K.state, K.rev, K.settings, K.progress, K.curio, K.sum('final'), ...content.plan.weeks.map(w => K.sum('w' + w.n)), ...found])];
   for (let i = 0; i < keys.length; i += 200) await redis(['DEL', ...keys.slice(i, i + 200)]);
   if (keepSeen.length) await redis(['SET', K.newsSeen, JSON.stringify(keepSeen)]);
@@ -297,6 +301,83 @@ async function saveNews(date, doc, ctx) {
   await pipe(cmds);
 }
 
+/* ====================== Estudo: flashcards, quiz, reforço ====================== */
+const needState = async () => { const st = await loadState(); if (!st.data) throw err(400, 'Ainda não há dados guardados no servidor.'); return st.data; };
+const DL = () => Date.now() + 48000;
+A.cards = async (req, body) => {
+  const data = await needState();
+  const keys = (Array.isArray(body.keys) ? body.keys : []).slice(0, 6).filter(k => data.days && data.days[k] && String(data.days[k].learned || '').trim().length >= 15);
+  const terms = (Array.isArray(body.terms) ? body.terms : []).slice(0, 10).map(t => ({ term: String(t.term || '').slice(0, 60), def: String(t.def || '').slice(0, 300) })).filter(t => t.term);
+  if (!keys.length && !terms.length) return { ok: true, cards: [] };
+  await aiBudget();
+  return { ok: true, cards: await learn.cards({ days: keys.map(k => ({ key: k, ...data.days[k] })), terms, deadline: DL() }) };
+};
+A.quiz = async (req, body) => { const data = await needState(); await aiBudget(); return { ok: true, n: Number(body.n), questions: await learn.quiz({ state: data, n: Math.round(Number(body.n)), deadline: DL() }) }; };
+A.reinforce = async (req, body) => {
+  const data = await needState(), items = learn.blocked(data, Math.round(Number(body.mod)));
+  if (body.mode === 'check' || !items.length) return { ok: true, items };
+  await aiBudget();
+  return { ok: true, items, plan: await learn.reinforce({ items, deadline: DL() }) };
+};
+
+/* ====================== Carreira ====================== */
+A.interview = async (req, body) => {
+  const data = await needState();
+  await aiBudget();
+  if (body.mode === 'start') return { ok: true, questions: await career.interviewStart({ state: data, deadline: DL() }) };
+  if (body.mode === 'grade') {
+    if (String(body.a || '').trim().length < 30) throw err(400, 'Responde com pelo menos 2 ou 3 frases: o entrevistador quer ouvir o teu raciocínio.');
+    return { ok: true, grade: await career.interviewGrade({ q: body.q, type: String(body.type || ''), a: body.a, voice: body.voice, deadline: DL() }) };
+  }
+  if (body.mode === 'finish') return { ok: true, final: await career.interviewFinish({ results: (body.results || []).slice(0, 5), deadline: DL() }) };
+  throw err(400, 'Modo inválido.');
+};
+A.cv = async (req, body) => { const data = await needState(); if (!body.job || !body.job.title) throw err(400, 'Escolhe uma vaga.'); await aiBudget(); return { ok: true, cv: await career.cv({ state: data, job: body.job, deadline: DL() }) }; };
+A.portfolio = async (req, body) => { const data = await needState(); await aiBudget(); return { ok: true, review: await career.portfolioReview({ state: data, n: Math.round(Number(body.n)), deadline: DL() }) }; };
+A.linkedin = async (req, body) => { const data = await needState(); await aiBudget(); return { ok: true, post: await career.linkedinPost({ state: data, n: Math.round(Number(body.n)), lang: body.lang, deadline: DL() }) }; };
+
+/* ---- Oportunidades (vagas, freelances, hackathons): recolha diária gravada; o match é recalculado com o teu perfil atual ---- */
+const JOBS_TTL = String(15 * 86400), MAX_PAGES = 80;
+async function jobsView(date, doc, data) {
+  const prof = skills.profile(data || {});
+  const seen = new Set(await getJSON(K.jobsSeen, []));
+  const items = jobs.finalize(doc ? doc.raw || [] : [], prof, seen, Date.now());
+  return { ok: true, date, exists: !!doc, at: doc && doc.at, pending: !!(doc && doc.pending), counts: doc && doc.counts, failed: doc && doc.failed, pages: doc && doc.pages, profile: prof, items };
+}
+A.jobs = async (req, body) => {
+  const st = await getJSON(K.settings, {}), today = todayIn(st.tz), [doc, stt] = await Promise.all([getJSON(K.jobs(today), null), loadState()]);
+  return jobsView(today, doc, stt.data);
+};
+A.jobsrun = async (req, body) => {
+  const t0 = Date.now(), L = ai.aiLog, st = await getJSON(K.settings, {}), today = todayIn(st.tz);
+  const stt = await loadState(), data = stt.data || {};
+  let doc = await getJSON(K.jobs(today), null);
+  if (doc && !doc.pending && !body.force) { L('Oportunidades de hoje já recolhidas: a recalcular a compatibilidade com o teu perfil atual.'); }
+  else {
+    if (!(await redis(['SET', K.jobsLock, '1', 'NX', 'EX', '55']))) { L('Outro aparelho está a recolher oportunidades; mostro o que já está gravado.'); return { ...(await jobsView(today, doc, data)), busy: true }; }
+    try {
+      if (!doc || body.force) {
+        const pages = [...new Set((Array.isArray(data.jobPages) ? data.jobPages : []).filter(u => /^https:\/\//.test(u)))].slice(0, MAX_PAGES);
+        const nIA = Math.min(jobs.MAX_AI_PAGES, pages.filter(u => !jobs.atsOf(u)).length);
+        let aiOk = nIA > 0; if (aiOk) { try { await aiBudget(nIA); } catch (e) { aiOk = false; L('IA: ' + e.message); } }
+        doc = await jobs.start({ pages, aiOk });
+        await redis(['SET', K.jobs(today), JSON.stringify(doc), 'EX', JOBS_TTL]); L('Recolha gravada.');
+      }
+      const lim = Math.min(40000, body.budget || 40000);
+      while (doc.pending && Date.now() - t0 < lim) { doc = await jobs.step(doc, { deadline: t0 + lim + 6000 }); await redis(['SET', K.jobs(today), JSON.stringify(doc), 'EX', JOBS_TTL]); }
+    } finally { await redis(['DEL', K.jobsLock]); }
+  }
+  const view = await jobsView(today, doc, data);
+  L(`${view.items.length} oportunidades em Dados & IA, ${view.items.filter(x => x.new).length} novas; compatibilidade calculada com ${view.profile.length} competências tuas.`);
+  return view;
+};
+A.jobsseen = async (req, body) => {
+  const seen = new Set(await getJSON(K.jobsSeen, []));
+  (Array.isArray(body.urls) ? body.urls : []).slice(0, 300).forEach(u => seen.add(String(u)));
+  await setJSON(K.jobsSeen, [...seen].slice(-3000));
+  return { ok: true };
+};
+
 /* ---- cron: corre a cada 5 min (cron-job.org) ---- */
 A.cron = async () => {
   const now = new Date();
@@ -350,7 +431,12 @@ A.cron = async () => {
     }
     await dropDead([...new Set(dead)]);
   }
-  if (st.start && core.localParts(now, tz).hm >= '07:00') {             // briefing do dia: começa às 07:00 e avança um pouco em cada ciclo
+  const hmJ = core.localParts(now, tz).hm;
+  if (st.start && hmJ >= '06:00' && hmJ < '07:00') {                     // oportunidades do dia: recolhidas entre as 06:00 e as 07:00, antes do briefing
+    try { const r = await A.jobsrun(null, { budget: 25000 }, null, null); extra.push(r.busy ? 'jobs:ocupado' : r.pending ? 'jobs:passo' : 'jobs:completo'); }
+    catch (e) { extra.push('jobs-erro'); }
+  }
+  if (st.start && hm >= '07:00') {             // briefing do dia: começa às 07:00 e avança um pouco em cada ciclo
     try { const r = await A.newsrun(null, { budget: 25000 }, null, null); extra.push(r.busy ? 'news:ocupado' : r.pending ? 'news:passo' : 'news:completo'); }
     catch (e) { extra.push('news-erro'); }
   }
@@ -358,8 +444,8 @@ A.cron = async () => {
 };
 
 const PUBLIC = new Set(['login']);
-const AI_ACTIONS = new Set(['review', 'weekly', 'final', 'sharetext', 'mentor', 'newsrun', 'cron']);
-const STREAMABLE = new Set(['review', 'weekly', 'final', 'sharetext', 'mentor', 'newsrun']);
+const AI_ACTIONS = new Set(['review', 'weekly', 'final', 'sharetext', 'mentor', 'newsrun', 'cron', 'cards', 'quiz', 'reinforce', 'interview', 'cv', 'portfolio', 'linkedin', 'jobsrun']);
+const STREAMABLE = new Set(['review', 'weekly', 'final', 'sharetext', 'mentor', 'newsrun', 'cards', 'quiz', 'reinforce', 'interview', 'cv', 'portfolio', 'linkedin', 'jobsrun']);
 const MACHINE = new Set(['status', 'cron', 'testpush']);       // a APP_KEY (cron-job.org, check.js) só chega a estas
 
 module.exports = async (req, res) => {

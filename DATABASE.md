@@ -14,6 +14,9 @@ Na v4 **todo o progresso vive no servidor**, num único documento JSON de teleme
 | `cds:fail:<ip>` / `cds:fail:all` | STRING (contador) | tentativas de login falhadas | 15 min / 1 h |
 | `cds:sum:w1…w26`, `cds:sum:final` | STRING (JSON) | resumos semanais e balanço final da IA (com o hash dos dados usados) | nunca |
 | `cds:news:AAAA-MM-DD` | STRING (JSON) | Ball Knowledge desse dia: notícias (título, link, imagem, resumo), análise do especialista e curiosidade (~15 KB) | nunca (arquivo) |
+| `cds:jobs:AAAA-MM-DD` | STRING (JSON) | oportunidades recolhidas nesse dia (antes do filtro; o match é recalculado a cada leitura) | 15 dias |
+| `cds:jobs:lock` | STRING NX | um único recolhedor de vagas de cada vez | 55 s |
+| `cds:jobs:seen` | STRING (JSON) | links de oportunidades já vistas (para marcar as novas) | nunca (máx. 3000) |
 | `cds:news:lock` | STRING NX | um único escritor do briefing de cada vez | 55 s |
 | `cds:aistate` | STRING (JSON) | modelos de IA em pausa e modelos Gemini descobertos (partilhado entre execuções) | 1 dia |
 | `cds:news:index` | STRING (JSON) | datas com briefing, mais recente primeiro | nunca |
@@ -42,6 +45,9 @@ Na v4 **todo o progresso vive no servidor**, num único documento JSON de teleme
 - **Telemetria por aparelho**: cada aparelho só escreve no seu bloco de `tele`, por isso nunca há conflito. O servidor soma os blocos.
 - **Fusão entre aparelhos**: cada dia, marco e o grupo de definições levam um carimbo `u`. Se dois aparelhos gravam ao mesmo tempo, o servidor responde `409` com o estado atual e o cliente funde (fica a versão mais recente de cada dia), depois volta a gravar.
 - **Limites**: sessões ≤300 e eventos ≤300 por aparelho, entrevistas ≤2 por dia, e os dias fechados há mais de 14 dias são compactados (ficam as notas, as notas da IA e o vocabulário; saem as respostas longas). No pior caso realista o documento fica perto de 500 KB no fim das 26 semanas; o servidor recusa acima de 900 KB.
+
+### Campos novos no estado (v6)
+`srs.cards` (cartões: pergunta, resposta, caixa, próxima data, revisões, falhas), `srs.log` (revisões por dia), `srs.gen` (dias já transformados em cartões), `quiz` (nota e temas errados por semana), `gloss` (termos e definições), `iv.hist` (entrevistas completas), `port` (repositório, revisão e post por projeto), `ch` (desafios por semana), `extra` (dias de reforço por módulo), `apps` (candidaturas), `prof` (perfil do CV) e `jobPages`. Cada entrada leva o carimbo `u` e funde-se entre aparelhos como os dias; apagar um cartão ou termo deixa a marca `del`. O limite do estado passou a 2 MB (anos de cartões cabem com folga).
 
 ## O documento `cds:news:AAAA-MM-DD` (fmt 4)
 ```
