@@ -39,7 +39,8 @@ const AI_JSON = prompt => {
   if (prompt.includes('partilhar nas redes')) { const m = prompt.match(/APENAS entre estes ids: ([^\s(]+)/); return { texto: 'Dia 2 de 156: o slicing já não me assusta.', versiculo_id: m ? m[1] : 'x' }; }
   if (prompt.includes('UMA pergunta de entrevista')) return { pergunta: 'Qual a diferença entre lista e tupla?', tipo: 'conceito', o_que_avalio: ['mutabilidade', 'uso', 'clareza'] };
   if (prompt.includes('avalia a resposta')) return { nota: 82, veredicto: 'Boa', fortes: ['clareza'], faltou: ['hashable'], resposta_modelo: 'Listas são mutáveis...', vocabulario: ['hashable'], postura: 'Dá um exemplo.' };
-  if (prompt.includes('escolhe entre 1 e 5')) return { escolhidas: [0, 99, 0] };
+  if (prompt.includes('filtro de qualidade')) return { avaliacao: [{ i: 0, relevancia: 5, impacto: 4, novidade: 4, credibilidade: 4, motivo: 'Lançamento concreto de um LLM aberto.' }], escolhidas: [0, 99, 0] };
+  if (prompt.includes('resumo executivo desta notícia') && global.__failItem > 0) { global.__failItem--; return { titulo: 'x', resumo: 'curto' }; }
   if (prompt.includes('resumo executivo desta notícia')) return { titulo: 'Novo modelo aberto', resumo: 'O laboratório X lançou ontem um LLM aberto, disponível no Hugging Face.\n\nA empresa diz que o objetivo é baixar custos; o próximo passo é a versão maior, sem data divulgada.', para_a_carreira: 'Importa.', termo: 'open weights', cobertura: [true, true, true, true, true, true, true, false] };
   if (prompt.includes('Análise do especialista')) return { titulo: 'Os modelos abertos estão a apertar os fechados', analise: 'Parágrafo um com bastante texto para passar o mínimo de caracteres exigido pela validação da análise do especialista.\n\nParágrafo dois com mais contexto de mercado e implicações para quem trabalha com dados.\n\nParágrafo três com conselho.', sinais: ['a', 'b', 'c'], o_que_observar: ['x'], para_ti: 'Aprende a servir modelos abertos.' };
   return { pass: true, score: 88, verdict: 'ok', met: ['a'], missing: [], tips: [] };
@@ -52,6 +53,7 @@ global.fetch = async (url, opt = {}) => {
   if (u.includes('api.groq.com')) { aiCalls++; global.__groq = (global.__groq || 0) + 1; const b = JSON.parse(opt.body); return res({ choices: [{ message: { content: JSON.stringify(AI_JSON(b.messages[1].content)) } }] }); }
   if (u.includes('generativelanguage') && global.__gem429) return res({ error: { message: 'Quota exceeded for requests per day' } }, 429);
   if (u.includes('generativelanguage')) { aiCalls++; const p = JSON.parse(opt.body).contents[0].parts[0].text; return res({ candidates: [{ content: { parts: [{ text: JSON.stringify(AI_JSON(p)) }] } }] }); }
+  if (u.startsWith('https://feeds.mock/')) global.__feedCalls = (global.__feedCalls || 0) + 1;
   if (u === 'https://feeds.mock/a.xml') return res(rss([['Open model with new LLM weights released', 'https://news.example/a1', now - 3600e3, 'A lab released an open LLM.'], ['Recipe for cake', 'https://news.example/x', now - 3600e3, 'Flour and eggs'], ['Old AI model story from last week', 'https://news.example/old', now - 9 * 864e5, 'An AI model, old news']]));
   if (u === 'https://news.example/a1') return res('<html><head><meta property="og:image" content="https://news.example/img/hero.jpg"></head><body><nav>menu</nav><article><p>' + 'O laboratório X lançou ontem um modelo de linguagem aberto com pesos públicos no Hugging Face. '.repeat(5) + '</p><p>' + 'A empresa afirma que quer reduzir custos de inferência para programadores em todo o mundo. '.repeat(4) + '</p></article></body></html>');
   if (u === 'https://feeds.mock/b.xml') return res('nada', 500);
@@ -62,6 +64,15 @@ const handler = require('../api/[action].js');
 const call = (action, body, h = {}) => new Promise(r => {
   const res = { setHeader() {}, status(c) { this.c = c; return this; }, json(o) { r({ code: this.c, ...o }); } };
   handler({ query: { action }, body, headers: { 'user-agent': 'teste', 'x-forwarded-for': h.ip || '1.1.1.1', ...h } }, res);
+});
+// pedidos em streaming (NDJSON): devolve as linhas de log, os documentos intermédios e o resultado final
+const callStream = (action, body, h = {}) => new Promise(r => {
+  let buf = '';
+  const res = { statusCode: 200, setHeader() {}, status(c) { this.statusCode = c; return this; }, write(x) { buf += x; },
+    end() { const lines = buf.split('\n').filter(Boolean).map(JSON.parse); const fin = lines.find(l => l.type === 'result');
+      r({ logs: lines.filter(l => l.type === 'log').map(l => l.m), docs: lines.filter(l => l.type === 'doc').map(l => l.data), result: fin && fin.data, error: lines.find(l => l.type === 'error') }); },
+    json(o) { r({ code: this.statusCode, json: o }); } };
+  handler({ query: { action }, body: { ...body, stream: true }, headers: { 'user-agent': 'teste', 'x-forwarded-for': '1.1.1.1', ...h } }, res);
 });
 const KEY = { 'x-app-key': process.env.APP_KEY };
 const core = require('../lib/core');
@@ -132,19 +143,37 @@ const main = (async () => {
   ok(fin.code === 400, 'balanço final só abre com os 156 dias concluídos');
 
   /* --- notícias --- */
-  db.delete(core.K.news(today.date));                                   // (o cron pode já ter começado o briefing)
-  let nw = await call('news', {}, S);
-  ok(nw.code === 200 && nw.pending === true && nw.items.length && nw.items[0].summary, 'briefing devolvido logo, com excertos, e marcado como "a escrever" (sem 504)');
-  let steps = 0;
-  while (nw.pending && steps < 10) { nw = await call('newsstep', {}, S); steps++; }
-  ok(!nw.pending && steps >= 2, 'passos curtos até ficar completo (' + steps + ' passos)');
-  const it = nw.items && nw.items[0];
-  ok(nw.code === 200 && nw.items.length === 1 && it.link === 'https://news.example/a1', 'Ball Knowledge: só notícias relevantes e recentes; índice inventado e repetido ignorados');
-  ok(it.image === 'https://news.example/img/hero.jpg' && it.fromArticle && it.ai && it.summary.includes('Hugging Face') && !it._text, 'imagem original do portal (og:image) + resumo escrito a partir do artigo');
-  ok(nw.analysis && nw.analysis.text.length > 200 && nw.analysis.signals.length === 3, 'análise do especialista no fim do briefing');
-  ok(nw.sourcesFailed.includes('Feed B') && nw.curiosity && !String(nw.curiosity.id).startsWith('ai-'), 'feed em baixo não parte nada; curiosidade do banco curado');
-  ok(!JSON.stringify(nw.items).includes('news.example/old'), 'notícia com mais de 72 h nunca entra');
-  ok((await call('news', {}, S)).cached === true, 'briefing do dia em cache');
+  for (const k of [...db.keys()]) if (k.startsWith('cds:news')) db.delete(k);     // (o cron pode já ter começado o briefing)
+  ok((await call('news', {}, S)).exists === false && !db.get(core.K.news(today.date)), '"news" só lê: não gera nada');
+  global.__failItem = 3; const feeds0 = global.__feedCalls || 0;
+  let run = await callStream('newsrun', {}, S);
+  ok(run.logs.some(m => /Seleção: a IA está a avaliar/.test(m)) && run.logs.some(m => /Lista do dia gravada/.test(m)) && run.logs.some(m => /^IA: a pedir a /.test(m)), 'progresso em tempo real (streaming): seleção, gravação, modelo de IA');
+  ok(run.docs.length >= 3, 'o briefing é gravado e enviado depois de CADA tarefa (' + run.docs.length + ' atualizações)');
+  let doc = run.result, loops = 0;
+  while (doc && doc.pending && loops++ < 6) doc = (await callStream('newsrun', {}, S)).result;
+  let it = doc.items[0];
+  ok(doc.items.length === 1 && it.link === 'https://news.example/a1' && it.score === 17 && it.picked, 'seleção rigorosa: pontuação 17/20 e motivo guardados; índice inventado ignorado');
+  ok(it.state === 'failed' && !it.ai && it.summary.length > 20 && it.image === 'https://news.example/img/hero.jpg', 'resumo que falha 3 vezes fica com o excerto original e a imagem (nada se perde)');
+  ok(JSON.parse(db.get(core.K.news(today.date))).items[0]._text.length > 300 && !it._text, 'o texto do artigo fica na base de dados para a nova tentativa (não vai para o navegador)');
+  global.__failItem = 0; const feeds1 = global.__feedCalls;
+  run = await callStream('newsrun', { retry: true }, S); doc = run.result; loops = 0;
+  ok(run.logs.some(m => /Atualizar: 1 resumo\(s\) por refazer/.test(m)), 'Atualizar diz o que vai refazer');
+  while (doc && doc.pending && loops++ < 6) doc = (await callStream('newsrun', {}, S)).result;
+  it = doc.items[0];
+  ok(it.state === 'done' && it.ai && it.summary.includes('Hugging Face') && doc.analysis && doc.analysis.text.length > 200, 'Atualizar refaz só o que faltava: resumo + análise do especialista');
+  ok(global.__feedCalls === feeds1 && feeds1 > feeds0, 'Atualizar trabalha sobre a lista já selecionada (não volta a pesquisar os portais)');
+  ok(doc.sourcesFailed.includes('Feed B') && doc.curiosity && !String(doc.curiosity.id).startsWith('ai-'), 'feed em baixo não parte nada; curiosidade do banco curado');
+  ok(!JSON.stringify(doc.items).includes('news.example/old'), 'notícia com mais de 72 h nunca entra');
+  const ai0 = aiCalls, again = await callStream('newsrun', {}, S);
+  ok(again.logs.some(m => /já está completo/.test(m)) && aiCalls === ai0, 'dia 100% completo não é reprocessado (0 chamadas de IA)');
+  const rd = await call('news', {}, S);
+  ok(rd.exists && !rd.pending && rd.items[0].state === 'done', '"news" devolve o briefing gravado desse dia');
+  db.set(core.K.newsLock, '1');
+  ok((await callStream('newsrun', { retry: true }, S)).result.busy === true, 'só um escritor de cada vez (lock): o segundo vê o que está gravado');
+  db.delete(core.K.newsLock);
+  global.__gem429 = true; await call('sharetext', { kind: 'progress' }, S); global.__gem429 = false;
+  ok(String(db.get(core.K.aiState) || '').includes('gemini|'), 'modelos em pausa ficam no Redis (partilhados entre execuções serverless)');
+  require('../lib/ai').resetState(); db.delete(core.K.aiState);
   ok((await call('status', {}, S)).version === require('../package.json').version, 'status indica a versão do servidor');
   const yesterday = core.addDays(today.date, -1);
   db.set(core.K.news(yesterday), JSON.stringify({ at: 1, items: [{ title: 'Ontem', link: 'https://x/ontem', original: 'Ontem' }], curiosity: { title: 'c' } }));
@@ -174,12 +203,18 @@ const main = (async () => {
 
   /* --- reset --- */
   ok((await call('reset', { password: 'errada', confirm: 'APAGAR' }, S)).code === 401, 'reset exige a palavra-passe');
-  const rs = await call('reset', { password: 'Uma Frase Muito Boa 42!', confirm: 'APAGAR' }, S);
+  db.set(core.K.quota2(today.date), '7'); db.set(core.K.ai('abc'), '{}');
+  const rs = await call('reset', { password: 'Uma Frase Muito Boa 42!', confirm: 'APAGAR', keepSeen: true }, S);
   ok(rs.code === 200 && (await call('state', {}, S)).data === null && db.get(core.K.sum('w1')) === undefined, 'reset total apaga estado e resumos');
-  ok(![...db.keys()].some(k => /^cds:(ai:|news:20|news:index)/.test(k)), 'reset apaga caches da IA e o arquivo de notícias');
+  ok(![...db.keys()].some(k => /^cds:(ai|news:20|news:index|curio|log:)/.test(k)), 'reset apaga caches, contadores e estado da IA, curiosidades, registos e o arquivo de notícias');
   ok(JSON.parse(db.get(core.K.newsSeen)).includes('https://news.example/a1'), 'notícias já mostradas ficam na memória de vistos (o recomeço traz notícias novas)');
   const nw2 = await call('news', {}, S);
-  ok(nw2.code === 200 && !JSON.stringify(nw2.items).includes('news.example/a1'), 'depois do reset o briefing não repete a notícia anterior');
+  const rr = (await callStream('newsrun', {}, S)).result;
+  ok(nw2.exists === false && !JSON.stringify(rr.items).includes('news.example/a1'), 'com "não repetir": o briefing recomeça do zero e não repete a notícia anterior');
+  await call('reset', { password: 'Uma Frase Muito Boa 42!', confirm: 'APAGAR' }, S);
+  ok(![...db.keys()].some(k => k.startsWith('cds:news')), 'reset total sem opção: até a memória de notícias vistas é apagada');
+  const rr2 = (await callStream('newsrun', {}, S)).result;
+  ok(rr2.items.length === 1 && rr2.items[0].link === 'https://news.example/a1', 'pipeline refeito do zero: seleção, resumos e curiosidade novamente');
   ok((await call('state', {}, S)).code === 200, 'a sessão sobrevive ao reset');
   const lo = await call('logout', {}, S);
   ok(lo.code === 200 && (await call('state', {}, S)).code === 401, 'terminar sessão invalida o token');

@@ -474,6 +474,18 @@ code.k{font-family:var(--mono);font-size:.8em;background:var(--hl);padding:1px 7
 .analysis li{font-size:17px;line-height:1.35}
 .sndrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sndrow input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+/* consola de progresso */
+.ticker{position:fixed;left:16px;bottom:16px;z-index:80;max-width:min(440px,calc(100vw - 32px));background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 6px 0 rgba(0,0,0,.18);padding:10px 14px;font-size:14px;transform:translateY(140%);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none}
+.ticker.on{transform:none;opacity:1}
+.ticker .th{display:flex;gap:8px;align-items:center;font-size:16px}.ticker .tt{margin-left:auto;font:12px var(--mono);color:var(--ink2)}
+.ticker .tl{list-style:none;margin-top:6px;display:grid;gap:2px;color:var(--ink2);font-family:var(--mono);font-size:12px}
+.ticker .tl li:last-child{color:var(--ink)}
+.ticker.ok{border-color:var(--good)}.ticker.bad{border-color:var(--bad)}
+@media (max-width:820px){.ticker{bottom:84px}}
+.bklog{margin-top:12px;border:2px dashed var(--line);border-radius:12px;padding:6px 12px;background:var(--paper2)}
+.bklog summary{cursor:pointer;font-size:16px}
+.bklog ol{list-style:none;max-height:220px;overflow:auto;margin-top:6px;font-family:var(--mono);font-size:12px;display:grid;gap:3px}
+.bklog time{color:var(--ink2);margin-right:4px}
 /* sessões */
 .sess{list-style:none;display:grid;gap:6px;margin:8px 0}
 .sess li{font-size:15px;line-height:1.25;padding:6px 10px;border:2px dashed var(--line);border-radius:10px}
@@ -495,7 +507,7 @@ code.k{font-family:var(--mono);font-size:.8em;background:var(--hl);padding:1px 7
 <script>
 (function(){
 'use strict';
-const APP_VERSION='4.4.0';
+const APP_VERSION='5.0.0';
 /* ====================== utils ====================== */
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,'0');
@@ -594,6 +606,42 @@ async function api(action,body,opt){
   if(r.status===401&&j.auth&&action!=='login'){sessionLost();throw Object.assign(new Error(j.error||'Sessão expirada.'),{status:401,auth:true})}
   if(!r.ok)throw Object.assign(new Error(j.error||('Erro '+r.status)),{status:r.status,data:j});
   return j;
+}
+// Pedidos com progresso em tempo real: o servidor envia linhas NDJSON ({type:'log'|'doc'|'result'|'error'}).
+// Se a resposta chegar toda de uma vez (proxy que guarda em buffer), funciona na mesma: só deixa de ser "ao vivo".
+async function apiStream(action,body,onEvent,opt){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),(opt&&opt.timeout)||70000);
+  let r;
+  try{r=await fetch('/api/'+action,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SESSION?{'x-session':SESSION.token}:{}),body:JSON.stringify(Object.assign({},body,{stream:true})),signal:ctl.signal})}
+  catch(e){clearTimeout(t);throw Object.assign(new Error('Sem ligação ao servidor.'),{net:true})}
+  const ct=r.headers.get('content-type')||'';
+  if(!ct.includes('ndjson')){clearTimeout(t);const j=await r.json().catch(()=>({}));
+    if(r.status===401&&j.auth){sessionLost();throw Object.assign(new Error(j.error||'Sessão expirada.'),{status:401,auth:true})}
+    if(!r.ok)throw Object.assign(new Error(j.error||('Erro '+r.status)),{status:r.status,data:j});return j}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',result,error;
+  const line=l=>{if(!l.trim())return;let o;try{o=JSON.parse(l)}catch(e){return}
+    if(o.type==='result')result=o.data;else if(o.type==='error')error=o;else if(o.type!=='ping'&&onEvent)onEvent(o)};
+  try{for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n');buf=parts.pop();parts.forEach(line)}line(buf)}
+  catch(e){if(result===undefined&&!error)throw Object.assign(new Error(e.name==='AbortError'?'O servidor demorou demais.':'A ligação caiu a meio.'),{net:true,status:504})}
+  finally{clearTimeout(t)}
+  if(error){if(error.status===401){sessionLost();throw Object.assign(new Error(error.error),{status:401,auth:true})}throw Object.assign(new Error(error.error),{status:error.status,data:error.extra||{}})}
+  if(result===undefined)throw Object.assign(new Error('Resposta incompleta do servidor.'),{status:504,net:true});
+  return result;
+}
+// Consola flutuante de progresso: mostra, em tempo real, o que a IA está a fazer (nunca há "ecrã parado").
+const TK={el:null,timer:0,n:0};
+function tkShow(title){
+  if(!TK.el){TK.el=document.createElement('div');TK.el.className='ticker';TK.el.setAttribute('role','status');TK.el.setAttribute('aria-live','polite');document.body.appendChild(TK.el)}
+  clearTimeout(TK.timer);TK.n++;TK.el.className='ticker on';TK.el.innerHTML=`<div class="th"><span class="spin"></span><b>${esc(title)}</b><span class="tt" data-t0="${Date.now()}">0 s</span></div><ol class="tl"></ol>`;
+}
+function tkLog(m){if(!TK.el)return;const ol=$('.tl',TK.el);if(!ol)return;const li=document.createElement('li');li.textContent=m;ol.appendChild(li);while(ol.children.length>5)ol.firstChild.remove()}
+function tkEnd(ok,msg){if(!TK.el)return;const h=$('.th',TK.el);if(h)h.innerHTML=`<span>${ok?'✅':'⚠️'}</span><b>${esc(msg||(ok?'Concluído':'Falhou'))}</b>`;TK.el.className='ticker on '+(ok?'ok':'bad');TK.timer=setTimeout(()=>{if(TK.el)TK.el.className='ticker'},ok?2500:6000)}
+setInterval(()=>{const t=TK.el&&$('.tt',TK.el);if(t)t.textContent=Math.round((Date.now()-+t.dataset.t0)/1000)+' s'},1000);
+// Chamada de IA com consola: devolve o resultado como api(), mas mostra cada passo enquanto decorre.
+async function aiCall(title,action,body,opt){
+  tkShow(title);
+  try{const r=await apiStream(action,body,o=>{if(o.type==='log')tkLog(o.m)},opt);tkEnd(true);return r}
+  catch(e){tkEnd(false,e.message);throw e}
 }
 function sessionLost(msg){wipeLocal();S=null;stopTele();closeModal();phase='login';renderGate(msg||'A tua sessão terminou. Entra de novo para veres o caderno.')}
 
@@ -916,7 +964,7 @@ async function doVerify(){
 }
 async function doReview(){
   if(busy)return;const {n,d}=cursor;busy='review';render();
-  try{const r=await api('review',{date:today(),tz:S.tz,user:S.gh.user,repo:S.gh.repo,topic:topicOf(n,d),challenge:chalOf(n,d),week:'S'+n+' '+weekOf(n).title});
+  try{const r=await aiCall('A validar o exercício','review',{date:today(),tz:S.tz,user:S.gh.user,repo:S.gh.repo,topic:topicOf(n,d),challenge:chalOf(n,d),week:'S'+n+' '+weekOf(n).title});
     mutate(()=>{const x=DS(n+'-'+d);x.ev={commit:r.count>0,count:r.count,repo:r.repo,date:r.date,at:Date.now()};
       const prev=x.rv?x.rv.tries||0:0;x.rv={pass:!!r.pass,score:r.score,verdict:r.verdict,met:r.met||[],missing:r.missing||[],tips:r.tips||[],at:Date.now(),tries:prev+1};
       if(r.count){x.rh=(x.rh||[]).concat({s:r.score,p:!!r.pass,at:Date.now()}).slice(-10);x.aiDown=0;logEv(r.pass?'review_pass':'review_fail',r.score)}},null,{noRender:true});
@@ -1134,37 +1182,48 @@ function viewMapa(){
 
 /* ---- BALL KNOWLEDGE ---- */
 // Arquivo permanente: cada dia fica guardado no servidor; podes navegar pelos dias anteriores.
-let BK={data:null,loading:false,err:'',date:null,days:[]};
+let BK={data:null,loading:false,err:'',date:null,days:[],log:[],running:false};
+// 1) lê o que está gravado para esse dia (instantâneo); 2) se faltar algo de HOJE, corre o pipeline em streaming.
 async function loadNews(force,date){
   if(BK.loading)return;
   const want=date||BK.date||today();
-  if(BK.data&&BK.data.date===want&&!force){markNews();if(BK.data.pending)stepNews();return}
+  if(BK.data&&BK.data.date===want&&!force){markNews();if(BK.data.pending&&want===today())runNews();return}
   BK.loading=true;BK.err='';if(tab==='bk')render();
   let ok=false;
-  for(let t=0;t<3&&!ok;t++){                       // 504/rede: tenta de novo, com pausa
-    try{const r=await api('news',{force:!!force,date:want===today()?undefined:want},{timeout:65000});BK.data=r;BK.date=r.date;BK.days=r.archive||BK.days;BK.err='';ok=true;markNews();if(tab==='bk')SFX.play('page')}
-    catch(e){if(e.auth)break;BK.err=niceErr(e);if(!(e.net||e.status>=500))break;await new Promise(r=>setTimeout(r,3000*(t+1)))}
+  for(let t=0;t<3&&!ok;t++){
+    try{const r=await api('news',{date:want===today()?undefined:want},{timeout:20000});BK.data=r;BK.date=r.date;BK.days=r.archive||BK.days;ok=true;markNews();if(tab==='bk')SFX.play('page')}
+    catch(e){if(e.auth)break;BK.err=niceErr(e);if(!(e.net||e.status>=500))break;await new Promise(r=>setTimeout(r,2000*(t+1)))}
   }
   if(!ok)SFX.play('error');
   BK.loading=false;if(tab==='bk')render();
-  if(ok&&BK.data.pending)stepNews();
+  if(ok&&(!BK.data.exists||BK.data.pending)&&BK.data.date===today())runNews();
 }
 const niceErr=e=>e.status===504?'O servidor demorou demais a responder. Volto a tentar sozinho.':e.message;
-// Escreve o briefing aos bocados: cada passo é 1 resumo, a análise ou a curiosidade (nunca passa do limite da Vercel).
-let stepping=false;
-async function stepNews(){
-  if(stepping)return;stepping=true;let fails=0,busyWaits=0;
-  while(BK.data&&BK.data.pending&&phase==='app'){
-    const date=BK.data.date;
-    try{const r=await api('newsstep',{date},{timeout:65000});
-      if(!BK.data||BK.data.date!==date)break;
-      const was=BK.data.progress||{};BK.data=Object.assign({},BK.data,r);fails=0;
-      if(r.busy){if(++busyWaits>20)break;await new Promise(x=>setTimeout(x,4000))}
-      else if(tab==='bk'){const p=r.progress||{};if((p.done||0)>(was.done||0)||(p.analysis&&!was.analysis))SFX.play(r.pending?'tap':'success')}
-      if(tab==='bk'&&!typing())render();
-    }catch(e){if(e.auth)break;if(++fails>=4){BK.err=niceErr(e);break}await new Promise(x=>setTimeout(x,3000*fails))}
+function bkLog(m){BK.log=[...BK.log,{t:Date.now(),m}].slice(-60);const ol=$('#bklog');if(ol&&tab==='bk'){const li=document.createElement('li');li.innerHTML=`<time>${new Date().toLocaleTimeString('pt-PT')}</time> ${esc(m)}`;ol.appendChild(li);while(ol.children.length>60)ol.firstChild.remove();ol.scrollTop=ol.scrollHeight}const c=$('#bkcount');if(c)c.textContent=BK.log.length}
+// Corre o pipeline do dia em rondas curtas (cada uma < 45 s no servidor), até não haver nada pendente.
+async function runNews(retry){
+  if(BK.running)return;BK.running=true;BK.err='';
+  const date=(BK.data&&BK.data.date)||today();let fails=0,busy=0,first=true;
+  if(tab==='bk')render();
+  bkLog(retry?'Atualizar: a pedir ao servidor para refazer só o que falta…':'A ligar ao servidor para preparar o briefing de hoje…');
+  while(phase==='app'){
+    try{
+      const r=await apiStream('newsrun',{date,retry:!!(retry&&first)},o=>{
+        if(o.type==='log')bkLog(o.m);
+        else if(o.type==='doc'&&o.data&&o.data.date===date){const was=(BK.data&&BK.data.progress)||{};BK.data=Object.assign({},BK.data,o.data,{exists:true});
+          const p=o.data.progress||{};if(tab==='bk'){if((p.done||0)>(was.done||0)||(p.analysis==='done'&&was.analysis!=='done'))SFX.play('tap');if(!typing())render()}}
+      },{timeout:70000});
+      first=false;fails=0;
+      BK.data=Object.assign({},BK.data,r,{exists:true});BK.days=r.archive||BK.days;
+      if(r.busy){if(++busy>15){bkLog('Outro aparelho continua a escrever; atualiza mais tarde.');break}bkLog('A aguardar que o outro aparelho termine o passo atual…');await new Promise(x=>setTimeout(x,5000));continue}
+      if(!r.pending){bkLog('✅ Briefing completo e guardado.');if(tab==='bk')SFX.play('success');break}
+    }catch(e){
+      if(e.auth)break;fails++;bkLog('⚠️ '+niceErr(e)+(fails<4?' A retomar a partir do que já está gravado…':''));
+      if(fails>=4){BK.err='Não consegui terminar agora. O que já está pronto ficou gravado; carrega em Atualizar mais tarde.';break}
+      await new Promise(x=>setTimeout(x,3000*fails));
+    }
   }
-  stepping=false;if(tab==='bk')render();
+  BK.running=false;if(tab==='bk')render();
 }
 function markNews(){if(!S||!BK.data||BK.data.date!==today())return;const t=TL();if(!t.news[BK.data.date]){mutate(()=>{TL().news[BK.data.date]=1;const k=Object.keys(TL().news).sort();if(k.length>400)delete TL().news[k[0]]},null,{noRender:tab!=='bk'})}}
 const QS=['O quê','Quem','Quando','Onde','Porquê','Como','Impacto','Próximo passo'];
@@ -1175,10 +1234,12 @@ function viewBK(){
   const nav=`<div class="bknav"><button class="btn sm ghost" data-act="newsday" data-v="${prev||''}" ${prev&&!BK.loading?'':'disabled'} aria-label="Dia anterior">‹</button>
     <select data-newsday aria-label="Escolher dia">${(days.includes(cur)?days:[cur,...days]).map(d=>`<option value="${d}" ${d===cur?'selected':''}>${d===today()?'Hoje · ':''}${fmtDate(d)}</option>`).join('')}</select>
     <button class="btn sm ghost" data-act="newsday" data-v="${next||''}" ${next&&!BK.loading?'':'disabled'} aria-label="Dia seguinte">›</button>
-    ${cur!==today()?`<button class="btn sm" data-act="newsday" data-v="${today()}">Hoje</button>`:`<button class="btn sm ghost" data-act="newsrefresh" ${BK.loading?'disabled':''}>${BK.loading?'<span class="spin"></span> A procurar':'↻ Procurar novidades'}</button>`}</div>`;
+    ${cur!==today()?`<button class="btn sm" data-act="newsday" data-v="${today()}">Hoje</button>`:''}
+    ${BK.data&&BK.data.exists&&BK.data.date===cur?`<button class="btn sm ghost" data-act="newsrefresh" ${BK.running||BK.loading?'disabled':''} title="Refaz só o que falhou ou falta; o que está pronto não é tocado">${BK.running?'<span class="spin"></span> A trabalhar':'↻ Atualizar'}</button>`:''}</div>`;
   const head=`<div class="page-title"><h1>🧠 Ball Knowledge</h1></div>
     <p class="sub">Notícias reais de Data Science e IA publicadas nas últimas 24 h (no máximo 72 h), lidas na fonte original e explicadas: o quê, quem, quando, onde, porquê, como, impacto e próximo passo. No fim, a análise de um especialista. Tudo fica guardado por dia.</p>${nav}`;
-  if(!b||b.date!==cur)return head+(BK.err?`<div class="banner bad"><span class="big">⚠️</span><div>${esc(BK.err)}</div></div>`:`<p style="margin-top:14px"><span class="spin"></span> A ler os portais e a escrever o briefing… (pode demorar até 1 minuto)</p>`);
+  const logBox=(BK.running||BK.log.length)?`<details class="bklog" ${BK.running?'open':''}><summary>${BK.running?'<span class="spin"></span> ':''}Registo do servidor (<span id="bkcount">${BK.log.length}</span>)</summary><ol id="bklog">${BK.log.map(l=>`<li><time>${new Date(l.t).toLocaleTimeString('pt-PT')}</time> ${esc(l.m)}</li>`).join('')}</ol></details>`:'';
+  if(!b||b.date!==cur||(!b.exists&&!(b.items||[]).length))return head+logBox+(BK.err?`<div class="banner bad"><span class="big">⚠️</span><div>${esc(BK.err)}</div></div>`:`<p style="margin-top:14px"><span class="spin"></span> A preparar o briefing de hoje: o registo acima mostra cada passo.</p>`);
   const c=b.curiosity;
   const curio=c?`<div class="sticky blue curio"><span class="lbl">💡 Curiosidade do dia · ${esc(c.tag||'')}</span><b style="font-size:21px">${esc(c.title)}</b><p style="margin-top:6px">${esc(c.text)}</p>${c.check?`<p class="hint" style="margin-top:6px">Para confirmar: ${esc(c.check)}</p>`:''}${c.ai?'<p class="hint">Gerada por IA: confirma os detalhes antes de a citares.</p>':''}</div>`:'';
   const win=b.window===24?'últimas 24 horas':b.window===48?'últimas 48 horas (pouca novidade nas últimas 24 h)':b.window===72?'últimas 72 horas (pouca novidade nas últimas 48 h)':'sem notícias recentes';
@@ -1190,7 +1251,8 @@ function viewBK(){
     ${x.coverage&&x.coverage.length===8?`<div class="qcov" title="Perguntas a que a fonte responde">${QS.map((q,k)=>`<span class="${x.coverage[k]?'on':''}">${x.coverage[k]?'✓':'–'} ${q}</span>`).join('')}</div>`:''}
     ${x.why?`<div class="why">💼 <b>Para a tua carreira:</b> ${esc(x.why)}</div>`:''}
     ${x.term?`<div class="vocab" style="margin-top:8px"><span>${esc(x.term)}</span></div>`:''}
-    ${x.pending?`<p class="hint"><span class="spin"></span> A ler o artigo e a escrever o resumo…</p>`:!x.ai?`<p class="hint">Resumo da IA indisponível: excerto original da fonte.</p>`:''}
+    ${x.state==='selected'?`<p class="hint"><span class="spin"></span> Na fila: falta abrir o artigo original.</p>`:x.state==='fetched'?`<p class="hint"><span class="spin"></span> Artigo lido; resumo na fila${x.tries?' (tentativa '+(x.tries+1)+' de 3)':''}.</p>`:x.state==='failed'?`<p class="hint">⚠️ Resumo da IA falhou: mostro o excerto original. “↻ Atualizar” tenta só este de novo.</p>`:''}
+    ${x.score!=null?`<div class="orig" title="Pontuação da seleção: relevância, impacto, novidade e credibilidade (0-5 cada)">⭐ Seleção ${x.score}/20${x.picked?' · '+esc(x.picked):''}</div>`:''}
     ${x.original&&x.original!==x.title?`<div class="orig">Título original: ${esc(x.original)}</div>`:''}
     <div class="orig"><a href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">Ler na fonte original ↗</a></div></article>`).join('');
   const a=b.analysis;
@@ -1200,9 +1262,12 @@ function viewBK(){
     ${a.advice?`<div class="why" style="margin-top:10px">🧭 <b>Para ti:</b> ${esc(a.advice)}</div>`:''}
     <p class="hint" style="margin-top:10px">Opinião escrita por IA a partir das notícias deste dia e dos títulos dos dias anteriores.</p></section>`:'';
   const pr=b.progress||{};
-  const prog=b.pending?`<div class="banner info" style="margin-top:12px"><span class="big"><span class="spin"></span></span><div><b>A escrever o briefing…</b><br>Resumos ${pr.done||0} de ${pr.total||0}${pr.analysis?' · análise pronta':' · análise do especialista a seguir'}. Podes continuar a usar a app: o trabalho continua mesmo se fechares (o servidor acaba-o sozinho).</div></div>`:'';
-  return head+prog+`<p class="hint" style="margin:10px 0">Janela: ${win} · ${b.items.length} notícia(s) · ${b.sourcesTried} portais consultados${b.sourcesFailed&&b.sourcesFailed.length?` (sem resposta: ${esc(b.sourcesFailed.join(', '))})`:''} · gerado ${fmtTs(b.at)}</p>`
-    +(items?`<div class="news">${items}</div>`:'<p>Não há notícias publicadas nas últimas 72 h nas fontes consultadas. Tenta “Procurar novidades” mais tarde.</p>')+an+curio;
+  const stLab={done:'pronta',pending:'na fila',failed:'falhou (Atualizar tenta de novo)'};
+  const prog=b.pending?`<div class="banner info" style="margin-top:12px"><span class="big"><span class="spin"></span></span><div><b>${BK.running?'A escrever o briefing…':'Briefing por terminar'}</b><br>Resumos ${pr.done||0} de ${pr.total||0}${pr.failed?' ('+pr.failed+' com excerto)':''} · análise ${stLab[pr.analysis]||'na fila'} · curiosidade ${stLab[pr.curiosity]||'na fila'}. ${BK.running?'Cada parte é gravada assim que fica pronta; podes sair, o servidor continua.':'Carrega em ↻ Atualizar para continuar.'}</div></div>`
+    :(pr.failed||pr.analysis==='failed'?`<div class="banner" style="margin-top:12px"><span class="big">🧩</span><div>${pr.failed?pr.failed+' resumo(s) ficaram com o excerto original':''}${pr.failed&&pr.analysis==='failed'?' e ':''}${pr.analysis==='failed'?'a análise não foi gerada':''}. “↻ Atualizar” tenta só isso, sem refazer o resto.</div></div>`:'');
+  const sel=b.selection?` · seleção: ${b.items.length} de ${b.selection.considered} candidatas${b.selection.ai?' (pontuação mínima '+b.selection.minScore+'/20)':' (por data, IA indisponível)'}`:'';
+  return head+prog+logBox+`<p class="hint" style="margin:10px 0">Janela: ${win} · ${b.items.length} notícia(s) · ${b.sourcesTried||0} portais consultados${b.sourcesFailed&&b.sourcesFailed.length?` (sem resposta: ${esc(b.sourcesFailed.join(', '))})`:''}${sel} · iniciado ${fmtTs(b.at)}</p>`
+    +(items?`<div class="news">${items}</div>`:'<p>Não há notícias publicadas nas últimas 72 h que passem nos filtros de qualidade. Volta mais tarde.</p>')+an+curio;
 }
 
 /* ---- TROFÉUS ---- */
@@ -1296,7 +1361,7 @@ function viewConfig(){
 const ul=(a,cls)=>a&&a.length?`<ul${cls?' class="'+cls+'"':''}>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
 async function openWeekly(n,force){
   const m=openModal(`<h2>🩺 Semana ${n} · resumo do mentor</h2><div id="wk" class="sumbox"><p><span class="spin"></span> O mentor está a ler a tua telemetria da semana…</p></div>`,[{t:'Fechar',c:'ghost'},{t:'Gerar de novo',c:'ghost',f:()=>{openWeekly(n,true);return false}}],true);
-  try{const r=await api('weekly',{n,force:!!force},{timeout:60000});const s=r.summary,box=$('#wk',m);if(!box)return;
+  try{const r=await aiCall('Resumo da semana '+n,'weekly',{n,force:!!force},{timeout:70000});const s=r.summary,box=$('#wk',m);if(!box)return;
     box.innerHTML=`<h3 style="margin-top:4px">${esc(s.titulo)}</h3><p>${esc(s.diagnostico)}</p>
       ${s.vitorias.length?'<h3>✅ Vitórias</h3>'+ul(s.vitorias.map(esc)):''}
       ${s.gargalos.length?'<h3>🧱 Gargalos reais</h3>'+s.gargalos.map(g=>`<div class="g"><b>${esc(g.tema)}</b><p>${esc(g.evidencia)}</p><p class="hint">Porque importa: ${esc(g.porque_importa)}</p></div>`).join(''):''}
@@ -1310,7 +1375,7 @@ async function openWeekly(n,force){
 }
 async function openFinal(force){
   const m=openModal(`<h2>📊 Balanço executivo da jornada</h2><div id="fin" class="sumbox"><p><span class="spin"></span> A analisar ${ALL.length} dias de telemetria…</p></div>`,[{t:'Fechar',c:'ghost'},{t:'Gerar de novo',c:'ghost',f:()=>{openFinal(true);return false}},{t:'Partilhar',c:'good',f:()=>{openShare('final',{});return false}}],true);
-  try{const r=await api('final',{force:!!force},{timeout:60000}),f=r.report,mt=f.metricas,box=$('#fin',m);if(!box)return;
+  try{const r=await aiCall('Balanço final da jornada','final',{force:!!force},{timeout:70000}),f=r.report,mt=f.metricas,box=$('#fin',m);if(!box)return;
     const card=(v,l)=>`<div><b>${v==null?'–':esc(v)}</b><small>${esc(l)}</small></div>`;
     box.innerHTML=`<div style="text-align:center;margin:6px 0 10px"><span class="bigach a-legend ach-anim" style="animation-iteration-count:infinite;animation-duration:2.6s">${esc(f.conquista.icone)}</span><h3>${esc(f.conquista.nome)}</h3><p class="muted">${esc(f.conquista.descricao)}</p></div>
       <h3>Resumo executivo</h3>${f.resumo.split(/\n\n+/).map(p=>`<p style="margin-top:6px">${esc(p)}</p>`).join('')}
@@ -1392,7 +1457,7 @@ async function openShare(kind,o){
         return false}}],true);
   const draw=async()=>{const pv=$('#shpv',m);if(!pv)return;sh.text=($('#shtxt',m)||{}).value||sh.text;sh.blob=await cardBlob(kind,o,sh.text,sh.verse);pv.innerHTML='<img class="sharepv" alt="Pré-visualização do cartão" src="'+URL.createObjectURL(sh.blob)+'">'};
   const fetchText=async()=>{const pv=$('#shpv',m);if(pv)pv.innerHTML='<span class="spin"></span> A escrever o teu texto…';
-    try{const r=await api('sharetext',{kind,ctx:o},{timeout:30000});sh.text=r.text;sh.verse=r.verse}
+    try{const r=await aiCall('Texto para partilhar','sharetext',{kind,ctx:o},{timeout:40000});sh.text=r.text;sh.verse=r.verse}
     catch(e){if(e.auth)return;const pool=VERSES.filter(v=>v.m.includes('foco'));const v=pool[Math.floor(Math.random()*pool.length)];sh.verse=v?{ref:v.ref,text:v.t,tr:v.tr}:null;const s=derive();sh.text=`Dia ${s.done} de ${ALL.length} no meu caderno de Data Science & IA. Corrente: ${s.streak} 🔥`}
     const ta=$('#shtxt',m);if(ta)ta.value=sh.text;const vb=$('#shverse',m);if(vb)vb.innerHTML=sh.verse?`“${esc(sh.verse.text)}”<br><b>${esc(sh.verse.ref)}</b> <small>(${esc(sh.verse.tr)})</small>`:'';
     await draw()};
@@ -1455,7 +1520,7 @@ document.addEventListener('click',e=>{
   if(a==='weekly')return openWeekly(+el.dataset.n);
   if(a==='final')return openFinal();
   if(a==='tier'){tierFilter=el.dataset.v;return render()}
-  if(a==='newsrefresh')return loadNews(true,today());
+  if(a==='newsrefresh'){if(!BK.running)runNews(true);return}
   if(a==='newsday'){if(el.dataset.v){BK.date=el.dataset.v;loadNews(false,el.dataset.v);render()}return}
   if(a==='sndtest'){const seq=['check','xp','done','badge'];seq.forEach((n,i)=>setTimeout(()=>SFX.play(n,'ouro'),i*700));return}
   if(a==='recheck'){toast('A testar...',1500);return checkApi()}
@@ -1466,21 +1531,22 @@ document.addEventListener('click',e=>{
   if(a==='pwchange')return changePassword();
   if(a==='export')return doExport();
   if(a==='import'){const f=$('#impfile');f.onchange=()=>importData(f.files[0]);f.click();return}
-  if(a==='reset')return openModal(`<h2>Apagar tudo e recomeçar?</h2><p>Apaga <b>do servidor e de todos os aparelhos</b> o progresso, notas, conquistas, telemetria, resumos do mentor, o arquivo do Ball Knowledge e as caches da IA. As notícias e curiosidades que já viste ficam marcadas como vistas, para o recomeço trazer novas. A palavra-passe e as notificações mantêm-se. <b>Exporta primeiro</b> se quiseres guardar o histórico.</p>
+  if(a==='reset')return openModal(`<h2>Apagar tudo e recomeçar?</h2><p>Apaga <b>do servidor e de todos os aparelhos</b> tudo o que foi gerado: progresso, notas, conquistas, telemetria, resumos do mentor, todos os briefings do Ball Knowledge, curiosidades, caches e estado da IA. Todo o pipeline (seleção, resumos, análise e curiosidade) recomeça do zero. A palavra-passe, as sessões e as notificações mantêm-se.</p>
+    <label class="cl" style="margin-top:10px;cursor:pointer"><input type="checkbox" id="rsSeen" style="width:22px;height:22px"> <span>Não repetir as notícias que já vi (guarda só a lista de links vistos)</span></label><p> <b>Exporta primeiro</b> se quiseres guardar o histórico.</p>
     <label class="field" style="margin-top:10px"><span>Palavra-passe</span><input type="password" id="rsPw" autocomplete="current-password"></label><label class="field"><span>Escreve APAGAR</span><input id="rsOk" autocomplete="off"></label><p class="err" id="rsErr" style="color:var(--bad)"></p>`,
-    [{t:'Exportar antes',c:'ghost',f:()=>{doExport();return false}},{t:'Apagar tudo',c:'bad',f:async(m)=>{try{await api('reset',{password:$('#rsPw',m).value,confirm:$('#rsOk',m).value.trim()});
-      clearTimeout(pushT);S=defaults();REV=0;dirty=false;resetSigs();startTele();persistCache();SUMS={};BK.data=null;BK.days=[];BK.date=null;cursor=null;tab='hoje';closeModal();render();toast('Tudo apagado. Uma jornada nova começa agora.',5000);setTimeout(showContract,500)}
+    [{t:'Exportar antes',c:'ghost',f:()=>{doExport();return false}},{t:'Apagar tudo',c:'bad',f:async(m)=>{try{await api('reset',{password:$('#rsPw',m).value,confirm:$('#rsOk',m).value.trim(),keepSeen:$('#rsSeen',m).checked});
+      clearTimeout(pushT);S=defaults();REV=0;dirty=false;resetSigs();startTele();persistCache();SUMS={};BK.data=null;BK.days=[];BK.date=null;BK.log=[];cursor=null;tab='hoje';closeModal();render();toast('Tudo apagado. Uma jornada nova começa agora.',5000);setTimeout(showContract,500)}
       catch(er){$('#rsErr',m).textContent=er.message}return false}},{t:'Cancelar',c:'ghost'}]);
 });
 async function mentorAsk(){
   const {n,d}=cursor,key=n+'-'+d;if(busy)return;busy='mask';render();
-  try{const r=await api('mentor',{mode:'ask',n,d},{timeout:40000});MENTOR={key,q:r.ask.q,type:r.ask.type,crit:r.ask.crit,draft:''}}catch(e){toast('⚠️ '+esc(e.message),6000)}
+  try{const r=await aiCall('Pergunta do mentor','mentor',{mode:'ask',n,d},{timeout:50000});MENTOR={key,q:r.ask.q,type:r.ask.type,crit:r.ask.crit,draft:''}}catch(e){toast('⚠️ '+esc(e.message),6000)}
   busy=null;render();
 }
 async function mentorGrade(){
   const {n,d}=cursor,key=n+'-'+d;if(busy||!MENTOR)return;const ans=($('#mAns')||{}).value||'';MENTOR.draft=ans;
   busy='mgrade';render();
-  try{const r=await api('mentor',{mode:'grade',n,d,q:MENTOR.q,a:ans},{timeout:40000}),g=r.grade,q=MENTOR.q;
+  try{const r=await aiCall('Avaliação da resposta','mentor',{mode:'grade',n,d,q:MENTOR.q,a:ans},{timeout:50000}),g=r.grade,q=MENTOR.q;
     MENTOR=null;
     mutate(()=>{const x=DS(key);x.mt=(x.mt||[]).concat({q:clip(q,300),a:clip(ans,700),s:g.s,at:Date.now(),fb:{verdict:clip(g.verdict,200),good:g.good.slice(0,2),miss:g.miss.slice(0,2),model:clip(g.model,500),vocab:g.vocab.slice(0,5),posture:clip(g.posture,200)}}).slice(-2);logEv('mentor',g.s)},null,{noRender:true});
     if(g.s>=85)confetti(80,innerWidth/2,innerHeight/2);SFX.play(g.s>=70?'success':'mentor');

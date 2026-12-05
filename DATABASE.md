@@ -14,6 +14,8 @@ Na v4 **todo o progresso vive no servidor**, num único documento JSON de teleme
 | `cds:fail:<ip>` / `cds:fail:all` | STRING (contador) | tentativas de login falhadas | 15 min / 1 h |
 | `cds:sum:w1…w26`, `cds:sum:final` | STRING (JSON) | resumos semanais e balanço final da IA (com o hash dos dados usados) | nunca |
 | `cds:news:AAAA-MM-DD` | STRING (JSON) | Ball Knowledge desse dia: notícias (título, link, imagem, resumo), análise do especialista e curiosidade (~15 KB) | nunca (arquivo) |
+| `cds:news:lock` | STRING NX | um único escritor do briefing de cada vez | 55 s |
+| `cds:aistate` | STRING (JSON) | modelos de IA em pausa e modelos Gemini descobertos (partilhado entre execuções) | 1 dia |
 | `cds:news:index` | STRING (JSON) | datas com briefing, mais recente primeiro | nunca |
 | `cds:news:seen` | STRING (JSON) | links e títulos já mostrados (sobrevive ao reset, para não repetir notícias) | nunca (máx. 4000) |
 | `cds:curio:used` | STRING (JSON) | curiosidades já mostradas | nunca |
@@ -41,6 +43,17 @@ Na v4 **todo o progresso vive no servidor**, num único documento JSON de teleme
 - **Fusão entre aparelhos**: cada dia, marco e o grupo de definições levam um carimbo `u`. Se dois aparelhos gravam ao mesmo tempo, o servidor responde `409` com o estado atual e o cliente funde (fica a versão mais recente de cada dia), depois volta a gravar.
 - **Limites**: sessões ≤300 e eventos ≤300 por aparelho, entrevistas ≤2 por dia, e os dias fechados há mais de 14 dias são compactados (ficam as notas, as notas da IA e o vocabulário; saem as respostas longas). No pior caso realista o documento fica perto de 500 KB no fim das 26 semanas; o servidor recusa acima de 900 KB.
 
+## O documento `cds:news:AAAA-MM-DD` (fmt 4)
+```
+{ fmt: 4, at, phase: "writing|done", pending, progress: {done, failed, total, analysis, curiosity},
+  selection: {considered, read, ai, minScore, model},
+  items: [{ id, original, source, link, ts, image, score, picked,          ← seleção (pontuação /20 e motivo)
+            state: "selected|fetched|done|failed", tries,                  ← máquina de estados por notícia
+            title, summary, why, term, coverage[8], ai, fromArticle,
+            _text }],                                                       ← texto do artigo, só até o resumo ficar pronto
+  analysis, analysisState, curiosity, curioState, log: [{t, m}], aiErrors, sourcesTried, sourcesFailed, window }
+```
+
 ## Orçamento do plano grátis (500 mil comandos/mês)
 | Origem | Por mês (estimativa) |
 |---|---|
@@ -53,4 +66,4 @@ Na v4 **todo o progresso vive no servidor**, num único documento JSON de teleme
 Cada pedido autenticado custa mais 1 comando (verificar a sessão). Se quiseres mais folga, muda o cron para 10 minutos.
 
 ## Dados e privacidade
-O servidor guarda o teu progresso, notas, telemetria e resumos, e os dados do GitHub (utilizador/repositório). Não guarda código: os *diffs* só passam pelo servidor para a IA avaliar (fica só a nota). Os textos enviados à IA são resumos compactos calculados no servidor. **Exportar JSON** devolve tudo; **Apagar tudo** remove estado, revisão, cópias do cron, resumos, o arquivo do Ball Knowledge e todas as caches da IA (`cds:ai*`); guarda só a lista de notícias e curiosidades já vistas, para não as repetir (mantém palavra-passe, sessões e push). Para apagar mesmo tudo: apaga a base de dados na consola da Upstash.
+O servidor guarda o teu progresso, notas, telemetria e resumos, e os dados do GitHub (utilizador/repositório). Não guarda código: os *diffs* só passam pelo servidor para a IA avaliar (fica só a nota). Os textos enviados à IA são resumos compactos calculados no servidor. **Exportar JSON** devolve tudo; **Apagar tudo** remove estado, revisão, cópias do cron, resumos, todos os briefings e o índice (`cds:news*`), curiosidades, caches, contadores e estado da IA (`cds:ai*`), registos do cron e cache do GitHub. Com a opção "não repetir", guarda só `cds:news:seen`. Mantém palavra-passe, sessões e push. Para apagar mesmo tudo: apaga a base de dados na consola da Upstash.

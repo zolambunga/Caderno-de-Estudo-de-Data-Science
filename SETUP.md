@@ -111,6 +111,14 @@ Tudo o que fazes é guardado no servidor num único JSON (`cds:state`): progress
 | Hoje → 🎙️ Mentor | Pergunta de entrevista sobre o tema do dia (nos dias de projeto, pede-te para defender decisões), nota, resposta de referência, vocabulário e dica de postura. |
 | 🧠 Ball Knowledge | 1 a 5 notícias **reais** publicadas nas últimas 24 h (alarga para 48 h e no máximo 72 h só se houver poucas; notícias sem data ficam de fora), de portais como TechCrunch, The Verge, MIT Technology Review, VentureBeat, The Guardian, Wired, Hugging Face, Google, OpenAI, KDnuggets e Hacker News. Para cada uma, o servidor abre o **artigo original**, mostra a **imagem do portal** (com crédito e link) e a IA escreve um resumo executivo em prosa que responde a **o quê, quem, quando, onde, porquê, como, impacto e próximo passo** só com o que a fonte diz (o que a fonte não diz aparece como "não divulgado", e os chips ✓/– mostram que perguntas a fonte cobre). No fim, a **Análise do especialista** liga as notícias do dia às dos dias anteriores. Mais 1 curiosidade por dia. **Cada dia fica guardado**: navega com ‹ › ou escolhe a data. O cron prepara o briefing às 07:00. |
 
+### Como o Ball Knowledge é feito (v5)
+1. **Recolha e filtros**: lê os portais, fica só com notícias com data, das últimas 24 h (até 72 h se houver poucas), relevantes e ainda não mostradas.
+2. **Seleção rigorosa**: a IA pontua cada candidata de 0 a 5 em relevância, impacto, novidade e credibilidade; só entram as que somam 12/20 ou mais (máx. 5). A lista e a curiosidade do dia são **gravadas logo**, com a pontuação e o motivo de cada escolha.
+3. **Geração sobre a lista gravada**: abre os artigos originais (texto e imagem) e escreve um resumo de cada vez; cada resumo é gravado assim que fica pronto. Um resumo que falha 3 vezes fica com o excerto original (nada se perde). Depois vem a análise do especialista.
+4. **↻ Atualizar** refaz **só** o que falhou ou falta, sem voltar a pesquisar e sem tocar no que já está pronto. Um dia completo nunca é reprocessado.
+5. **Progresso em tempo real**: o servidor envia cada passo enquanto trabalha (streaming): no Ball Knowledge aparece o "Registo do servidor"; nas outras ações de IA (validar, mentor, resumos, partilha) aparece uma consola no canto do ecrã.
+6. **Serverless**: rondas de no máximo ~42 s, um único escritor de cada vez (lock), tudo retomado a partir do que está na base de dados; as pausas dos modelos de IA esgotados também ficam no Redis, partilhadas entre execuções.
+
 ### Projetos com casos de mercado
 Os 11 projetos trazem um **Caso A** (evento real, com ano, pioneiro, organização, solução, vantagem competitiva e fontes) e um **Caso B** (simulação para estudo, claramente marcada, com estatísticas reais de mercado e projeções com fonte, alternativas usadas no mercado e desafios extra).
 
@@ -125,7 +133,7 @@ Todos os sons são gerados no próprio navegador (sem ficheiros): toques curtos 
 - **Sessões**: assinadas (HMAC) e registadas na base de dados, por isso podem ser revogadas. Em Definições → Segurança vês os aparelhos com sessão, terminas a sessão atual ou **todas**. Mudar a palavra-passe termina todas as outras.
 - **Força bruta**: 5 tentativas erradas bloqueiam esse IP 15 min; 20 no total bloqueiam o login 1 hora.
 - **Sessão expirada**: a cópia local do aparelho é apagada e a app pede a palavra-passe antes de mostrar qualquer coisa.
-- **Dados**: Definições → Dados → **Exportar JSON completo** (estado, telemetria e resumos do mentor) e **Apagar tudo e recomeçar** (pede a palavra-passe e "APAGAR"): apaga progresso, resumos do mentor, arquivo do Ball Knowledge e caches da IA; as notícias e curiosidades já vistas ficam marcadas, para o recomeço trazer novas. Mantém a palavra-passe e o push.
+- **Dados**: Definições → Dados → **Exportar JSON completo** (estado, telemetria e resumos do mentor) e **Apagar tudo e recomeçar** (pede a palavra-passe e "APAGAR"): apaga tudo o que foi gerado (progresso, resumos do mentor, todos os briefings, curiosidades, caches, contadores e estado da IA) e o pipeline recomeça do zero. Opção "Não repetir as notícias que já vi": guarda só a lista de links vistos. Mantém a palavra-passe, as sessões e o push.
 - **Definições → Sobre** mostra a versão da app e a do servidor. Se forem diferentes, o deploy não terminou ou o navegador tem a página antiga: faz Redeploy e recarrega.
 
 ### Recuperar o acesso
@@ -169,7 +177,7 @@ Troféus → "Partilhar o meu progresso", 📤 em cada conquista, ou o botão qu
 | Ícone ⚠️ ou 📴 ao lado de "x/156 dias" | sem rede ou servidor em baixo: continuas a trabalhar e a app sincroniza quando voltar |
 | O dia não fecha | abre a lista "Ainda não podes fechar o dia": diz exatamente o que falta |
 | Ball Knowledge vazio | algumas fontes podem estar em baixo; carrega em ↻ Procurar novidades mais tarde |
-| Ball Knowledge "a escrever…" | normal: o briefing é escrito em passos curtos (1 resumo de cada vez) para nunca passar dos 60 s da Vercel. Os excertos aparecem logo e os resumos vão surgindo. Se fechares a app, o cron acaba o trabalho a partir das 07:00. |
+| Ball Knowledge a meio | normal: o briefing é feito em rondas curtas (nunca passa dos 60 s da Vercel) e cada parte é gravada assim que fica pronta. O "Registo do servidor" mostra cada passo. Se fechares a app, o cron continua a partir das 07:00. |
 | "APP_KEY não definida" | falta a variável, ou fizeste-a mas não deste **Redeploy** |
 | ✗ Base de dados | `UPSTASH_REDIS_REST_URL`/`TOKEN` em falta ou token *read-only* |
 | Push não chega no iPhone | tens de abrir pelo ícone do ecrã principal e aceitar as notificações |
@@ -179,4 +187,4 @@ Troféus → "Partilhar o meu progresso", 📤 em cada conquista, ou o botão qu
 | Vinhas da versão anterior | entra no aparelho onde tinhas o progresso: é copiado sozinho para o servidor |
 
 ## Testar o código (opcional)
-`npm test` corre 59 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).
+`npm test` corre 68 verificações locais, sem rede, que simulam a base de dados, o GitHub, a IA e os feeds de notícias (login, sessões, força bruta, conflitos entre aparelhos, cron, validação, resumos, mentor, notícias, exportação e reset).

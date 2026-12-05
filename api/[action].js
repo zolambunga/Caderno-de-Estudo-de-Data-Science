@@ -103,19 +103,22 @@ A.export = async () => {
 A.reset = async (req, body) => {
   if (String(body.confirm || '') !== 'APAGAR') throw err(400, 'Escreve APAGAR para confirmar.');
   if (!(await auth.checkPassword(String(body.password || '')))) throw err(401, 'Palavra-passe errada. Nada foi apagado.');
-  // 1) o que a IA já mostrou passa para a "memória de vistos", para o recomeço trazer notícias e curiosidades novas
-  const idx = await getJSON(K.newsIndex, []);
-  const days = idx.length ? (await pipe(idx.map(d => ['GET', K.news(d)]))).map(x => parse(x, null)).filter(Boolean) : [];
-  const seen = new Set(await getJSON(K.newsSeen, []));
-  days.forEach(dy => (dy.items || []).forEach(it => { seen.add(it.link); seen.add(news.norm(it.original || it.title)); }));
-  // 2) apaga tudo: progresso, resumos, briefings, caches e contadores da IA
-  const aiKeys = [];
-  let cur = '0';
-  do { const r = await redis(['SCAN', cur, 'MATCH', 'cds:ai*', 'COUNT', '500']); cur = String(r[0]); aiKeys.push(...(r[1] || [])); } while (cur !== '0' && aiKeys.length < 20000);
-  const keys = [K.state, K.rev, K.settings, K.progress, K.newsIndex, K.sum('final'), ...content.plan.weeks.map(w => K.sum('w' + w.n)), ...idx.map(d => K.news(d)), ...aiKeys];
+  // Apaga TUDO o que foi gerado: progresso, resumos, briefings de todos os dias, curiosidades, caches/estado/contadores da IA,
+  // registos do cron. Mantém: palavra-passe, sessões e aparelhos com push. Opcional: memória de notícias vistas (para não as repetir).
+  let keepSeen = [];
+  if (body.keepSeen) {
+    const idx = await getJSON(K.newsIndex, []);
+    const days = idx.length ? (await pipe(idx.map(d => ['GET', K.news(d)]))).map(x => parse(x, null)).filter(Boolean) : [];
+    const seen = new Set(await getJSON(K.newsSeen, []));
+    days.forEach(dy => (dy.items || []).forEach(it => { seen.add(it.link); seen.add(news.norm(it.original || it.title)); }));
+    keepSeen = [...seen].slice(-4000);
+  }
+  const scan = async pat => { const out = []; let cur = '0'; do { const r = await redis(['SCAN', cur, 'MATCH', pat, 'COUNT', '500']); cur = String(r[0]); out.push(...(r[1] || [])); } while (cur !== '0' && out.length < 50000); return out; };
+  const found = [...await scan('cds:ai*'), ...await scan('cds:news*'), ...await scan('cds:log:*'), ...await scan('cds:gh:*')];
+  const keys = [...new Set([K.state, K.rev, K.settings, K.progress, K.curio, K.sum('final'), ...content.plan.weeks.map(w => K.sum('w' + w.n)), ...found])];
   for (let i = 0; i < keys.length; i += 200) await redis(['DEL', ...keys.slice(i, i + 200)]);
-  await redis(['SET', K.newsSeen, JSON.stringify([...seen].slice(-4000))]);
-  ai._cooldown.clear();
+  if (keepSeen.length) await redis(['SET', K.newsSeen, JSON.stringify(keepSeen)]);
+  ai.resetState();
   return { ok: true, deleted: keys.length };
 };
 
@@ -140,11 +143,13 @@ A.testpush = async () => {
 
 /* ---- commits + validação por IA ---- */
 async function commitsFor(body) {
+  ai.aiLog('GitHub: a procurar os commits de hoje…');
   const st = await getJSON(K.settings, {});
   const user = body.user || (st.gh && st.gh.user), repo = body.repo || (st.gh && st.gh.repo);
   const tz = body.tz || st.tz || 'Africa/Luanda';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : todayIn(tz);
   const r = await gh.commitsOfDay({ user, repo, date, tz });
+  ai.aiLog(`GitHub: ${r.commits.length} commit(s) hoje em ${r.owner}/${r.name}.`);
   if (r.commits.length) await redis(['SET', K.gh(date), '1', 'EX', DAY3]);
   return { r, date, base: { ok: true, date, repo: `${r.owner}/${r.name}`, count: r.commits.length, commits: r.commits.slice(0, 5) } };
 }
@@ -154,10 +159,12 @@ A.review = async (req, body) => {
   if (!r.commits.length) return { ...base, pass: false, score: 0, verdict: 'Não há commits hoje neste repositório. Faz o exercício e o commit antes de validar.', met: [], missing: ['Nenhum commit encontrado hoje'], tips: [] };
   if (!ai.info().ok) throw err(503, 'IA não configurada no servidor: podes concluir o dia como "verificado".', { aiDown: true });
   const input = { topic: String(body.topic || '').slice(0, 300), challenge: String(body.challenge || '').slice(0, 800), week: String(body.week || '').slice(0, 200) };
+  ai.aiLog('GitHub: a ler as alterações dos ficheiros…');
   const patches = await gh.patchesFor(r.owner, r.name, r.commits);
   const hash = sha(JSON.stringify([input.topic, input.challenge, patches]));
   const cached = await getJSON(K.ai(hash), null);
-  if (cached) return { ...base, ...cached, cached: true };
+  if (cached) { ai.aiLog('Este código já tinha sido avaliado: resultado da cache (0 quota gasta).'); return { ...base, ...cached, cached: true }; }
+  ai.aiLog('A enviar o código e o desafio à IA para avaliação…');
   const [used] = await pipe([['INCR', K.quota(date)], ['EXPIRE', K.quota(date), '172800']]);
   if (Number(used) > AI_LIMIT()) throw err(429, `Já fizeste ${AI_LIMIT()} validações hoje (limite que protege a quota grátis). Podes concluir o dia como "verificado".`, { aiDown: true });
   let rv;
@@ -176,10 +183,14 @@ A.weekly = async (req, body) => {
   const today = todayIn(st.data.tz);
   const { weekDigest } = require('../lib/telemetry');
   const hash = sha(JSON.stringify(weekDigest(st.data, n, today).dias));
+  ai.aiLog(`Telemetria da semana ${n} calculada a partir dos teus registos.`);
   const prev = await getJSON(K.sum('w' + n), null);
+  if (prev && !body.force && prev.hash === hash) { ai.aiLog('Sem dados novos desde o último resumo: uso o que está guardado.'); }
   if (prev && !body.force && prev.hash === hash) return { ok: true, summary: prev.data, at: prev.at, cached: true };
   await aiBudget();
+  ai.aiLog('A pedir o diagnóstico ao mentor…');
   const s = await insights.weekly(st.data, n, today);
+  ai.aiLog('Resumo pronto e guardado.');
   delete s.digest;
   await setJSON(K.sum('w' + n), { hash, at: Date.now(), data: s });
   return { ok: true, summary: s, at: Date.now() };
@@ -198,7 +209,9 @@ A.final = async (req, body) => {
   const prev = await getJSON(K.sum('final'), null);
   if (prev && !body.force) return { ok: true, report: prev.data, at: prev.at, cached: true };
   await aiBudget();
+  ai.aiLog('A calcular as métricas de eficiência de toda a jornada…');
   const rep = await insights.finalReport(st.data, todayIn(st.data.tz));
+  ai.aiLog('Balanço final pronto e guardado.');
   await setJSON(K.sum('final'), { at: Date.now(), data: rep });
   return { ok: true, report: rep, at: Date.now() };
 };
@@ -207,6 +220,7 @@ A.sharetext = async (req, body) => {
   if (!st.data) throw err(400, 'Ainda não há dados guardados no servidor.');
   let useAI = true;
   try { await aiBudget(); } catch (e) { useAI = false; }          // sem quota: texto determinístico, a partilha nunca falha
+  ai.aiLog(useAI ? 'A escrever o texto e a escolher o versículo para o teu momento…' : 'Sem quota de IA: texto calculado a partir dos teus números.');
   return { ok: true, ...(await insights.shareText(st.data, todayIn(st.data.tz), String(body.kind || 'progress'), body.ctx, useAI)) };
 };
 A.mentor = async (req, body) => {
@@ -216,36 +230,55 @@ A.mentor = async (req, body) => {
   await aiBudget();
   if (body.mode === 'grade') {
     if (String(body.a || '').trim().length < 40) throw err(400, 'Responde com pelo menos 2 ou 3 frases: um entrevistador quer ouvir o teu raciocínio.');
+    ai.aiLog('O mentor está a avaliar a tua resposta…');
     return { ok: true, grade: await insights.mentorGrade(st.data || {}, n, d, body.q, body.a) };
   }
+  ai.aiLog('O mentor está a preparar uma pergunta sobre o tema de hoje…');
   return { ok: true, ask: await insights.mentorAsk(st.data || {}, n, d) };
 };
-// Ball Knowledge em passos curtos: "news" devolve logo o briefing (com excertos) e "newsstep" escreve 1 parte de cada vez.
-// Assim nenhum pedido se aproxima do limite de 60 s da Vercel (o antigo "Erro 504").
-const LIMIT_MS = 50000;
+/* ---- Ball Knowledge: pipeline persistente por dia ----
+   news     → só lê o que está gravado para essa data (nunca gera).
+   newsrun  → avança o pipeline do dia até ~42 s, gravando após CADA tarefa e enviando o progresso em streaming.
+              retry:true = "Atualizar": volta a pôr na fila só o que falhou/falta. Um único escritor de cada vez (lock). */
+const NEWS_BUDGET = 42000;
 A.news = async (req, body) => {
-  const t0 = Date.now(), st = await getJSON(K.settings, {}), today = todayIn(st.tz);
+  const st = await getJSON(K.settings, {}), today = todayIn(st.tz);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : today;
-  const cached = await getJSON(K.news(date), null);
-  const archive = async () => getJSON(K.newsIndex, []);
-  if (date !== today) {
-    if (!cached) throw err(404, 'Não há briefing guardado para esse dia.');
-    return { ok: true, date, ...cached, cached: true, archive: await archive() };
-  }
-  const stale = cached && (cached.fmt !== 3 || (!cached.pending && !cached.ai && Date.now() - cached.at > 30 * 60e3));   // versão antiga ou feito sem IA
-  if (cached && !stale && !(body.force && Date.now() - cached.at > 2 * 3600e3)) return { ok: true, date, ...cached, cached: true, archive: await archive() };
-  const n = await startNews(today, cached, t0);
-  return { ok: true, date: today, ...n, archive: await archive() };
+  const doc = news.migrate(await getJSON(K.news(date), null));
+  const archive = await getJSON(K.newsIndex, []);
+  if (!doc && date !== today) throw err(404, 'Não há briefing guardado para esse dia.');
+  return { ok: true, date, today, exists: !!doc, ...(doc ? news.publicDoc(doc) : { items: [], pending: true }), archive };
 };
-A.newsstep = async (req, body) => {
-  const t0 = Date.now(), st = await getJSON(K.settings, {}), today = todayIn(st.tz);
+A.newsrun = async (req, body, who, emit) => {
+  const t0 = Date.now(), L = ai.aiLog, st = await getJSON(K.settings, {}), today = todayIn(st.tz);
+  const BUDGET = Math.min(NEWS_BUDGET, Number(body.budget) || NEWS_BUDGET);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : today;
-  const doc = await getJSON(K.news(date), null);
-  if (!doc) throw err(404, 'Não há briefing para esse dia.');
-  if (!doc.pending) return { ok: true, date, ...doc };
-  if (!(await redis(['SET', K.newsLock, '1', 'NX', 'EX', '55']))) return { ok: true, date, ...doc, busy: true };   // outro aparelho/cron já está a escrever
-  try { const out = await stepNews(date, doc, t0); return { ok: true, date, ...out }; }
-  finally { await redis(['DEL', K.newsLock]); }
+  let doc = news.migrate(await getJSON(K.news(date), null));
+  if (!doc && date !== today) throw err(404, 'Não há briefing guardado para esse dia.');
+  if (doc && !doc.pending && !body.retry) { L('Briefing deste dia já está completo: nada a fazer.'); return { ok: true, date, ...news.publicDoc(doc), archive: await getJSON(K.newsIndex, []) }; }
+  if (!(await redis(['SET', K.newsLock, String(t0), 'NX', 'EX', '55']))) {
+    L('Outro aparelho (ou o cron) está a escrever este briefing neste momento; mostro o que já está gravado.');
+    return { ok: true, date, ...(doc ? news.publicDoc(doc) : { items: [], pending: true }), busy: true, archive: await getJSON(K.newsIndex, []) };
+  }
+  try {
+    const ctx = await newsContext(date);
+    const send = d => emit && emit({ type: 'doc', data: { date, ...news.publicDoc(d) } });
+    if (!doc) {
+      let aiOk = true; try { await aiBudget(8); } catch (e) { aiOk = false; L('IA: ' + e.message); }
+      doc = await news.start({ usedCurio: ctx.used, aiOk, exclude: ctx.exclude, deadline: t0 + BUDGET });
+      await saveNews(date, doc, ctx); L('Lista do dia gravada na base de dados.'); send(doc);
+    } else if (body.retry) {
+      doc = news.retry(doc); await saveNews(date, doc, ctx); send(doc);
+    }
+    const aiOk = ai.info().ok;
+    while (doc.pending && Date.now() - t0 < BUDGET - 6000) {
+      doc = await news.step(doc, { aiOk, history: ctx.history, usedCurio: ctx.used, deadline: t0 + BUDGET });
+      await saveNews(date, doc, ctx); send(doc);                                        // grava logo cada tarefa concluída
+    }
+    if (doc.pending) L('Pausa para não passar o limite de tempo do servidor; continua já a seguir.');
+    else L(`Briefing completo: ${doc.progress.done} resumo(s)${doc.progress.failed ? ', ' + doc.progress.failed + ' com excerto' : ''}${doc.analysisState === 'done' ? ', análise' : ''}${doc.curioState === 'done' ? ', curiosidade' : ''}.`);
+    return { ok: true, date, ...news.publicDoc(doc), archive: await getJSON(K.newsIndex, []) };
+  } finally { await redis(['DEL', K.newsLock]); }
 };
 A.newsdays = async () => ({ ok: true, days: await getJSON(K.newsIndex, []) });
 async function newsContext(today) {
@@ -258,31 +291,10 @@ async function newsContext(today) {
   return { used, idx, exclude, history };
 }
 async function saveNews(date, doc, ctx) {
-  const cmds = [['SET', K.news(date), JSON.stringify(doc)], ['SET', K.newsIndex, JSON.stringify([date, ...ctx.idx.filter(d => d !== date)].sort().reverse().slice(0, 2000))]];
-  if (doc.curiosity && doc.curiosity.id && !ctx.used.includes(doc.curiosity.id)) cmds.push(['SET', K.curio, JSON.stringify([...ctx.used, doc.curiosity.id].slice(-2000))]);
+  if (!ctx.idx.includes(date)) ctx.idx = [date, ...ctx.idx].sort().reverse().slice(0, 2000);
+  const cmds = [['SET', K.news(date), JSON.stringify(doc)], ['SET', K.newsIndex, JSON.stringify(ctx.idx)]];
+  if (doc.curiosity && doc.curiosity.id && !ctx.used.includes(doc.curiosity.id)) { ctx.used = [...ctx.used, doc.curiosity.id].slice(-2000); cmds.push(['SET', K.curio, JSON.stringify(ctx.used)]); }
   await pipe(cmds);
-}
-async function startNews(today, existing, t0 = Date.now()) {
-  const ctx = await newsContext(today);
-  let aiOk = true; try { await aiBudget(8); } catch (e) { aiOk = false; }      // seleção + 5 resumos + análise + curiosidade
-  const n = await news.start({ usedCurio: ctx.used, aiOk, exclude: ctx.exclude, deadline: t0 + LIMIT_MS });
-  if (existing && existing.fmt === 3 && existing.items && existing.items.length && !n.items.length) return existing;   // nunca piora o que já havia
-  if (existing && existing.curiosity && existing.fmt === 3) { n.curiosity = existing.curiosity; n.curioPending = false; news.finish(n); }
-  await saveNews(today, n, ctx);
-  return n;
-}
-async function stepNews(date, doc, t0 = Date.now()) {
-  const ctx = await newsContext(date);
-  const out = await news.step(doc, { aiOk: ai.info().ok, history: ctx.history, usedCurio: ctx.used, deadline: t0 + LIMIT_MS });
-  await saveNews(date, out, ctx);
-  return out;
-}
-// compatibilidade (cron e testes antigos): faz tudo dentro do tempo disponível
-async function buildNews(today, existing) {
-  const t0 = Date.now();
-  let n = await startNews(today, existing, t0);
-  while (n.pending && Date.now() - t0 < 30000) n = await stepNews(today, n, Date.now());
-  return n;
 }
 
 /* ---- cron: corre a cada 5 min (cron-job.org) ---- */
@@ -339,19 +351,15 @@ A.cron = async () => {
     await dropDead([...new Set(dead)]);
   }
   if (st.start && core.localParts(now, tz).hm >= '07:00') {             // briefing do dia: começa às 07:00 e avança um pouco em cada ciclo
-    try {
-      const doc = await getJSON(K.news(today), null), t0 = Date.now();
-      if (!doc) { await startNews(today, null, t0); extra.push('news:start'); }
-      else if (doc.pending && (await redis(['SET', K.newsLock, '1', 'NX', 'EX', '55']))) {
-        try { let d = doc; while (d.pending && Date.now() - t0 < 25000) d = await stepNews(today, d, Date.now()); extra.push('news:step'); }
-        finally { await redis(['DEL', K.newsLock]); }
-      }
-    } catch (e) { extra.push('news-erro'); }
+    try { const r = await A.newsrun(null, { budget: 25000 }, null, null); extra.push(r.busy ? 'news:ocupado' : r.pending ? 'news:passo' : 'news:completo'); }
+    catch (e) { extra.push('news-erro'); }
   }
   return { ok: true, planned: plan.sends.map(s => s.id), sent, skipped, githubError: ghError, extra };
 };
 
 const PUBLIC = new Set(['login']);
+const AI_ACTIONS = new Set(['review', 'weekly', 'final', 'sharetext', 'mentor', 'newsrun', 'cron']);
+const STREAMABLE = new Set(['review', 'weekly', 'final', 'sharetext', 'mentor', 'newsrun']);
 const MACHINE = new Set(['status', 'cron', 'testpush']);       // a APP_KEY (cron-job.org, check.js) só chega a estas
 
 module.exports = async (req, res) => {
@@ -369,7 +377,25 @@ module.exports = async (req, res) => {
       if (!who) return json(res, 401, { error: 'Sessão expirada ou inválida. Entra de novo.', auth: true });
       if (who.kind === 'key' && !MACHINE.has(action)) return json(res, 403, { error: 'A chave de máquina só serve para o cron e para o diagnóstico. Entra com a palavra-passe.' });
     } else if (!core.hasRedis()) return json(res, 503, { error: 'Base de dados não configurada (Upstash Redis). Vê SETUP.md, passo 3.' });
-    return json(res, 200, await fn(req, body, who));
+    // Estado da IA partilhado entre execuções (pausas de modelos esgotados, modelos descobertos): vive no Redis.
+    const useAI = AI_ACTIONS.has(action) && core.hasRedis();
+    let aiBefore = '';
+    if (useAI) { const raw = await redis(['GET', K.aiState]); ai.importState(parse(raw, null)); aiBefore = JSON.stringify(ai.exportState()); }
+    const saveAI = async () => { if (!useAI) return; const now = ai.exportState(), j = JSON.stringify(now); if (j !== aiBefore) await redis(['SET', K.aiState, j, 'EX', '86400']).catch(() => {}); };
+    // Streaming (NDJSON): cada linha {type:'log'|'doc'|'result'|'error'} chega ao navegador enquanto o trabalho decorre.
+    if (body.stream && STREAMABLE.has(action)) {
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+      res.setHeader('X-Accel-Buffering', 'no');
+      const write = o => { try { res.write(JSON.stringify(o) + '\n'); } catch (e) { /* ligação fechada */ } };
+      const hb = setInterval(() => write({ type: 'ping', t: Date.now() }), 7000);
+      try { const out = await ai.withLog(m => write({ type: 'log', m, t: Date.now() }), () => fn(req, body, who, write)); write({ type: 'result', data: out }); }
+      catch (e) { write({ type: 'error', error: e.message || String(e), status: Number.isInteger(e.code) ? e.code : 500, extra: e.extra || null }); }
+      finally { clearInterval(hb); await saveAI(); res.end(); }
+      return;
+    }
+    try { return json(res, 200, await fn(req, body, who)); }
+    finally { await saveAI(); }
   } catch (e) {
     const code = e.code && Number.isInteger(e.code) ? e.code : 500;
     return json(res, code, { error: e.message || String(e), ...(e.extra || {}) });
