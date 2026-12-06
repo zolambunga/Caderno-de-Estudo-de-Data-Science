@@ -128,6 +128,7 @@ A.reset = async (req, body) => {
 
 /* ---- push ---- */
 A.subscribe = async (req, body) => {
+  if (body.check) return { ok: true, has: (await redis(['HGET', K.subs, subId(String(body.check))])) != null, subs: Number(await redis(['HLEN', K.subs])) || 0 };
   if (body.remove) await redis(['HDEL', K.subs, subId(body.remove)]);
   else if (body.subscription && body.subscription.endpoint) {
     await redis(['HSET', K.subs, subId(body.subscription.endpoint), JSON.stringify({ sub: body.subscription, at: Date.now() })]);
@@ -137,12 +138,14 @@ A.subscribe = async (req, body) => {
   } else throw err(400, 'Subscrição inválida.');
   return { ok: true, subs: Number(await redis(['HLEN', K.subs])) || 0 };
 };
-A.testpush = async () => {
-  const subs = await loadSubs();
-  if (!subs.length) throw err(400, 'Ainda não há nenhum telemóvel subscrito.');
-  const r = await push.sendAll(subs, { title: '✅ Lembretes ativos', body: 'Se estás a ler isto no telemóvel, o servidor consegue chegar-te sem abrires o site.', tag: 'test' });
+A.testpush = async (req, body) => {
+  let subs = await loadSubs();
+  if (body && body.endpoint) { subs = subs.filter(s => s.endpoint === body.endpoint); if (!subs.length) throw err(400, 'Este aparelho não está registado no servidor: desliga e volta a ligar o push.'); }
+  if (!subs.length) throw err(400, 'Ainda não há nenhum aparelho subscrito.');
+  const r = await push.sendAll(subs, { title: '✅ Lembretes ativos', body: 'Se estás a ler isto, o servidor consegue chegar a este aparelho mesmo com a app fechada.', tag: 'test' });
   await dropDead(r.dead);
-  return { ok: true, sent: r.sent };
+  if (!r.sent && r.errors.length) { const e = r.errors[0]; throw err(502, `O serviço de push (${e.host}) recusou o envio: ${e.status || ''} ${e.msg}`.trim()); }
+  return { ok: true, sent: r.sent, errors: r.errors };
 };
 
 /* ---- commits + validação por IA ---- */

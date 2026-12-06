@@ -521,6 +521,7 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}svg.chart .grid
 .chal{text-align:center}.chal.ok{border-color:var(--good)}.cico{font-size:44px;display:inline-block}
 .chist{list-style:none;padding:0;display:grid;gap:4px}.wrapstrip{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}.wrapstrip img{width:min(300px,72vw);scroll-snap-align:start;flex:none}
 .reinf{border:2px solid #e0ae12}
+.diag{list-style:none;padding:0;display:grid;gap:8px;margin:4px 0 10px}.diag li{display:grid;grid-template-columns:26px 1fr;gap:6px;align-items:start}.diag li.no b{color:var(--bad)}.sumbox code{font-family:var(--mono);font-size:.85em;background:var(--acc-soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 .pglist{list-style:none;padding:0;margin-top:6px;font-size:14px;display:grid;gap:3px}.pglist .u{word-break:break-all}
 @media (max-width:640px){.job{grid-template-columns:1fr}.crit>div{grid-template-columns:1fr 1fr 40px}}
 
@@ -649,7 +650,7 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}svg.chart .grid
 <script>
 (function(){
 'use strict';
-const APP_VERSION='6.3.0';
+const APP_VERSION='6.3.1';
 /* ====================== utils ====================== */
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,'0');
@@ -1163,18 +1164,81 @@ async function doReview(){
   busy=null;render();
 }
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+/* ---------- notificações: ativação robusta + diagnóstico ---------- */
+const pushPlat=()=>{const u=navigator.userAgent,os=/Windows/i.test(u)?'win':/Mac OS X|Macintosh/i.test(u)&&!/Mobile/i.test(u)?'mac':/Android/i.test(u)?'android':/iPhone|iPad/i.test(u)?'ios':/CrOS/i.test(u)?'chromeos':'linux';
+  const br=navigator.brave?'brave':/Edg\//.test(u)?'edge':/OPR\//.test(u)?'opera':/Firefox\//.test(u)?'firefox':/Chrome\//.test(u)?'chrome':/Safari\//.test(u)?'safari':'outro';
+  const app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;return{os,br,app}};
+const BRN={chrome:'Google Chrome',edge:'Microsoft Edge',brave:'Brave',opera:'Opera',firefox:'Firefox',safari:'Safari',outro:'o navegador'};
+function pushOsHelp(){const p=pushPlat(),b=BRN[p.br];
+  if(p.os==='win')return `<b>Windows:</b> Definições → Sistema → Notificações → liga “Notificações” e, na lista de apps, liga <b>${b}</b>${p.app?' e <b>Caderno de Dados & IA</b> (a app instalada pode aparecer com nome próprio)':''}. Confirma também que o <b>Não incomodar</b> (ou o Assistente de Concentração, no Windows 10) está desligado.`;
+  if(p.os==='mac')return `<b>macOS:</b> Definições do Sistema → Notificações → <b>${b}</b>${p.app?' e também <b>Caderno de Dados & IA</b>, que aparece como aplicação separada':''} → ativa “Permitir notificações” e escolhe o estilo “Alertas” ou “Faixas”. Confirma que nenhum modo <b>Foco</b> está ativo.`;
+  if(p.os==='linux')return `<b>Linux:</b> confirma que o ambiente de trabalho não está em “Não incomodar” e que ${b} pode mostrar notificações nas definições do sistema.`;
+  if(p.os==='chromeos')return `<b>ChromeOS:</b> Definições → Notificações → ativa as notificações e confirma que “Não incomodar” está desligado.`;
+  return '';}
+function pushSiteHelp(){const p=pushPlat(),b=BRN[p.br];
+  return p.app?`Na janela da app instalada, abre o menu <b>⋮</b> (ou o ícone à esquerda do título) → <b>Informações da app</b> / <b>Definições do site</b> → <b>Notificações</b> → <b>Permitir</b>. Depois fecha e volta a abrir a app.`
+    :`Clica no ícone à esquerda do endereço (cadeado ou ajustes) → <b>Notificações</b> → <b>Permitir</b> e recarrega a página.${p.br==='chrome'||p.br==='edge'||p.br==='brave'?` Se lá não aparecer, escreve na barra de endereço <code>${p.br==='edge'?'edge':p.br}://settings/content/notifications</code> e tira este site da lista “Não permitido”.`:''}`}
+function pushHelp(kind,e){
+  const p=pushPlat(),b=BRN[p.br];let h='';
+  if(kind==='denied')h=`<p>${b} tem as notificações <b>bloqueadas</b> para este site, por isso o pedido nem aparece.</p><p>${pushSiteHelp()}</p>`;
+  else if(kind==='dismissed')h=`<p>O pedido de autorização foi fechado ou ${b} mostrou-o em modo silencioso (um pequeno <b>sino riscado 🔕</b> no lado direito da barra de endereço). Clica nesse sino e escolhe <b>Permitir</b>, ou:</p><p>${pushSiteHelp()}</p>`;
+  else if(kind==='nosw')h=`<p>O “motor” offline da app (service worker) não arrancou nesta janela, e é ele que recebe as notificações.</p><p>Recarrega com <b>Ctrl+Shift+R</b> (no Mac <b>Cmd+Shift+R</b>)${p.app?' ou fecha e volta a abrir a app instalada':''} e tenta outra vez.</p>`;
+  else if(kind==='service')h=`<p>O navegador não conseguiu registar-se no serviço de push${e&&e.message?` (<i>${esc(e.message)}</i>)`:''}.</p>${p.br==='brave'?`<p><b>No Brave isto é normal:</b> abre <code>brave://settings/privacy</code>, liga <b>“Usar os serviços Google para mensagens push”</b> e reinicia o Brave.</p>`:`<p>Isto costuma ser uma VPN, firewall ou antivírus a bloquear o serviço de push${p.br==='edge'?' da Microsoft':' da Google (fcm.googleapis.com)'}, ou um navegador sem os serviços Google. Experimenta sem VPN ou noutro navegador (Chrome ou Edge).</p>`}`;
+  openModal(`<h2>🔔 Notificações neste aparelho</h2><div class="sumbox">${h}<p class="hint" style="margin-top:10px">${pushOsHelp()}</p></div>`,[{t:'🩺 Diagnóstico completo',c:'',f:()=>setTimeout(pushDiag,50)},{t:'Fechar',c:'good'}]);
+}
+async function swReady(ms){
+  if(!('serviceWorker' in navigator))return null;
+  try{if(!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register('sw.js')}catch(e){}
+  return Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),ms))]);
+}
+const keyMatches=sub=>{try{const k=sub.options&&sub.options.applicationServerKey;if(!k||!API.st.vapidPublic)return true;const a=new Uint8Array(k),b=b64u(API.st.vapidPublic);return a.length===b.length&&a.every((v,i)=>v===b[i])}catch(e){return true}};
 async function togglePush(){
   if(!API.ok||!API.st)return toast('Sem ligação ao servidor.');
-  if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast('Este navegador não suporta push. No iPhone, instala o site no ecrã principal.',6000);
-  try{
-    const reg=await navigator.serviceWorker.ready;
-    const cur=await reg.pushManager.getSubscription();
-    if(LOCAL.push&&cur){await api('subscribe',{remove:cur.endpoint});await cur.unsubscribe();LOCAL.push=false;saveLocal();return render()}
-    if(!API.st.vapid||!API.st.vapidPublic)return toast('Servidor sem chaves VAPID: vê o SETUP.md.',6000);
-    const p=await Notification.requestPermission();if(p!=='granted')return toast('Permissão recusada: ativa as notificações nas definições do navegador.',6000);
-    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(API.st.vapidPublic)});
-    await api('subscribe',{subscription:sub.toJSON()});LOCAL.push=true;saveLocal();await checkApi();render();toast('Aparelho subscrito. Envia um teste.',4000);
-  }catch(e){toast('⚠️ '+esc(e.message),6000)}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return toast('Este navegador não suporta notificações push. No iPhone, instala o site no ecrã principal; no PC usa Chrome, Edge ou Firefox.',7000);
+  if(LOCAL.push){
+    try{const reg=await swReady(4000),cur=reg&&await reg.pushManager.getSubscription();if(cur){await api('subscribe',{remove:cur.endpoint}).catch(()=>{});await cur.unsubscribe()}}catch(e){}
+    LOCAL.push=false;saveLocal();return render()}
+  if(!API.st.vapid||!API.st.vapidPublic)return toast('Servidor sem chaves VAPID: vê o SETUP.md.',6000);
+  // 1) a autorização é pedida já, enquanto o clique ainda conta como gesto do utilizador
+  let perm=Notification.permission;
+  if(perm==='denied')return pushHelp('denied');
+  if(perm!=='granted'){perm=await Notification.requestPermission();if(perm==='denied')return pushHelp('denied');if(perm!=='granted')return pushHelp('dismissed')}
+  // 2) service worker (com limite de tempo, para nunca ficar pendurado em silêncio)
+  const reg=await swReady(8000);if(!reg)return pushHelp('nosw');
+  // 3) subscrição no serviço de push; se existir uma antiga com outra chave VAPID, é trocada
+  let sub;
+  try{sub=await reg.pushManager.getSubscription();if(sub&&!keyMatches(sub)){await api('subscribe',{remove:sub.endpoint}).catch(()=>{});await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(API.st.vapidPublic)})}
+  catch(e){return pushHelp('service',e)}
+  try{await api('subscribe',{subscription:sub.toJSON()})}catch(e){return toast('⚠️ O servidor não guardou a subscrição: '+esc(e.message),7000)}
+  LOCAL.push=true;LOCAL.pushEp=sub.endpoint;saveLocal();await checkApi();render();
+  // 4) aviso local imediato: prova que o sistema operativo deixa a app mostrar notificações
+  try{await reg.showNotification('🔔 Notificações ativas',{body:'Se estás a ver isto, este aparelho mostra os avisos do caderno.',icon:'icon-192.png',tag:'local-test'})}catch(e){}
+  toast('🔔 Ativado. Deve ter aparecido um aviso no canto do ecrã. <b>Se não apareceu</b>, o bloqueio está no sistema: abre o <b>🩺 Diagnóstico</b>.',9000);
+}
+async function pushSync(){
+  try{if(!('Notification' in window)||!('serviceWorker' in navigator))return;const reg=await swReady(4000),sub=reg&&await reg.pushManager.getSubscription(),on=!!sub&&Notification.permission==='granted';
+    if(on!==!!LOCAL.push){LOCAL.push=on;if(sub)LOCAL.pushEp=sub.endpoint;saveLocal();if(tab==='config')render()}}catch(e){}
+}
+async function pushDiag(){
+  const rows=[],add=(ok,t,h)=>rows.push(`<li class="${ok===true?'ok':ok===false?'no':'mid'}"><span>${ok===true?'✅':ok===false?'❌':'➖'}</span><div><b>${t}</b>${h?`<br><small>${h}</small>`:''}</div></li>`);
+  const m=openModal(`<h2>🩺 Diagnóstico das notificações</h2><div id="pdg" class="sumbox"><p><span class="spin"></span> A verificar…</p></div>`,[{t:'Fechar',c:'good'}]);
+  const box=()=>$('#pdg',m),p=pushPlat();
+  const sup='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  add(sup,'O navegador suporta push',`${BRN[p.br]} · ${{win:'Windows',mac:'macOS',linux:'Linux',android:'Android',ios:'iOS',chromeos:'ChromeOS'}[p.os]}${p.app?' · app instalada':' · separador do navegador'}`);
+  add(!!(API.st&&API.st.vapid),'O servidor tem chaves VAPID',API.st&&API.st.vapid?'':'Define VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY na Vercel.');
+  const perm=sup?Notification.permission:'—';
+  add(perm==='granted'?true:perm==='denied'?false:null,'Autorização do site: '+({granted:'permitido',denied:'bloqueado',default:'ainda não pedida'}[perm]||perm),perm==='granted'?'':pushSiteHelp());
+  let reg=null,sub=null;
+  if(sup){reg=await swReady(6000);add(!!reg,'Service worker ativo',reg?'':'Recarrega com Ctrl+Shift+R e tenta outra vez.')}
+  if(reg){try{sub=await reg.pushManager.getSubscription()}catch(e){}
+    add(!!sub,'Subscrição neste aparelho',sub?esc(new URL(sub.endpoint).hostname)+(keyMatches(sub)?'':' · <b>chave VAPID antiga</b>: desliga e volta a ligar o push'):'Liga o interruptor “Push neste aparelho”.')}
+  if(sub){try{const r=await api('subscribe',{check:sub.endpoint});add(r.has,'Registada no servidor',r.has?r.subs+' aparelho(s) no total':'Desliga e volta a ligar o push.')}catch(e){add(false,'Registada no servidor',esc(e.message))}}
+  if(box())box().innerHTML=`<ul class="diag">${rows.join('')}</ul><p class="hint">${pushOsHelp()}</p>
+    <div class="row" style="margin-top:10px">${reg&&perm==='granted'?'<button class="btn sm" id="pdLocal">1. Aviso local (sem servidor)</button>':''}${sub?'<button class="btn sm" id="pdSrv">2. Aviso pelo servidor</button>':''}</div><p class="hint" id="pdMsg"></p>`;
+  const msg=t=>{const x=$('#pdMsg',m);if(x)x.innerHTML=t};
+  const bl=$('#pdLocal',m);if(bl)bl.onclick=async()=>{try{await reg.showNotification('🩺 Teste local',{body:'O sistema deixa a app mostrar avisos.',icon:'icon-192.png',tag:'diag'});msg('Enviado. <b>Apareceu no canto do ecrã?</b> Se não, o bloqueio está no sistema operativo (ver acima) e não na app.')}catch(e){msg('⚠️ '+esc(e.message))}};
+  const bs=$('#pdSrv',m);if(bs)bs.onclick=async()=>{msg('<span class="spin"></span> A pedir ao servidor…');try{await api('testpush',{endpoint:sub.endpoint});msg('O servidor enviou. Se o aviso local apareceu e este não, espera 30 s; se continuar sem aparecer, uma VPN, firewall ou antivírus está a bloquear o serviço de push.')}catch(e){msg('⚠️ '+esc(e.message))}};
 }
 
 /* ====================== ecrãs de acesso ====================== */
@@ -1532,7 +1596,7 @@ function viewConfig(){
       ${status}
       <div class="sw-row"><button class="btn sm" data-act="recheck">Testar ligação</button>
       <button class="sw" data-act="push" aria-pressed="${!!LOCAL.push}" aria-label="Notificações push neste aparelho"></button><span>Push neste aparelho</span>
-      ${LOCAL.push?`<button class="btn sm ghost" data-act="testpush">Enviar teste</button>`:''}</div></div>
+      ${LOCAL.push?`<button class="btn sm ghost" data-act="testpush">Enviar teste</button>`:''}<button class="btn sm ghost" data-act="pushdiag">🩺 Diagnóstico</button></div></div>
     ${careerCfgHtml()}
     <div class="card"><h3>🔊 Sons</h3><p class="muted">Sons curtos na interface e sons de celebração nos dias, semanas, marcos e conquistas (cada nível tem o seu). Guardado só neste aparelho.</p>
       <div class="sndrow"><button class="sw" data-act="sound" aria-pressed="${LOCAL.sound!==false}" aria-label="Sons ligados"></button><span>Sons ${LOCAL.sound===false?'desligados':'ligados'}</span>
@@ -1721,7 +1785,8 @@ document.addEventListener('click',e=>{
   if(a==='sndtest'){const seq=['check','xp','done','badge'];seq.forEach((n,i)=>setTimeout(()=>SFX.play(n,'ouro'),i*700));return}
   if(a==='recheck'){toast('A testar...',1500);return checkApi()}
   if(a==='push')return togglePush();
-  if(a==='testpush')return api('testpush',{}).then(()=>toast('Teste enviado: chega em segundos.')).catch(er=>toast('⚠️ '+esc(er.message),6000));
+  if(a==='testpush')return api('testpush',{}).then(r=>toast('Teste enviado para '+r.sent+' aparelho(s): chega em segundos.'+(r.errors&&r.errors.length?' '+r.errors.length+' falharam.':''))).catch(er=>toast('⚠️ '+esc(er.message),7000));
+  if(a==='pushdiag')return pushDiag();
   if(a==='logout')return doLogout();
   if(a==='logoutall')return openModal('<h2>Terminar em todos os aparelhos?</h2><p>Todos os aparelhos (incluindo este) vão pedir a palavra-passe outra vez.</p>',[{t:'Terminar todas',c:'bad',f:async()=>{try{await pushNow();await api('logout-all',{})}catch(er){}sessionLost('Terminaste todas as sessões.');return false}},{t:'Cancelar',c:'ghost'}]);
   if(a==='pwchange')return changePassword();
@@ -2391,7 +2456,7 @@ async function boot(){
   if(!S.signed)setTimeout(showContract,400);
   if(dirty)schedulePush(800);
 }
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').then(()=>setTimeout(pushSync,1500)).catch(()=>{});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen)closeModal()});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(phase==='app'&&dirty)pushNow();return}
