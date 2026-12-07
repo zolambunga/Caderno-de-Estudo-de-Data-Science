@@ -324,8 +324,11 @@ code.k{font-family:var(--mono);font-size:.8em;background:var(--hl);padding:1px 7
 .prow:first-of-type{border-top:0}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;border:2px solid var(--ink);font-size:16px;background:var(--paper2)}
 .pill.ok{background:#cdf2dc;color:#17432c;border-color:#2e9d62}.pill.bad{background:#ffd5d1;color:#5a1713;border-color:#d9453f}.pill.idle{opacity:.85}
-.rv{width:100%;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start;margin-top:4px}
-.rv .score{width:76px;height:76px;border-radius:50%;border:4px solid var(--bad);display:grid;place-items:center;font-family:var(--hand);font-size:34px;font-weight:700;grid-row:span 3}
+.rv{width:100%;display:flex;gap:16px;align-items:flex-start;margin-top:4px;text-align:left}
+.rvb{flex:1;min-width:0;overflow-wrap:anywhere}
+.rvv{display:block;font-size:19px;line-height:1.3}
+.rv ul{margin-top:8px}
+.rv .score{flex:none;width:76px;height:76px;border-radius:50%;border:4px solid var(--bad);display:grid;place-items:center;font-family:var(--hand);font-size:34px;font-weight:700;color:var(--bad)}
 .rv.pass .score{border-color:var(--good);color:var(--good)}
 .rv ul{list-style:none;font-size:17px;line-height:1.25}
 .rv li{padding-left:22px;position:relative;margin-top:3px}
@@ -569,6 +572,8 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}svg.chart .grid
   .wbody{padding:4px 8px 12px}
   .wrapstrip img{width:78vw}
   .card{padding-left:14px;padding-right:14px}
+  .rv{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px 12px;align-items:center}.rv .score{width:56px;height:56px;font-size:26px;border-width:3px}
+  .rvb{display:contents}.rvv{grid-column:2;font-size:17px}.rvb>:not(.rvv){grid-column:1/-1}.rv ul{font-size:16px;margin-top:4px}
   .badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .badge{padding:12px 8px 10px}.badge .ico{font-size:38px}.badge b{font-size:17px}.badge small{font-size:13px}
   .modhead{padding:12px 14px}.modhead h3{font-size:22px}
@@ -650,7 +655,7 @@ svg.chart{width:100%;height:auto;margin-top:6px;overflow:visible}svg.chart .grid
 <script>
 (function(){
 'use strict';
-const APP_VERSION='6.3.1';
+const APP_VERSION='6.3.2';
 /* ====================== utils ====================== */
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 const pad=n=>String(n).padStart(2,'0');
@@ -1334,8 +1339,8 @@ function mentorHtml(key,st){
     <div class="row" style="margin-top:10px"><button class="btn sm good" data-act="mgrade" ${busy?'disabled':''}>${gb?'<span class="spin"></span> A avaliar':'Avaliar resposta'}</button><button class="btn sm ghost" data-act="mask" ${busy?'disabled':''}>Outra pergunta</button></div>`}
   else body=`<p class="muted">Treina a falar como especialista: o mentor faz-te uma pergunta de entrevista sobre o tema de hoje${weekOf(n).proj&&d===6?' e pede-te para defender decisões do projeto':''}.</p>
     <button class="btn sm" data-act="mask" style="margin-top:10px" ${busy?'disabled':''}>${ab?'<span class="spin"></span> A preparar':'🎙️ Pergunta do mentor'}</button>`;
-  const fb=last&&last.fb?`<hr class="scribble"><div class="rv ${last.s>=70?'pass':''}"><div class="score">${last.s}</div><b style="font-size:19px">${esc(last.fb.verdict||'')}</b>
-    ${last.fb.good&&last.fb.good.length?`<ul class="met">${last.fb.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${last.fb.miss&&last.fb.miss.length?`<ul class="miss">${last.fb.miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+  const fb=last&&last.fb?`<hr class="scribble"><div class="rv ${last.s>=70?'pass':''}"><div class="score" aria-label="Nota ${last.s} em 100">${last.s}</div><div class="rvb"><b class="rvv">${esc(last.fb.verdict||'')}</b>
+    ${last.fb.good&&last.fb.good.length?`<ul class="met">${last.fb.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${last.fb.miss&&last.fb.miss.length?`<ul class="miss">${last.fb.miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div></div>
     <details style="margin-top:8px"><summary style="cursor:pointer"><b>Resposta de referência e vocabulário</b></summary><p class="muted" style="margin-top:6px"><i>${esc(last.q)}</i></p><p style="margin-top:6px;font-size:17px">${esc(last.fb.model||'')}</p>
     ${last.fb.vocab&&last.fb.vocab.length?`<div class="vocab">${last.fb.vocab.map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}${last.fb.posture?`<p class="hint" style="margin-top:6px">🧭 Postura: ${esc(last.fb.posture)}</p>`:''}</details>`:'';
   return `<div class="card mentor"><h3>🎙️ Mentor de carreira · treino de entrevista</h3>${body}${fb}</div>`;
@@ -1394,8 +1399,8 @@ function viewHoje(){
 function proofHtml(st){
   const ev=st.ev,rv=st.rv?Object.assign({met:[],missing:[],tips:[],verdict:''},st.rv):null,vb=busy==='verify',rb=busy==='review';
   const commitPill=!ev?'<span class="pill idle">Por verificar</span>':ev.commit?`<span class="pill ok">✓ ${ev.count} commit(s) em ${esc(ev.repo)}</span>`:`<span class="pill bad">Sem commits hoje em ${esc(ev.repo)}</span>`;
-  const rvHtml=rv?`<div class="rv ${rv.pass?'pass':''}"><div class="score">${rv.score}</div><b style="font-size:19px">${rv.pass?'Aprovado':'Ainda não está bem'}: ${esc(rv.verdict)}</b>
-     ${rv.met.length?`<ul class="met">${rv.met.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rv.missing.length?`<ul class="miss">${rv.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rv.tips.length?`<ul class="tip">${rv.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:'';
+  const rvHtml=rv?`<div class="rv ${rv.pass?'pass':''}"><div class="score" aria-label="Nota ${rv.score} em 100">${rv.score}</div><div class="rvb"><b class="rvv">${rv.pass?'Aprovado':'Ainda não está bem'}: ${esc(rv.verdict)}</b>
+     ${rv.met.length?`<ul class="met">${rv.met.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rv.missing.length?`<ul class="miss">${rv.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rv.tips.length?`<ul class="tip">${rv.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div></div>`:'';
   return `<div class="card proof"><h3>Prova do trabalho</h3>
    <div class="prow">${commitPill}<button class="btn sm ghost" data-act="verify" ${busy?'disabled':''}>${vb?'<span class="spin"></span> A verificar':'Verificar commit'}</button></div>
    <div class="prow"><span class="pill ${rv?(rv.pass?'ok':'bad'):'idle'}">${rv?(rv.pass?'✓ Validado':'✗ Não validado'):'Por validar'}</span>
@@ -2088,10 +2093,10 @@ function entrevistaHtml(){
     <button class="btn good" data-act="ivclose" style="margin-top:12px">Fechar</button></div>`}
   if(IV&&IV.qs&&IV.i>=IV.qs.length)return `<div class="card fc"><p><span class="spin"></span> O recrutador está a escrever o parecer final…</p></div>`;
   if(IV&&IV.qs){const q=IV.qs[IV.i],r=IV.res[IV.i],v=IV.voice,vs=v?voiceStats():null;
-    const fb=IV.fb&&r?`<div class="rv ${r.s>=70?'pass':''}" style="margin-top:12px"><div class="score">${r.s}</div><b style="font-size:19px">${esc(r.verdict)}</b><p class="hint">Conteúdo ${r.content} · Comunicação ${r.comm}</p>
+    const fb=IV.fb&&r?`<div class="rv ${r.s>=70?'pass':''}" style="margin-top:12px"><div class="score" aria-label="Nota ${r.s} em 100">${r.s}</div><div class="rvb"><b class="rvv">${esc(r.verdict)}</b><p class="hint">Conteúdo ${r.content} · Comunicação ${r.comm}</p>
       ${r.good.length?`<ul class="met">${r.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${r.miss.length?`<ul class="miss">${r.miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
       ${r.voice?`<p class="hint">🎤 ${r.voice.words} palavras em ${r.voice.secs} s (${r.voice.wpm} palavras/min; ideal 120-160) · pausas longas: ${r.voice.pauses} · muletas: ${Object.keys(r.voice.fillers).length?esc(Object.entries(r.voice.fillers).map(([k,n])=>`“${k}” ×${n}`).join(', ')):'nenhuma 👏'}</p>`:''}
-      ${r.tip?`<p class="why" style="margin-top:6px">🗣️ ${esc(r.tip)}</p>`:''}</div>
+      ${r.tip?`<p class="why" style="margin-top:6px">🗣️ ${esc(r.tip)}</p>`:''}</div></div>
       <details style="margin-top:8px"><summary style="cursor:pointer"><b>Resposta de referência</b></summary><p style="margin-top:6px">${esc(r.model)}</p>${r.vocab.length?`<div class="vocab">${r.vocab.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</details>
       <button class="btn good" data-act="ivnext" style="margin-top:12px" ${IVBUSY?'disabled':''}>${IVBUSY?'<span class="spin"></span> A fechar':IV.i+1<IV.qs.length?'Próxima pergunta ›':'Ver o resultado final'}</button>`:'';
     return `<div class="card fc"><div class="row" style="justify-content:space-between"><span class="chip solid">Pergunta ${IV.i+1} / ${IV.qs.length}</span><span class="chip">${esc(q.type)}</span><button class="btn sm ghost" data-act="ivclose">Desistir</button></div>
